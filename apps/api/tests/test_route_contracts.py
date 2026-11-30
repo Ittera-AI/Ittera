@@ -14,6 +14,7 @@ _CANONICAL_BASES = {
     "/api/v1/competitors": "competitors",
     "/api/v1/predictions": "predictions",
     "/api/v1/reports": "reports",
+    "/api/v1/workspaces/{workspace_id}/contents": "contents",
 }
 
 _REPRESENTATIVE_OPERATIONS = {
@@ -23,6 +24,8 @@ _REPRESENTATIVE_OPERATIONS = {
     ("GET", "/api/v1/competitors"),
     ("POST", "/api/v1/predictions/performance"),
     ("GET", "/api/v1/reports/history"),
+    ("GET", "/api/v1/workspaces/{workspace_id}/contents"),
+    ("POST", "/api/v1/workspaces/{workspace_id}/contents"),
 }
 
 
@@ -62,6 +65,22 @@ def test_all_canonical_router_operations_are_registered_once() -> None:
             path == doubled_base or path.startswith(f"{doubled_base}/")
             for _, path in operations
         ), f"Accidental doubled router base remains registered: {doubled_base}"
+
+
+def test_legacy_content_mount_remains_registered_once_beside_canonical_content(
+    client,
+) -> None:
+    operations = _registered_operations()
+    assert operations[("GET", "/api/v1/content/drafts")] == 1
+    assert operations[("GET", "/api/v1/workspaces/{workspace_id}/contents")] == 1
+    assert not any(path.startswith("/api/v1/content/workspaces/") for _, path in operations)
+
+    response_schema = app.openapi()["paths"]["/api/v1/content/drafts"]["get"][
+        "responses"
+    ]["200"]["content"]["application/json"]["schema"]
+    assert response_schema["type"] == "array"
+    assert response_schema["items"] == {"$ref": "#/components/schemas/DraftResponse"}
+    assert client.get("/api/v1/content/drafts").status_code == 401
 
 
 def test_header_only_workspace_routes_require_workspace_header_in_openapi() -> None:

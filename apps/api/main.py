@@ -15,6 +15,7 @@ from app.core.logging import configure_logging
 from app.db.session import SessionLocal
 from app.middleware.correlation import CorrelationIdMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
+from app.modules.content import router as canonical_content_router
 from app.routers import (
     analytics,
     approvals,
@@ -74,13 +75,18 @@ app.add_middleware(RateLimitMiddleware)
 # the configured allowlist (never "*"), which is required when
 # allow_credentials is True. R6.2
 _IS_PRODUCTION = os.getenv("ENVIRONMENT", "development") == "production"
+_PRODUCTION_CORS_ALLOWED_HEADERS = [
+    "Authorization",
+    "Content-Type",
+    "X-Workspace-ID",
+]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"] if _IS_PRODUCTION else ["*"],
-    allow_headers=["Authorization", "Content-Type"] if _IS_PRODUCTION else ["*"],
+    allow_headers=_PRODUCTION_CORS_ALLOWED_HEADERS if _IS_PRODUCTION else ["*"],
 )
 
 # Outermost: correlation id (runs first), so every downstream layer — including
@@ -95,6 +101,7 @@ app.include_router(linkedin.router, prefix="/api/v1/linkedin", tags=["linkedin"]
 app.include_router(brand_profile.router, prefix="/api/v1/brand-profile", tags=["brand-profile"])
 app.include_router(trends.router, prefix="/api/v1/trends", tags=["trends"])
 app.include_router(content.router, prefix="/api/v1/content", tags=["content"])
+app.include_router(canonical_content_router)
 app.include_router(analytics.router, prefix="/api/v1/analytics", tags=["analytics"])
 app.include_router(waitlist.router, prefix="/api/v1/waitlist", tags=["waitlist"])
 app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
