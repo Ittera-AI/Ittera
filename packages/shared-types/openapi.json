@@ -2264,6 +2264,850 @@
         }
       }
     },
+    "/api/v1/workspaces/{workspace_id}/contents": {
+      "get": {
+        "tags": [
+          "canonical-content"
+        ],
+        "summary": "List Contents",
+        "operationId": "list_contents_api_v1_workspaces__workspace_id__contents_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace-Id"
+            }
+          },
+          {
+            "name": "ittera_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ittera Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentListV1"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "canonical-content"
+        ],
+        "summary": "Create Content",
+        "operationId": "create_content_api_v1_workspaces__workspace_id__contents_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "X-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace-Id"
+            }
+          },
+          {
+            "name": "ittera_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ittera Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateContentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailV1"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}": {
+      "get": {
+        "tags": [
+          "canonical-content"
+        ],
+        "summary": "Read Content",
+        "operationId": "read_content_api_v1_workspaces__workspace_id__contents__content_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "content_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Content Id"
+            }
+          },
+          {
+            "name": "X-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace-Id"
+            }
+          },
+          {
+            "name": "ittera_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ittera Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailV1"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}/revisions": {
+      "get": {
+        "tags": [
+          "canonical-content"
+        ],
+        "summary": "List Revisions",
+        "operationId": "list_revisions_api_v1_workspaces__workspace_id__contents__content_id__revisions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "content_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Content Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace-Id"
+            }
+          },
+          {
+            "name": "ittera_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ittera Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentRevisionListV1"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "canonical-content"
+        ],
+        "summary": "Append Revision",
+        "operationId": "append_revision_api_v1_workspaces__workspace_id__contents__content_id__revisions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "content_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Content Id"
+            }
+          },
+          {
+            "name": "X-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace-Id"
+            }
+          },
+          {
+            "name": "ittera_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ittera Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppendContentRevisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailV1"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionConflictResponseV1"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}/revisions/{revision_number}": {
+      "get": {
+        "tags": [
+          "canonical-content"
+        ],
+        "summary": "Read Revision",
+        "operationId": "read_revision_api_v1_workspaces__workspace_id__contents__content_id__revisions__revision_number__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "content_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Content Id"
+            }
+          },
+          {
+            "name": "revision_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Revision Number"
+            }
+          },
+          {
+            "name": "X-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace-Id"
+            }
+          },
+          {
+            "name": "ittera_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ittera Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentRevisionV1"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}/revisions/{revision_number}/renderings/{channel}": {
+      "post": {
+        "tags": [
+          "canonical-content"
+        ],
+        "summary": "Render Revision",
+        "operationId": "render_revision_api_v1_workspaces__workspace_id__contents__content_id__revisions__revision_number__renderings__channel__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "content_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Content Id"
+            }
+          },
+          {
+            "name": "revision_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Revision Number"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "x",
+                "linkedin"
+              ],
+              "type": "string",
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "X-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace-Id"
+            }
+          },
+          {
+            "name": "ittera_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ittera Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelRenderingV1"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelRenderingErrorResponseV1"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}/revisions/{revision_number}/renderings/{channel}/snapshot": {
+      "get": {
+        "tags": [
+          "canonical-content"
+        ],
+        "summary": "Get Snapshot",
+        "operationId": "get_snapshot_api_v1_workspaces__workspace_id__contents__content_id__revisions__revision_number__renderings__channel__snapshot_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "content_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "Content Id"
+            }
+          },
+          {
+            "name": "revision_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Revision Number"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "x",
+                "linkedin"
+              ],
+              "type": "string",
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "X-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace-Id"
+            }
+          },
+          {
+            "name": "ittera_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ittera Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentSnapshotV1"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analytics/summary": {
       "get": {
         "tags": [
@@ -10774,6 +11618,26 @@
         "title": "AnomalyDetection",
         "description": "Detected anomaly in time series data."
       },
+      "AppendContentRevisionRequest": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body",
+          "expected_revision"
+        ],
+        "title": "AppendContentRevisionRequest"
+      },
       "ApprovalDecisionRequest": {
         "properties": {
           "expected_step": {
@@ -11666,6 +12530,139 @@
         ],
         "title": "CalendarOutput"
       },
+      "ChannelRenderingErrorResponseV1": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ChannelRenderingErrorV1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ChannelRenderingErrorResponseV1"
+      },
+      "ChannelRenderingErrorV1": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "channel_limit_exceeded",
+            "title": "Code",
+            "default": "channel_limit_exceeded"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "correlation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlation Id"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "x",
+              "linkedin"
+            ],
+            "title": "Channel"
+          },
+          "renderer_version": {
+            "type": "string",
+            "title": "Renderer Version"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "actual": {
+            "type": "integer",
+            "title": "Actual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "channel",
+          "renderer_version",
+          "limit",
+          "actual"
+        ],
+        "title": "ChannelRenderingErrorV1"
+      },
+      "ChannelRenderingV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "channel-rendering.v1",
+            "title": "Schema Version",
+            "default": "channel-rendering.v1"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "workspace_id": {
+            "type": "string",
+            "title": "Workspace Id"
+          },
+          "content_id": {
+            "type": "string",
+            "title": "Content Id"
+          },
+          "revision_number": {
+            "type": "integer",
+            "title": "Revision Number"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "x",
+              "linkedin"
+            ],
+            "title": "Channel"
+          },
+          "renderer_version": {
+            "type": "string",
+            "title": "Renderer Version"
+          },
+          "rendered_text": {
+            "type": "string",
+            "title": "Rendered Text"
+          },
+          "character_count": {
+            "type": "integer",
+            "title": "Character Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "workspace_id",
+          "content_id",
+          "revision_number",
+          "channel",
+          "renderer_version",
+          "rendered_text",
+          "character_count",
+          "created_at"
+        ],
+        "title": "ChannelRenderingV1"
+      },
       "CoachInput": {
         "properties": {
           "content": {
@@ -12078,6 +13075,29 @@
         "title": "ConnectSessionResponseV1",
         "description": "Versioned one-time OAuth connect-token contract.\n\nContract owner: Developer A. Primary consumer: Developer B web OAuth flow."
       },
+      "ContentDetailV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "content-detail.v1",
+            "title": "Schema Version",
+            "default": "content-detail.v1"
+          },
+          "content": {
+            "$ref": "#/components/schemas/ContentV1"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/ContentRevisionV1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content",
+          "revision"
+        ],
+        "title": "ContentDetailV1"
+      },
       "ContentGapRequest": {
         "properties": {
           "competitor_ids": {
@@ -12241,6 +13261,145 @@
         "title": "ContentInsightsResponse",
         "description": "AI-generated content insights based on analysis data."
       },
+      "ContentListV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "content-list.v1",
+            "title": "Schema Version",
+            "default": "content-list.v1"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ContentSummaryV1"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "ContentListV1"
+      },
+      "ContentRevisionListV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "content-revision-list.v1",
+            "title": "Schema Version",
+            "default": "content-revision-list.v1"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ContentRevisionV1"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "ContentRevisionListV1"
+      },
+      "ContentRevisionV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "content-revision.v1",
+            "title": "Schema Version",
+            "default": "content-revision.v1"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "workspace_id": {
+            "type": "string",
+            "title": "Workspace Id"
+          },
+          "content_id": {
+            "type": "string",
+            "title": "Content Id"
+          },
+          "revision_number": {
+            "type": "integer",
+            "title": "Revision Number"
+          },
+          "base_revision_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Revision Number"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "body_character_count": {
+            "type": "integer",
+            "title": "Body Character Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "workspace_id",
+          "content_id",
+          "revision_number",
+          "base_revision_number",
+          "body",
+          "body_character_count",
+          "created_at"
+        ],
+        "title": "ContentRevisionV1"
+      },
       "ContentSlot": {
         "properties": {
           "date": {
@@ -12273,6 +13432,87 @@
           "goal"
         ],
         "title": "ContentSlot"
+      },
+      "ContentSnapshotV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "content-snapshot.v1",
+            "title": "Schema Version"
+          },
+          "workspace_id": {
+            "type": "string",
+            "title": "Workspace Id"
+          },
+          "content_id": {
+            "type": "string",
+            "title": "Content Id"
+          },
+          "revision_id": {
+            "type": "string",
+            "title": "Revision Id"
+          },
+          "revision_number": {
+            "type": "integer",
+            "title": "Revision Number"
+          },
+          "revision_body": {
+            "type": "string",
+            "title": "Revision Body"
+          },
+          "revision_created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Revision Created At"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "x",
+              "linkedin"
+            ],
+            "title": "Channel"
+          },
+          "rendering_id": {
+            "type": "string",
+            "title": "Rendering Id"
+          },
+          "renderer_version": {
+            "type": "string",
+            "title": "Renderer Version"
+          },
+          "rendered_text": {
+            "type": "string",
+            "title": "Rendered Text"
+          },
+          "rendering_character_count": {
+            "type": "integer",
+            "title": "Rendering Character Count"
+          },
+          "rendering_created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Rendering Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "workspace_id",
+          "content_id",
+          "revision_id",
+          "revision_number",
+          "revision_body",
+          "revision_created_at",
+          "channel",
+          "rendering_id",
+          "renderer_version",
+          "rendered_text",
+          "rendering_character_count",
+          "rendering_created_at"
+        ],
+        "title": "ContentSnapshotV1"
       },
       "ContentSuggestion": {
         "properties": {
@@ -12307,6 +13547,53 @@
         ],
         "title": "ContentSuggestion"
       },
+      "ContentSummaryV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "content-summary.v1",
+            "title": "Schema Version",
+            "default": "content-summary.v1"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "workspace_id": {
+            "type": "string",
+            "title": "Workspace Id"
+          },
+          "current_revision_number": {
+            "type": "integer",
+            "title": "Current Revision Number"
+          },
+          "current_body_excerpt": {
+            "type": "string",
+            "title": "Current Body Excerpt"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "workspace_id",
+          "current_revision_number",
+          "current_body_excerpt",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ContentSummaryV1"
+      },
       "ContentTypePerformance": {
         "properties": {
           "content_type": {
@@ -12330,6 +13617,62 @@
         ],
         "title": "ContentTypePerformance",
         "description": "Performance metrics for a content type."
+      },
+      "ContentV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "content.v1",
+            "title": "Schema Version",
+            "default": "content.v1"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "workspace_id": {
+            "type": "string",
+            "title": "Workspace Id"
+          },
+          "current_revision_number": {
+            "type": "integer",
+            "title": "Current Revision Number"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "workspace_id",
+          "current_revision_number",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ContentV1"
+      },
+      "CreateContentRequest": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "CreateContentRequest"
       },
       "CrossPlatformComparisonResponse": {
         "properties": {
@@ -15940,6 +17283,60 @@
         },
         "type": "object",
         "title": "ResubmitRequest"
+      },
+      "RevisionConflictErrorV1": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "revision_conflict",
+            "title": "Code",
+            "default": "revision_conflict"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "correlation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlation Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "title": "Expected Revision"
+          },
+          "current_revision": {
+            "type": "integer",
+            "title": "Current Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "expected_revision",
+          "current_revision"
+        ],
+        "title": "RevisionConflictErrorV1"
+      },
+      "RevisionConflictResponseV1": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/RevisionConflictErrorV1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "RevisionConflictResponseV1"
       },
       "ScheduleRequest": {
         "properties": {
