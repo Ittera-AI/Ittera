@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { WorkspaceProvider } from "@/context/WorkspaceContext";
 import { ROUTES } from "@/lib/routes";
 import { supabase } from "@/lib/supabase";
 
@@ -91,5 +92,5 @@ export default function ProductRoutesLayout({ children }: { children: React.Reac
 
   if (!user || !hasWorkspaceAccess) return null;
 
-  return <>{children}</>;
+  return <WorkspaceProvider>{children}</WorkspaceProvider>;
 }

@@ -105,27 +105,72 @@ async function clearInvalidSession() {
  *   - `err.message` (low-level `apiFetch` callers)
  *   - `err.detail`  (typed `api.*` namespace callers)
  */
+export type ApiErrorData = Record<string, string | number | boolean | null>;
+
+const SAFE_ERROR_FIELDS = new Set([
+  "code",
+  "message",
+  "correlation_id",
+  "expected_revision",
+  "current_revision",
+  "channel",
+  "renderer_version",
+  "limit",
+  "actual",
+]);
+
+function sanitizeErrorData(value: unknown): ApiErrorData | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+
+  const sanitized: ApiErrorData = {};
+  for (const [key, fieldValue] of Object.entries(value)) {
+    if (!SAFE_ERROR_FIELDS.has(key)) continue;
+    if (
+      typeof fieldValue === "string" ||
+      typeof fieldValue === "number" ||
+      typeof fieldValue === "boolean" ||
+      fieldValue === null
+    ) {
+      sanitized[key] = fieldValue;
+    }
+  }
+  return Object.keys(sanitized).length > 0 ? sanitized : null;
+}
+
 export class ApiError extends Error {
   detail: string;
-  constructor(
-    message: string,
-    public status: number,
-  ) {
+  code: string | null;
+  data: ApiErrorData | null;
+
+  constructor(message: string, public status: number, data: ApiErrorData | null = null) {
     super(message);
     this.name = "ApiError";
     this.detail = message;
+    this.data = data;
+    this.code = typeof data?.code === "string" ? data.code : null;
   }
 }
 
-async function parseErrorMessage(response: Response): Promise<string> {
-  let message = response.statusText || `HTTP ${response.status}`;
+type ParsedApiError = { message: string; data: ApiErrorData | null };
+
+async function parseApiError(response: Response): Promise<ParsedApiError> {
+  const fallback = response.statusText || `HTTP ${response.status}`;
   try {
-    const body = await response.json();
-    message = body.detail ?? message;
+    const body = (await response.json()) as unknown;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return { message: fallback, data: null };
+    }
+
+    const record = body as Record<string, unknown>;
+    const data = sanitizeErrorData(record.error);
+    const message =
+      (typeof record.detail === "string" && record.detail) ||
+      (typeof data?.message === "string" && data.message) ||
+      fallback;
+    return { message, data };
   } catch {
-    // Keep the HTTP status text when the API did not return JSON.
+    return { message: fallback, data: null };
   }
-  return message;
 }
 
 /**
@@ -211,9 +256,9 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     }
 
     if (!response.ok) {
-      const message = await parseErrorMessage(response);
+      const { message, data } = await parseApiError(response);
       throwIfAborted(controller.signal);
-      throw new ApiError(message, response.status);
+      throw new ApiError(message, response.status, data);
     }
 
     if (response.status === 204) {
@@ -492,9 +537,19 @@ const context = {
 };
 
 const workspace = {
-  authorizationContext: (workspaceId: string) =>
-    get<SharedSchemas["AuthorizationContextV1"]>(
+  list: (signal?: AbortSignal) =>
+    apiFetch<SharedSchemas["WorkspaceDetail"][]>("/api/v1/workspaces/my", {
+      method: "GET",
+      signal,
+    }),
+  authorizationContext: (workspaceId: string, signal?: AbortSignal) =>
+    apiFetch<SharedSchemas["AuthorizationContextV1"]>(
       `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/authorization-context`,
+      {
+        method: "GET",
+        headers: { "X-Workspace-ID": workspaceId },
+        signal,
+      },
     ),
 };
 
