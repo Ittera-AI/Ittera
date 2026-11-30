@@ -60,6 +60,10 @@ jobs:
         working-directory: apps/web
         run: npm run test:e2e:b1
 
+      - name: Workspace Content smoke (Playwright)
+        working-directory: apps/web
+        run: npm run test:e2e:b2
+
       - name: Build (Next.js)
         working-directory: apps/web
         env:

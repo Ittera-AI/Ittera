@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:b1": "playwright test --config=playwright.b1.config.ts e2e/b1-safety.spec.ts --project=chromium",
+    "test:e2e:b2": "playwright test --config=playwright.b2.config.ts e2e/b2-workspace-content.spec.ts --project=chromium",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug"
   },
