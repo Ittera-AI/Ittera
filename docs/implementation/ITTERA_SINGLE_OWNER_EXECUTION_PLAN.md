@@ -1,114 +1,37 @@
-# Ittera Two-Developer MVP Execution Plan
+# Ittera Single-Owner MVP Execution Plan
 
-**Status:** Approved for execution  
-**Companion plan:** `ITTERA_THIN_CLOSED_LOOP_MVP.md`  
-**Team:** Two junior generalist developers  
-**Availability:** Approximately 15–25 hours per developer per week  
-**Cadence:** Two-week execution cycles with at least weekly integration  
-**Goal:** Maximize parallel progress while minimizing shared files, blocking dependencies, and unsafe independent decisions
+**Status:** Active and approved for single-owner execution  
+**Architecture source of truth:** `ITTERA_THIN_CLOSED_LOOP_MVP.md`  
+**Execution model:** One owner, one active package, dependency-ordered delivery  
+**Current package:** A2 tenancy, unit of work, events, and audit is next; implementation has not begun  
+**Release restriction:** Customer-account publishing and a public pilot remain disabled until the independent review gates pass
 
 ## Purpose
 
-This document divides the Thin Closed-Loop MVP between two stable ownership tracks:
+This is the repository's only active execution plan. The Thin Closed-Loop MVP remains the architecture source of truth; this document is its execution companion. Legacy A1–A6, B1–B6, and S1–S6 identifiers remain as traceability labels for contracts, evidence, and dependencies, not separate people or parallel work queues.
 
-- **Developer A — Platform, Data, Workflows, and Integrations**
-- **Developer B — Product, Web, and Intelligence**
+The canonical sequence is completed Gate 1 → completed full B2 → completed independent B2 review → A2 next → Checkpoint 2 → later packages in dependency order. A2 has not begun. B3–B6 are not currently unblocked: B3 still needs provider-capability fixtures in addition to completed B2, B4 needs its initial architecture/authorization contracts, B5 needs B4 plus frozen publication/metric schemas, and B6 needs A4, A5, and B5.
 
-Both developers remain generalists. These labels are temporary ownership boundaries intended to reduce merge conflicts, duplicated decisions, and continuous blocking. They do not create premature services or permanent team silos.
+## Fixed constraints and single-owner controls
 
-The split relies on contract-first development, provider/workflow simulators, in-memory or fake ports, stable module ownership, and a small number of explicit integration checkpoints.
+1. Exactly one package is active. The owner finishes its required review gate before starting another package.
+2. Exactly one Alembic migration slot is reserved. No concurrent or uncoordinated head is allowed.
+3. Shared contracts are versioned, fixture-backed, and reviewed before producer and consumer implementation changes.
+4. Every former cross-developer review point becomes an independent delegated semantic review with a reproducible reviewer runbook.
+5. The same owner may implement both legacy A- and B-labelled packages, but dependency order and contract ownership remain unchanged.
+6. Temporal production experience is not assumed; the readiness gate remains mandatory.
+7. X pay-as-you-go and LinkedIn test/free-tier access require controlled fixtures and no live CI calls.
+8. Customer-account publishing remains prohibited until independent review.
+9. If safety-critical behavior cannot be demonstrated, its route or feature remains disabled and non-default.
+10. Historical reports that cite `ITTERA_TWO_DEVELOPER_EXECUTION_PLAN.md` are retained as historical evidence; they are not active governance documents.
 
-## Fixed Constraints
+## Legacy ownership labels and current responsibility
 
-1. Neither developer has production Temporal experience.
-2. No experienced reviewer is currently available.
-3. X pay-as-you-go creates real cost if tests are not controlled.
-4. LinkedIn access is test/free-tier capability only for this MVP.
-5. Both developers are part-time.
-6. Customer-account publishing is prohibited until independent review.
-7. Peer review between two junior developers does not replace specialist review.
-8. If a safety-critical behavior cannot be demonstrated, its feature flag remains disabled.
-
-## Purpose and Ownership
-
-### Developer A: Platform, Data, Workflows, and Integrations
-
-Developer A owns:
-
-- API and shared backend composition.
-- Database and Alembic coordination.
-- Identity, tenancy, and authorization context.
-- Unit of work, outbox/inbox, idempotency, audit, and flags.
-- Provider Accounts and the credential vault boundary.
-- Provider simulator.
-- X and LinkedIn adapters.
-- Temporal worker and Provider Sync.
-- Publishing intents, attempts, checkpoints, and reconciliation.
-- Metrics.
-- Backend telemetry, restoration, and operational runbooks.
-
-Indicative paths:
-
-```text
-apps/api/
-apps/workflow-worker/
-packages/backend/src/ittera/foundation/
-packages/backend/src/ittera/modules/identity/
-packages/backend/src/ittera/modules/tenancy/
-packages/backend/src/ittera/modules/provider_accounts/
-packages/backend/src/ittera/modules/publishing/
-packages/backend/src/ittera/modules/metrics/
-packages/backend/src/ittera/adapters/social/
-infra/
-```
-
-### Developer B: Product, Web, and Intelligence
-
-Developer B owns:
-
-- Web composition and tests.
-- Generated-client consumption and mock handlers.
-- Workspace and brand UX.
-- Content and revisions.
-- Approval domain and UX.
-- Workflow-status UI.
-- Model Gateway, agent manifest, and evaluations.
-- Brand context and signals.
-- Recommendations.
-- Learning and memory.
-- Accessibility and authenticated E2E.
-
-Indicative paths:
-
-```text
-apps/web/
-packages/backend/src/ittera/modules/content/
-packages/backend/src/ittera/modules/approvals/
-packages/backend/src/ittera/modules/brand_context/
-packages/backend/src/ittera/modules/signals/
-packages/backend/src/ittera/modules/agent_runtime/
-packages/backend/src/ittera/modules/memory/
-packages/agent-evals/
-```
-
-### Shared work, intentionally limited
-
-Shared work is limited to:
-
-- Acceptance criteria and capability status.
-- Temporal readiness.
-- Contract checkpoints.
-- Threat modeling.
-- Publication fault-injection sessions.
-- The final measured E2E loop.
-- Independent-review remediation.
-- Pilot go/no-go evidence.
-
-A shared task still has one editor for each file or artifact. Both developers do not edit the same shared file concurrently.
+The single owner now performs all work. Legacy **A** labels continue to identify platform, data, workflow, integration, provider, metric, and operations packages. Legacy **B** labels continue to identify product, web, Content, approval, intelligence, accessibility, and E2E packages. Legacy **S** labels identify integration and review gates. These labels preserve the original contract ownership table and audit trail without authorizing parallel implementation.
 
 ## Contract Ownership
 
-| Contract | Owner | Primary consumer |
+| Contract | Legacy contract owner label | Primary consumer |
 |---|---|---|
 | `AuthorizationContext` | Developer A | Developer B modules and web shell |
 | Workspace and brand summaries | Developer A | Developer B web shell |
@@ -120,6 +43,8 @@ A shared task still has one editor for each file or artifact. Both developers do
 | Recommendation artifact | Developer B | Product UI and audit references |
 | Learning proposal/active memory fact | Developer B | Recommendation inputs |
 
+The single repository owner executes both A- and B-labelled work. The table labels record each contract's origin and review provenance only.
+
 Every shared schema has:
 
 - An explicit version.
@@ -130,62 +55,50 @@ Every shared schema has:
 - A named owner.
 - Typed unavailable or degraded states.
 
-Contract changes merge before implementation changes. Breaking changes occur only at an integration checkpoint and require both developers' approval.
+Contract changes merge before implementation changes. Breaking changes occur only at an integration checkpoint and require single-owner approval plus independent delegated semantic review at that checkpoint.
 
-## Parallelization Rules
+## Single-owner execution rules
 
-1. Continue against fakes rather than waiting for the other track.
-2. Merge contract changes before implementation changes.
-3. Do not edit the other developer's module without agreement.
-4. Do not create concurrent, uncoordinated Alembic heads; Developer A coordinates migration reservations.
-5. Never hand-edit generated code.
-6. Never place live credentials in web or local test fixtures.
-7. Never run live provider calls in CI.
-8. Keep branches short and integrate at least weekly.
-9. Keep one primary implementation task per developer.
-10. Choose fail-closed behavior when security or external-effect state is ambiguous.
-11. Replace a dependency blocked for more than one working day with an agreed fake or fixture.
-12. Require fakes and real adapters to pass the same contract suite.
-13. Do not shadow-publish externally.
-14. Do not waive a release gate to maintain a forecast.
+1. Keep exactly one active package; all other packages remain queued or blocked.
+2. Complete and independently review contract changes before their producers and consumers.
+3. Reserve exactly one Alembic slot and finish PostgreSQL upgrade/downgrade/re-upgrade evidence before releasing it.
+4. Never hand-edit generated code; run the canonical generator twice and prove idempotence.
+5. Never place live credentials in web/local fixtures or call live providers from CI.
+6. Use fakes only at an explicitly frozen contract boundary; fakes and real adapters must pass the same contract suite.
+7. Choose fail-closed behavior when security, tenancy, external effects, or dependency state is ambiguous.
+8. Require an independent delegated semantic review at every former cross-review point.
+9. Give the reviewer exact commands for migrations, generated contracts, tenant isolation, concurrency, and browser journeys.
+10. Do not shadow-publish, waive a release gate, or mark blocked work complete to preserve a forecast.
+11. Preserve a clean Git index; execution evidence is reproducible from unstaged worktree changes.
 
-## Parallel Workstream
+## Dependency-ordered workstream
 
 ```mermaid
 flowchart TB
-    S0[Shared scope and acceptance contract]
-
-    S0 --> A1[A: Backend safety and PostgreSQL foundation]
-    S0 --> B1[B: Frontend safety and test foundation]
-
-    A1 --> S1[Shared Temporal readiness and contract freeze]
-    B1 --> S1
-
-    S1 --> A2[A: Tenancy, transactions, events and audit]
-    S1 --> B2[B: Workspace shell and Content]
-
-    A2 --> C1[Checkpoint: tenant and content contracts]
-    B2 --> C1
-
-    C1 --> A3[A: Provider Accounts and adapters]
-    C1 --> B3[B: Approvals and Agent Runtime]
-
-    A3 --> A4[A: Temporal sync and reliable publishing]
-    B3 --> B4[B: Brand, signals and recommendations]
-
-    A4 --> C2[Checkpoint: approved publication]
-    B3 --> C2
-
-    C2 --> A5[A: Metrics and operations]
-    B4 --> B5[B: Learning and closed-loop UX]
-
-    A5 --> C3[Checkpoint: measured closed loop]
-    B5 --> C3
-
-    C3 --> S2[Shared fault testing and independent-review package]
+    G1[Gate 1 PASS: A1 + B1 + S1 readiness] --> B2[COMPLETE: full B2 Workspace Content]
+    B2 --> R2[PASS: independent B2 semantic review]
+    R2 --> A2[Next, not started: A2 tenancy, unit of work, events and audit]
+    A2 --> C2[Checkpoint 2: tenant and Content]
+    C2 --> A3[A3 Provider Accounts and adapters]
+    C2 --> B3[B3 Approvals and workflow contracts]
+    B3 --> B4[B4 Model Gateway and evaluations]
+    A3 --> A4[A4 Temporal sync and publishing]
+    A4 --> C3[Checkpoint 3: approved publication]
+    B3 --> C3
+    C3 --> A5[A5 metrics and operations]
+    B4 --> B5[B5 learning and closed-loop UX]
+    A5 --> C4[Checkpoint 4/5 measured closed loop]
+    B5 --> C4
+    C4 --> A6[A6 backend hardening]
+    C4 --> B6[B6 integrated product evidence]
+    A6 --> S5[S5 review package]
+    B6 --> S5
+    S5 --> S6[S6 independent review and pilot decision]
 ```
 
-## Developer A Work Packages
+B3–B6 remain blocked until the named predecessors and contract freezes above pass. Completed B2 does not make provider, approval, publication, metric, recommendation, or learning work current; A2 is the next package and has not begun.
+
+## Legacy A Work Packages (single-owner traceability)
 
 ### Task A1: Backend safety containment and PostgreSQL test foundation
 
@@ -199,9 +112,9 @@ flowchart TB
 
 **Demo:** Show unsafe requests denied, valid canonical routes working, and the migration chain plus one production-shaped path passing on PostgreSQL.
 
-**Can proceed without Developer B:** Yes. Publish only minimal authorization fixtures required for later compatibility.
+**Dependency relation to B1:** A1 may be completed before B1 by publishing only the minimal frozen authorization fixtures required for later compatibility.
 
-### Task A2: Tenancy, unit of work, outbox, audit, and migration
+### Task A2: Tenancy, unit of work, outbox, audit, and migration — NEXT (NOT STARTED)
 
 **Objective:** Establish the target tenant foundation, transactions, events, idempotency, feature flags, and repeatable legacy backfill.
 
@@ -213,7 +126,7 @@ flowchart TB
 
 **Demo:** Migrate representative users and execute one idempotent tenant command with atomic audit/outbox evidence.
 
-**Can proceed without Developer B:** Yes. Developer B consumes authorization and workspace fakes until integration.
+**Dependency relation to B2:** A2 starts only after B2 and its independent review; it consumes the frozen authorization and workspace contracts established at Gate 1.
 
 ### Task A3: Provider Accounts, simulator, and official adapters
 
@@ -227,13 +140,13 @@ flowchart TB
 
 **Demo:** Connect the simulator and official test providers through a diagnostic/test interface and compare capabilities.
 
-**Can proceed without Developer B:** Yes. UI integration uses fixtures later.
+**Dependency relation to B3:** A3 may be sequenced before B3 implementation; later UI integration consumes its frozen provider-capability fixtures.
 
 ### Task A4: Temporal Provider Sync and reliable publishing
 
 **Objective:** Implement durable synchronization and publication using intents, attempts, reconciliation, checkpoints, and an executor lease.
 
-**Implementation guidance:** Begin only after Temporal readiness; consume frozen content and approval contracts; implement Provider Sync and Content Lifecycle workflows; keep activities idempotent; reconcile ambiguous outcomes; and use fakes until Developer B's real modules are integrated.
+**Implementation guidance:** Begin only after Temporal readiness; consume frozen content and approval contracts; implement Provider Sync and Content Lifecycle workflows; keep activities idempotent; reconcile ambiguous outcomes; and use frozen fakes until the real B-labelled modules are integrated.
 
 **Dependencies:** Temporal readiness, A3, and frozen `ContentSnapshot`/`ApprovalEnvelope` contracts.
 
@@ -241,7 +154,7 @@ flowchart TB
 
 **Demo:** Complete one approval-gated simulated publication through failure and reconciliation.
 
-**Can proceed without Developer B:** Yes after schema freeze, using fake content/approval producers.
+**Dependency relation to B3:** A4 may start only after the B3 approval contract freeze, using frozen Content and Approval producer fixtures until integration.
 
 ### Task A5: Immutable metrics and metric contracts
 
@@ -255,7 +168,7 @@ flowchart TB
 
 **Demo:** Produce the same metric-summary schema from simulator, fixture, and real test-account data.
 
-**Can proceed without Developer B:** Yes. Publish fixtures before live ingestion is complete.
+**Dependency relation to B5:** A5 may be sequenced before B5 implementation after publishing frozen metric fixtures.
 
 ### Task A6: Backend hardening, restore, and operational evidence
 
@@ -269,9 +182,9 @@ flowchart TB
 
 **Demo:** Restore into an isolated environment and trace one publication from request through workflow and provider attempt.
 
-**Can proceed without Developer B:** Mostly. Final trace verification uses one integrated E2E run.
+**Dependency relation to B6:** Most A6 work may be sequenced before B6; final trace verification requires the integrated E2E package.
 
-## Developer B Work Packages
+## Legacy B Work Packages (single-owner traceability)
 
 ### Task B1: Frontend safety and executable tests
 
@@ -285,21 +198,27 @@ flowchart TB
 
 **Demo:** Complete a mocked connection and user/workspace switch without state leakage.
 
-**Can proceed without Developer A:** Yes, using agreed fixtures.
+**Dependency relation to A1:** B1 may be completed before A1 by consuming the agreed frozen fixtures.
 
-### Task B2: Workspace web shell and Content
+### Task B2: Workspace web shell and canonical Content — COMPLETE
 
-**Objective:** Build server-authorized workspace UX plus content, immutable revisions, and channel renderings.
+**Objective:** Deliver the full approved B2 package as an additive, non-default strangler slice: workspace-authorized canonical Content, immutable revisions, deterministic X/LinkedIn renderings, conflict handling, `ContentSnapshotV1`, generated contracts, shared workspace authorization state, principal/workspace-partitioned client state, accessible workflows, and a deterministic two-workspace mocked journey.
 
-**Implementation guidance:** Consume generated contracts; add workspace/brand routing and keyed caches; implement Content; publish content snapshot fixtures; and use fake authorization until A2 integration.
+**Implementation guidance:** Follow `.agents/pipeline/2026-11-30_03-36-31/02-design.md` and `03-plan.md`. Keep legacy `/api/v1/content` and flat routes unchanged. Freeze backend/producer contracts before web consumers. Complete an independent whole-worktree B2 semantic review before A2 starts.
 
-**Dependencies:** B1 and the initial contract freeze.
+**Dependencies:** B1 and the completed Gate 1 contract freeze. Both are reported complete below.
 
-**Tests:** Route authorization, cache isolation, revision immutability, concurrent edits, render limits, loading/errors, and accessibility.
+**Tests:** Architecture boundaries; pure domain; strict schemas; migration cycle and PostgreSQL concurrency; permission/tenant isolation; generated producer/consumer contracts and idempotence; provider/context/store races; accessibility/component states; B1 regression; deterministic B2 Playwright.
 
-**Demo:** Create and revise content in two isolated mocked workspaces.
+**Demo:** Create and revise canonical Content in two isolated mocked workspaces, render exact X/LinkedIn revisions, preserve a stale edit, and prove a delayed workspace-A response cannot affect workspace B.
 
-**Can proceed without Developer A:** Yes until the real tenant checkpoint.
+**Completion and review evidence:** Full B2 validation passed: migration 012 completed its PostgreSQL upgrade/downgrade/re-upgrade cycle; generated contracts remained idempotent; the 301-test non-Temporal API suite and focused B2 checks passed; the definitive final web suite passed 77 tests; the final post-fix B2 Playwright rerun passed in 1.0m; and the post-fix production build produced 22 routes. The definitive independent semantic review passed with zero HIGH, MEDIUM, or LOW findings. Final `git diff --check` passed, the Git index was empty on branch `Kshitij`, no worktree was added, and the disposable PostgreSQL cluster was stopped with `pg_isready` reporting no response.
+
+**Current control:** B2 and its independent review are historical-complete. The additive route remains non-default. A2 is next but has not begun, and B3–B6 remain gated by their named dependencies and contract freezes.
+
+### Blocked later B packages
+
+The following packages are preserved for traceability but are not currently unblocked. B3 has completed B2 but still waits for provider-capability fixtures; B4 waits for its architecture/authorization boundary; B5 waits for B4 and frozen publication/metric schemas; B6 waits for A4, A5, and B5. No completed B2 work defines those contracts.
 
 ### Task B3: Approval domain, UX, and workflow contracts
 
@@ -313,7 +232,7 @@ flowchart TB
 
 **Demo:** Submit, reject, revise, and approve content against the fake workflow.
 
-**Can proceed without Developer A:** Yes. A later replaces the workflow fake.
+**Dependency relation to A4:** B3 may be completed before A4 by using the frozen fake workflow contract; A4 later replaces that fake.
 
 ### Task B4: Model Gateway, bounded agent, and evaluations
 
@@ -327,7 +246,7 @@ flowchart TB
 
 **Demo:** Compare two allowed model configurations on the same fixture set.
 
-**Can proceed without Developer A:** Yes, using provider and metric fixtures.
+**Dependency relation to A5:** B4 may be completed before A5 by consuming frozen provider and metric fixtures.
 
 ### Task B5: Brand context, signals, learning, and closed-loop UX
 
@@ -341,7 +260,7 @@ flowchart TB
 
 **Demo:** Accept a lesson from fixture metrics and show a changed recommendation.
 
-**Can proceed without Developer A:** Yes until final provider/metric integration.
+**Dependency relation to A5:** B5 may begin only after publication and metric schemas freeze; final provider and metric integration follows A5.
 
 ### Task B6: Integrated E2E, product evidence, and review package
 
@@ -355,7 +274,7 @@ flowchart TB
 
 **Demo:** Complete the staging loop and present the product/intelligence evidence package.
 
-**Can proceed without Developer A:** Most preparation can; the final integrated run cannot.
+**Dependency relation to A6:** B6 preparation may be sequenced before A6, but the final integrated run requires A6 completion.
 
 ## Shared Tasks
 
@@ -369,19 +288,19 @@ flowchart TB
 
 **Tests:** Schema examples validate and fake producers/consumers pass.
 
-**Demo:** Both tracks run independently against the same fixtures.
+**Demo:** The owner can run each legacy track independently against the same fixtures in dependency order.
 
 ### Task S2: Temporal readiness
 
-**Objective:** Ensure both developers can diagnose Temporal behavior even though Developer A becomes primary owner.
+**Objective:** Ensure the single owner can diagnose Temporal behavior and an independent reviewer can reproduce the evidence.
 
-**Implementation guidance:** Developer A drives; Developer B independently explains replay, retries, Signals, and ambiguous effects; then swap roles for one failure scenario.
+**Implementation guidance:** The owner runs and explains replay, retries, Signals, and ambiguous effects; an independent reviewer then reproduces one failure scenario from the runbook.
 
 **Dependencies:** Test and worker skeleton.
 
 **Tests:** Every readiness case from the companion plan.
 
-**Demo:** Either developer can terminate, restart, and explain the workflow without causing a duplicate effect.
+**Demo:** The owner can terminate, restart, and explain the workflow without causing a duplicate effect, and the reviewer can reproduce the evidence.
 
 ### Task S3: Publication fault-injection checkpoint
 
@@ -415,9 +334,9 @@ flowchart TB
 
 **Dependencies:** A6 and B6.
 
-**Tests:** Checklist completeness and reproduction by the other developer.
+**Tests:** Checklist completeness and reproduction by an independent reviewer.
 
-**Demo:** Each developer independently follows the runbooks and reproduces the evidence.
+**Demo:** The owner follows the runbooks, and the independent reviewer reproduces the evidence.
 
 ### Task S6: Independent review and pilot decision
 
@@ -440,6 +359,8 @@ flowchart TB
 - Unsupported provider claims are removed or degraded.
 
 ### Checkpoint 1: Contracts and readiness
+
+**Historical Gate 1 evidence:** The completed evidence and verdict below retain their original A/B labels and parallel-start wording as provenance. The current one-active-package sequence supersedes that historical parallel authorization.
 
 Checkpoint 1 freezes the initial cross-track contracts required to start A2/B2: `ConnectSessionResponseV1`, `AuthorizationContextV1`, `WorkspaceSummaryV1`, `BrandSummaryV1`, and `WhiteLabelSummaryV1`. Later contracts in the ownership table freeze immediately before their first dependent work package; this avoids inventing provider, publication, approval, metric, recommendation, or learning behavior prematurely.
 
@@ -507,31 +428,32 @@ These are local CI-equivalent results, not an actual GitHub Actions run. Docker 
 - Restore and incident exercises pass.
 - Customer flags remain off until written approval.
 
-## Pull Request Rules
+## Review and change-control rules
 
-- Write a failing behavioral test or executable acceptance case first.
-- Cross-review every nontrivial pull request.
-- Review high-risk changes synchronously.
+- Write a failing behavioral test or executable acceptance case first where practical.
+- Obtain independent delegated semantic review for every nontrivial or high-risk package.
+- Give reviewers exact commands and controlled environment requirements so they can reproduce evidence.
+- Complete contract review before changing both producer and consumer.
 - Separate generated output from authored changes where practical.
-- Isolate migrations from unrelated refactoring.
+- Isolate migrations from unrelated refactoring and hold one reserved slot.
 - Provider SDK calls do not appear in domain or UI code.
 - Every workflow change includes a replay test.
 - Every tenant change includes a cross-tenant negative test.
 - Every external-effect change includes duplicate and unknown-outcome tests.
 - Every agent change includes an evaluation delta.
-- Never disable a required test to force a merge.
+- Never disable a required test to force completion.
 - Record known limitations immediately.
 
-## Migration Coordination
+## Migration coordination
 
-1. Reserve one migration slot at a time.
-2. The owning module developer specifies the schema and invariants.
-3. Developer A coordinates revision ordering and PostgreSQL validation.
-4. Every migration includes upgrade verification and rollback/routing notes.
-5. Backfills are resumable and idempotent.
-6. Reconciliation queries ship with the migration.
+1. Reserve one migration slot at a time; completed B2 used revision 012 from sole head 011. A2 must reserve the next slot before migration work begins.
+2. The active package specifies schema invariants before implementation.
+3. The single owner coordinates revision ordering and PostgreSQL validation.
+4. Every migration includes upgrade, downgrade, re-upgrade, sole-head, and routing/rollback evidence.
+5. Backfills are resumable and idempotent when their package introduces them; B2 introduces no backfill.
+6. Reconciliation queries ship with migrations that require reconciliation.
 7. Destructive contraction happens only after a later rollback window.
-8. Do not rewrite a shared migration without explicit coordination.
+8. Never rewrite a historical migration.
 
 ## Provider Cost Controls
 
@@ -546,9 +468,7 @@ These are local CI-equivalent results, not an actual GitHub Actions run. Docker 
 
 ## Learning Allocation
 
-### Both developers
-
-Both must understand:
+The single owner maintains working knowledge across these areas:
 
 - Tenant isolation.
 - OAuth threats.
@@ -557,48 +477,31 @@ Both must understand:
 - Temporal replay and Activity retries.
 - Provider capability negotiation.
 - Test-credential handling.
+- PostgreSQL, Alembic, and SQLAlchemy transaction boundaries.
+- Next.js server/client boundaries, authenticated caching, and workspace isolation.
+- Content and Approval domain modeling, evidence UX, accessibility, and authenticated E2E.
 
-### Developer A emphasis
-
-- PostgreSQL and Alembic.
-- SQLAlchemy transaction boundaries.
-- Temporal Python SDK.
-- OAuth and token refresh.
-- External-effect reconciliation.
-- Provider rate limits.
-- OpenTelemetry and restoration.
-
-### Developer B emphasis
-
-- Next.js server/client boundaries.
-- Authenticated caching and workspace isolation.
-- Content and Approval domain modeling.
-- PydanticAI typed tools and output.
-- AI evaluation.
-- Evidence/provenance UX.
-- Accessibility and authenticated E2E.
-
-During the first three cycles, each developer reserves approximately 20–25% of available time for structured learning and proving exercises.
+At each readiness gate, the owner reserves explicit time for the named proving exercise. An independent reviewer must reproduce high-risk evidence from the runbook before the package advances.
 
 ## Blocker Policy
 
 1. Replace a missing dependency with an agreed fake when possible.
 2. Resolve unclear contracts before implementation.
 3. Choose fail-closed behavior for security, tenancy, migrations, and external effects.
-4. If both developers cannot explain a high-risk design, record it as blocked rather than guessing.
+4. If the owner and independent reviewer cannot explain a high-risk design, record it as blocked rather than guessing.
 5. If Temporal readiness fails, continue non-workflow modules and seek help.
 6. If provider capability is unavailable, return a degraded state rather than adding an unofficial workaround.
 7. Do not hide blockers to preserve an estimate.
 
 ## Capacity Forecast
 
-The team has approximately 30–50 combined engineering hours per week before coordination and learning overhead.
+No weekly capacity is assumed for the single owner. Forecasts are recalculated from observed package throughput after each review gate.
 
 - Safety demonstrations should appear in the first few cycles.
 - Workspace and Content demonstrations should precede provider completion.
 - Simulated approval/publication must precede live X publication.
 - Reforecast after Temporal readiness and the first real X capability probe.
-- Treat 14–18 two-week cycles for staging completion as a provisional range, not a commitment.
+- Treat the staging schedule as provisional until measured single-owner throughput exists.
 - Independent review and remediation add an external calendar dependency.
 
 ## Definition of Done
@@ -618,6 +521,6 @@ A work package is done only when:
 - Documentation states actual capabilities and limitations.
 - No test is disabled to force completion.
 - No unused infrastructure or orphan implementation remains.
-- The other developer can reproduce the demo.
+- An independent reviewer can reproduce the demo from the runbook.
 - Integration evidence is retained.
 - Deferred work is explicitly recorded rather than implied complete.
