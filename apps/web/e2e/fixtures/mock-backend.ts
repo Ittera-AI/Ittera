@@ -12,6 +12,7 @@ import {
   WORKSPACE_B_FIXTURE,
 } from "../../src/test/fixtures/shared-contracts";
 import { normalizeAndValidateCanonicalBody } from "../../src/lib/canonical-content-body";
+import { xWeightedLength } from "../../src/test/fixtures/x-weighted-length";
 
 export const MOCK_SUPABASE_ORIGIN = "https://supabase.e2e.test";
 export const MOCK_CONNECT_TOKEN = "ct-e2e-single-use";
@@ -22,7 +23,7 @@ type ContentDetail = Schemas["ContentDetailV1"];
 type ContentSummary = Schemas["ContentSummaryV1"];
 type ChannelRendering = Schemas["ChannelRenderingV1"];
 
-type MockContent = {
+export type MockContent = {
   id: string;
   workspaceId: string;
   createdAt: string;
@@ -32,11 +33,13 @@ type MockContent = {
 type DelayControl = {
   requested: Promise<void>;
   release: () => void;
+  fail: (status: 403 | 404 | 500) => void;
 };
 
 type PendingDelay = {
   markRequested: () => void;
   waitForRelease: Promise<void>;
+  failureStatus: () => 403 | 404 | 500 | null;
 };
 
 export type MockBackendState = {
@@ -46,6 +49,9 @@ export type MockBackendState = {
   contentRequests: Array<{ method: string; path: string; workspaceHeader: string | null }>;
   contents: Record<string, MockContent[]>;
   delayNextContentList: (workspaceId: string) => DelayControl;
+  delayNextMutation: (workspaceId: string, operation: "create" | "revise") => DelayControl;
+  failNextConflictLatest: (workspaceId: string, contentId: string, status: 403 | 404 | 500) => void;
+  denyNextContentRequest: (workspaceId: string, status: 403 | 404) => void;
 };
 
 function deferred() {
@@ -138,7 +144,7 @@ function contentTimestamp(workspaceId: string, contentIndex: number, revisionNum
   return new Date(Date.UTC(2026, 10, 30, 8 + workspaceOffset, contentIndex, revisionNumber)).toISOString();
 }
 
-function jsonError(code: string, message: string, extras: Record<string, string | number>) {
+function jsonError(code: string, message: string, extras: Record<string, string | number> = {}) {
   return {
     error: {
       code,
@@ -151,9 +157,15 @@ function jsonError(code: string, message: string, extras: Record<string, string 
 
 export async function installMockBackend(
   page: Page,
-  { accessApproved = false }: { accessApproved?: boolean } = {},
+  {
+    accessApproved = false,
+    contentPermissions,
+  }: { accessApproved?: boolean; contentPermissions?: string[] } = {},
 ): Promise<MockBackendState> {
   const pendingListDelays = new Map<string, PendingDelay>();
+  const pendingMutationDelays = new Map<string, PendingDelay>();
+  const conflictLatestFailures = new Map<string, 403 | 404 | 500>();
+  const contentDenials = new Map<string, 403 | 404>();
   const state: MockBackendState = {
     accessTokens: [],
     authEmails: [],
@@ -166,8 +178,33 @@ export async function installMockBackend(
       pendingListDelays.set(workspaceId, {
         markRequested: requested.resolve,
         waitForRelease: release.promise,
+        failureStatus: () => null,
       });
-      return { requested: requested.promise, release: release.resolve };
+      return { requested: requested.promise, release: release.resolve, fail: () => {} };
+    },
+    delayNextMutation(workspaceId, operation) {
+      const requested = deferred();
+      const release = deferred();
+      let failureStatus: 403 | 404 | 500 | null = null;
+      pendingMutationDelays.set(`${workspaceId}:${operation}`, {
+        markRequested: requested.resolve,
+        waitForRelease: release.promise,
+        failureStatus: () => failureStatus,
+      });
+      return {
+        requested: requested.promise,
+        release: release.resolve,
+        fail: (status) => {
+          failureStatus = status;
+          release.resolve();
+        },
+      };
+    },
+    failNextConflictLatest(workspaceId, contentId, status) {
+      conflictLatestFailures.set(`${workspaceId}:${contentId}`, status);
+    },
+    denyNextContentRequest(workspaceId, status) {
+      contentDenials.set(workspaceId, status);
     },
   };
 
@@ -263,9 +300,12 @@ export async function installMockBackend(
     const suffix = segments.slice(workspaceIndex + 1).map(decodeURIComponent);
 
     if (suffix.length === 1 && suffix[0] === "authorization-context") {
-      const context = workspaceId === "workspace-b"
+      const baseContext = workspaceId === "workspace-b"
         ? AUTHORIZATION_CONTEXT_B_DEGRADED_FIXTURE
         : AUTHORIZATION_CONTEXT_A_FIXTURE;
+      const context = contentPermissions
+        ? { ...baseContext, permissions: contentPermissions }
+        : baseContext;
       await route.fulfill({ status: 200, json: context });
       return;
     }
@@ -281,8 +321,31 @@ export async function installMockBackend(
       workspaceHeader: request.headers()["x-workspace-id"] ?? null,
     });
 
-    if (!Object.hasOwn(state.contents, workspaceId) || request.headers()["x-workspace-id"] !== workspaceId) {
-      await route.fulfill({ status: 403, json: { detail: "Workspace access denied" } });
+    if (!Object.hasOwn(state.contents, workspaceId)) {
+      await route.fulfill({
+        status: 404,
+        json: jsonError("not_found", "Workspace not found"),
+      });
+      return;
+    }
+    if (request.headers()["x-workspace-id"] !== workspaceId) {
+      await route.fulfill({
+        status: 400,
+        json: jsonError("bad_request", "Workspace context does not match request path"),
+      });
+      return;
+    }
+
+    const deniedStatus = contentDenials.get(workspaceId);
+    if (deniedStatus) {
+      contentDenials.delete(workspaceId);
+      await route.fulfill({
+        status: deniedStatus,
+        json: jsonError(
+          deniedStatus === 403 ? "forbidden" : "not_found",
+          deniedStatus === 403 ? "Permission denied" : "The requested resource was not found.",
+        ),
+      });
       return;
     }
 
@@ -312,10 +375,41 @@ export async function installMockBackend(
     }
 
     if (suffix.length === 1 && request.method() === "POST") {
+      if (contentPermissions && !contentPermissions.includes("content:create")) {
+        await route.fulfill({
+          status: 403,
+          json: jsonError("forbidden", "Permission denied: content:create"),
+        });
+        return;
+      }
+      const delay = pendingMutationDelays.get(`${workspaceId}:create`);
+      if (delay) {
+        pendingMutationDelays.delete(`${workspaceId}:create`);
+        delay.markRequested();
+        await delay.waitForRelease;
+        const failureStatus = delay.failureStatus();
+        if (failureStatus) {
+          await route.fulfill({
+            status: failureStatus,
+            json: jsonError(
+              failureStatus === 403 ? "forbidden" : failureStatus === 404 ? "not_found" : "internal_error",
+              failureStatus === 403
+                ? "Permission denied"
+                : failureStatus === 404
+                  ? "The requested resource was not found."
+                  : "An internal error occurred.",
+            ),
+          });
+          return;
+        }
+      }
       const payload = request.postDataJSON() as Schemas["CreateContentRequest"];
       const body = normalizeAndValidateCanonicalBody(payload.body);
       if (body.error) {
-        await route.fulfill({ status: 422, json: { detail: body.error } });
+        await route.fulfill({
+          status: 422,
+          json: jsonError("validation_error", "Request validation failed."),
+        });
         return;
       }
       const contentIndex = collection.length + 1;
@@ -339,7 +433,32 @@ export async function installMockBackend(
     }
 
     if (!content) {
-      await route.fulfill({ status: 404, json: { detail: "Content not found" } });
+      await route.fulfill({
+        status: 404,
+        json: jsonError("not_found", "The requested resource was not found."),
+      });
+      return;
+    }
+
+    const conflictFailureKey = `${workspaceId}:${content.id}`;
+    const conflictFailure = conflictLatestFailures.get(conflictFailureKey);
+    if (
+      conflictFailure &&
+      request.method() === "GET" &&
+      (suffix.length === 2 || (suffix[2] === "revisions" && suffix.length === 3))
+    ) {
+      conflictLatestFailures.delete(conflictFailureKey);
+      await route.fulfill({
+        status: conflictFailure,
+        json: jsonError(
+          conflictFailure === 403 ? "forbidden" : conflictFailure === 404 ? "not_found" : "internal_error",
+          conflictFailure === 403
+            ? "Permission denied"
+            : conflictFailure === 404
+              ? "The requested resource was not found."
+              : "An internal error occurred.",
+        ),
+      });
       return;
     }
 
@@ -364,10 +483,41 @@ export async function installMockBackend(
     }
 
     if (suffix[2] === "revisions" && suffix.length === 3 && request.method() === "POST") {
+      if (contentPermissions && !contentPermissions.includes("content:edit")) {
+        await route.fulfill({
+          status: 403,
+          json: jsonError("forbidden", "Permission denied: content:edit"),
+        });
+        return;
+      }
+      const delay = pendingMutationDelays.get(`${workspaceId}:revise`);
+      if (delay) {
+        pendingMutationDelays.delete(`${workspaceId}:revise`);
+        delay.markRequested();
+        await delay.waitForRelease;
+        const failureStatus = delay.failureStatus();
+        if (failureStatus) {
+          await route.fulfill({
+            status: failureStatus,
+            json: jsonError(
+              failureStatus === 403 ? "forbidden" : failureStatus === 404 ? "not_found" : "internal_error",
+              failureStatus === 403
+                ? "Permission denied"
+                : failureStatus === 404
+                  ? "The requested resource was not found."
+                  : "An internal error occurred.",
+            ),
+          });
+          return;
+        }
+      }
       const payload = request.postDataJSON() as Schemas["AppendContentRevisionRequest"];
       const body = normalizeAndValidateCanonicalBody(payload.body);
       if (body.error) {
-        await route.fulfill({ status: 422, json: { detail: body.error } });
+        await route.fulfill({
+          status: 422,
+          json: jsonError("validation_error", "Request validation failed."),
+        });
         return;
       }
       const currentRevision = content.revisions.length;
@@ -401,7 +551,10 @@ export async function installMockBackend(
     const revisionNumber = Number(suffix[3]);
     const revision = content.revisions.find((candidate) => candidate.revision_number === revisionNumber);
     if (!revision) {
-      await route.fulfill({ status: 404, json: { detail: "Revision not found" } });
+      await route.fulfill({
+        status: 404,
+        json: jsonError("not_found", "The requested resource was not found."),
+      });
       return;
     }
 
@@ -411,15 +564,28 @@ export async function installMockBackend(
     }
 
     if (suffix[4] === "renderings") {
+      if (
+        request.method() === "POST" &&
+        contentPermissions &&
+        !contentPermissions.includes("content:edit")
+      ) {
+        await route.fulfill({
+          status: 403,
+          json: jsonError("forbidden", "Permission denied: content:edit"),
+        });
+        return;
+      }
       const channel = suffix[5] as "x" | "linkedin";
       const limit = channel === "x" ? 280 : 3_000;
-      const characterCount = Array.from(revision.body).length;
+      const characterCount = channel === "x"
+        ? xWeightedLength(revision.body)
+        : Array.from(revision.body).length;
       if (characterCount > limit) {
         await route.fulfill({
           status: 422,
           json: jsonError("channel_limit_exceeded", `${channel} rendering exceeds ${limit} characters`, {
             channel,
-            renderer_version: `${channel}-plain-text.v1`,
+            renderer_version: channel === "x" ? "x-weighted-text.v2" : "linkedin-plain-text.v1",
             limit,
             actual: characterCount,
           }),
@@ -433,7 +599,7 @@ export async function installMockBackend(
         content_id: content.id,
         revision_number: revision.revision_number,
         channel,
-        renderer_version: `${channel}-plain-text.v1`,
+        renderer_version: channel === "x" ? "x-weighted-text.v2" : "linkedin-plain-text.v1",
         rendered_text: revision.body,
         character_count: characterCount,
         created_at: revision.created_at,
@@ -464,7 +630,10 @@ export async function installMockBackend(
       }
     }
 
-    await route.fulfill({ status: 404, json: { detail: "Mock route not found" } });
+    await route.fulfill({
+      status: 404,
+      json: jsonError("not_found", "The requested resource was not found."),
+    });
   });
 
   return state;

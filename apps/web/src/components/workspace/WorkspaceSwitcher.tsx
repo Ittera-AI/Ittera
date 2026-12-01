@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { useWorkspaceContext } from "@/context/WorkspaceContext";
 import { cn } from "@/lib/utils";
@@ -17,10 +17,22 @@ export function WorkspaceSwitcher({ compact = false }: WorkspaceSwitcherProps) {
     routeWorkspaceId,
     switchWorkspace,
     switcherRef,
+    mutationPending,
   } = useWorkspaceContext();
   const selectId = useId();
   const activeWorkspaces = workspaces.filter((workspace) => workspace.is_active);
   const selectedId = selectedWorkspace?.id ?? routeWorkspaceId ?? "";
+  const [candidateWorkspaceId, setCandidateWorkspaceId] = useState(selectedId);
+
+  useEffect(() => {
+    setCandidateWorkspaceId(selectedId);
+  }, [selectedId]);
+
+  const canSwitch =
+    status === "ready" &&
+    !mutationPending &&
+    candidateWorkspaceId !== selectedId &&
+    activeWorkspaces.some((workspace) => workspace.id === candidateWorkspaceId);
 
   return (
     <div className={cn("flex min-w-0 items-center gap-3", compact ? "w-auto" : "w-full")}>
@@ -37,9 +49,9 @@ export function WorkspaceSwitcher({ compact = false }: WorkspaceSwitcherProps) {
         ref={switcherRef}
         id={selectId}
         aria-label="Workspace"
-        value={selectedId}
+        value={candidateWorkspaceId}
         disabled={status === "loading" || activeWorkspaces.length === 0}
-        onChange={(event) => switchWorkspace(event.target.value)}
+        onChange={(event) => setCandidateWorkspaceId(event.target.value)}
         className={cn(
           "min-h-11 min-w-0 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground shadow-sm outline-none transition-colors",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
@@ -55,6 +67,14 @@ export function WorkspaceSwitcher({ compact = false }: WorkspaceSwitcherProps) {
           </option>
         ))}
       </select>
+      <button
+        type="button"
+        disabled={!canSwitch}
+        onClick={() => switchWorkspace(candidateWorkspaceId)}
+        className="min-h-11 shrink-0 rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        Switch workspace
+      </button>
     </div>
   );
 }

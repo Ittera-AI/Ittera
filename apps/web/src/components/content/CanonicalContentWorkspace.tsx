@@ -9,7 +9,10 @@ import { RevisionLedger } from "@/components/content/RevisionLedger";
 import { useWorkspaceContext } from "@/context/WorkspaceContext";
 import type { ApiError } from "@/lib/api";
 import type { ContentRevision } from "@/services/canonical-content.service";
-import { useContentStore } from "@/stores/content.store";
+import {
+  useContentStore,
+  type ContentEditorDescriptor,
+} from "@/stores/content.store";
 
 const detailDate = new Intl.DateTimeFormat(undefined, {
   dateStyle: "long",
@@ -21,6 +24,14 @@ function contentErrorCopy(status: number) {
   if (status === 403) return "You don’t have permission to view content in this workspace.";
   if (status === 404) return "This content could not be found in the current workspace.";
   return "Content could not be loaded. Retry.";
+}
+
+function mutationErrorCopy(error: ApiError, operation: "create" | "revise") {
+  if (error.status === 0) return "The API could not be reached. Check your connection and retry.";
+  if (error.status === 403 || error.status === 404) return contentErrorCopy(error.status);
+  return operation === "create"
+    ? "Content could not be created. Your text is still here. Retry."
+    : "Revision could not be saved. Your text is still here. Retry.";
 }
 
 function canonicalBodyServerError(error: ApiError | null) {
@@ -44,7 +55,16 @@ export function CanonicalContentWorkspace() {
   const loadRenderings = useContentStore((state) => state.loadRenderings);
   const createContent = useContentStore((state) => state.createContent);
   const reviseContent = useContentStore((state) => state.reviseContent);
-  const prepareConflictRetry = useContentStore((state) => state.prepareConflictRetry);
+  const retryConflictLoad = useContentStore((state) => state.retryConflictLoad);
+  const discardStaleEdit = useContentStore((state) => state.discardStaleEdit);
+  const editor = useContentStore((state) => state.editor);
+  const suppressEditorFocusRestore = useContentStore(
+    (state) => state.suppressEditorFocusRestore,
+  );
+  const editorReturnFocus = useContentStore((state) => state.editorReturnFocus);
+  const openEditor = useContentStore((state) => state.openEditor);
+  const updateEditorBody = useContentStore((state) => state.updateEditorBody);
+  const closeEditor = useContentStore((state) => state.closeEditor);
   const [announcement, setAnnouncement] = useState("");
 
   const permissions = authorizationContext?.permissions ?? [];
@@ -57,42 +77,128 @@ export function CanonicalContentWorkspace() {
   }, [activePartitionKey, loadContents, partitionDescriptor]);
 
   const selectSummary = async (contentId: string) => {
-    await loadContent(contentId);
+    if (partition?.creating || partition?.revising) return;
+    await loadContent(contentId, undefined, { createRenderings: canEdit });
   };
 
-  const selectRevision = async (revision: ContentRevision) => {
+  const selectRevision = async (
+    revision: ContentRevision,
+    operationDescriptor?: ContentEditorDescriptor,
+  ) => {
     const current = useContentStore.getState();
-    const selectedContentId = current.activePartitionKey
-      ? current.partitions[current.activePartitionKey]?.selectedContent?.content.id
+    const activePartition = current.activePartitionKey
+      ? current.partitions[current.activePartitionKey]
       : null;
+    const selectedContentId = activePartition?.selectedContent?.content.id ?? null;
     if (revision.content_id !== selectedContentId) return;
-    await Promise.allSettled([
-      loadRevision(revision.content_id, revision.revision_number),
-      loadRenderings(revision.content_id, revision.revision_number),
-    ]);
+    if (
+      operationDescriptor &&
+      (
+        operationDescriptor.kind !== "revise" ||
+        operationDescriptor.contentId !== selectedContentId ||
+        operationDescriptor.workspaceId !== activePartition?.descriptor.workspaceId ||
+        current.editor?.descriptor.operationId !== operationDescriptor.operationId
+      )
+    ) return;
+    const editorFocus = operationDescriptor && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const requests: Promise<unknown>[] = [
+      loadRevision(
+        revision.content_id,
+        revision.revision_number,
+        operationDescriptor?.operationId,
+      ),
+    ];
+    if (canEdit) {
+      requests.push(loadRenderings(
+        revision.content_id,
+        revision.revision_number,
+        operationDescriptor?.operationId,
+      ));
+    }
+    await Promise.allSettled(requests);
+    if (
+      editorFocus?.isConnected &&
+      useContentStore.getState().editor?.descriptor.operationId === operationDescriptor?.operationId
+    ) {
+      editorFocus.focus();
+    }
   };
 
-  const submitCreate = async (body: string) => {
-    await createContent(body);
+  const openCreateEditor = (trigger: HTMLButtonElement) => {
+    if (!selectedWorkspace || editor) return;
+    openEditor(
+      {
+        kind: "create",
+        workspaceId: selectedWorkspace.id,
+        contentId: null,
+        baseRevisionNumber: null,
+      },
+      "",
+      trigger,
+    );
+  };
+
+  const openReviseEditor = (trigger: HTMLButtonElement) => {
+    if (!selectedWorkspace || !partition?.selectedContent || editor) return;
+    const detail = partition.selectedContent;
+    const staleEdit = partition.staleEdit?.contentId === detail.content.id
+      ? partition.staleEdit
+      : null;
+    openEditor(
+      {
+        kind: "revise",
+        workspaceId: selectedWorkspace.id,
+        contentId: detail.content.id,
+        baseRevisionNumber: staleEdit?.currentRevision ?? detail.content.current_revision_number,
+      },
+      staleEdit?.attemptedBody ?? detail.revision.body,
+      trigger,
+    );
+  };
+
+  const submitCreate = async (
+    body: string,
+    _expectedRevision: number | null,
+    descriptor: ContentEditorDescriptor,
+  ) => {
+    if (descriptor.kind !== "create") return false;
+    await createContent(body, { createRenderings: canEdit });
     const current = useContentStore.getState();
     const result = current.activePartitionKey
       ? current.partitions[current.activePartitionKey]
       : null;
-    if (!result || result.createError || !result.selectedRevision) return false;
+    if (
+      !result ||
+      result.createError ||
+      !result.selectedRevision ||
+      current.editor?.descriptor.operationId !== descriptor.operationId
+    ) return false;
     setAnnouncement("Revision 1 created.");
+    closeEditor(descriptor.operationId);
     return true;
   };
 
-  const submitRevision = async (body: string) => {
-    if (!partition?.selectedContent) return false;
-    const contentId = partition.selectedContent.content.id;
-    const result = await reviseContent(
-      contentId,
-      body,
-      partition.selectedContent.content.current_revision_number,
-    );
-    if (!result?.success || result.contentId !== contentId) return false;
+  const submitRevision = async (
+    body: string,
+    expectedRevision: number | null,
+    descriptor: ContentEditorDescriptor,
+  ) => {
+    if (
+      descriptor.kind !== "revise" ||
+      !descriptor.contentId ||
+      expectedRevision === null
+    ) return false;
+    const result = await reviseContent(descriptor, body, expectedRevision);
+    const currentEditor = useContentStore.getState().editor;
+    if (
+      !result?.success ||
+      result.contentId !== descriptor.contentId ||
+      currentEditor?.descriptor.operationId !== descriptor.operationId
+    ) return false;
     setAnnouncement(`Revision ${result.revisionNumber} saved.`);
+    closeEditor(descriptor.operationId);
     return true;
   };
 
@@ -103,26 +209,26 @@ export function CanonicalContentWorkspace() {
   };
 
   const retryConflict = async () => {
-    const stale = partition?.staleEdit;
-    const expectedRevision = prepareConflictRetry();
-    if (!stale || expectedRevision === null) return false;
-    const result = await reviseContent(stale.contentId, stale.attemptedBody, expectedRevision);
-    if (!result?.success || result.contentId !== stale.contentId) return false;
-    setAnnouncement(`Revision ${result.revisionNumber} saved.`);
+    await retryConflictLoad();
+  };
+
+  const discardConflict = async () => {
+    await discardStaleEdit();
     return true;
   };
 
   const createRequestError = partition?.createError
-    ? contentErrorCopy(partition.createError.status)
+    ? mutationErrorCopy(partition.createError, "create")
     : null;
   const createValidationError = canonicalBodyServerError(partition?.createError ?? null);
   const reviseRequestError = partition?.reviseError
     ? partition.reviseError.code === "revision_conflict"
       ? null
-      : contentErrorCopy(partition.reviseError.status)
+      : mutationErrorCopy(partition.reviseError, "revise")
     : null;
   const reviseValidationError = canonicalBodyServerError(partition?.reviseError ?? null);
   const selectedContent = partition?.selectedContent ?? null;
+  const mutationPending = Boolean(partition?.creating || partition?.revising);
   const selectedRevisionCandidate = partition?.selectedRevision ?? null;
   const selectedRevision =
     selectedRevisionCandidate?.content_id === selectedContent?.content.id
@@ -134,6 +240,28 @@ export function CanonicalContentWorkspace() {
   const visibleRevisions = selectedContent
     ? partition?.revisions.filter((revision) => revision.content_id === selectedContent.content.id) ?? []
     : [];
+  const editorRevisionDescriptor =
+    editor?.descriptor.kind === "revise" &&
+    editor.descriptor.contentId &&
+    editor.descriptor.workspaceId === partition?.descriptor.workspaceId
+      ? editor.descriptor
+      : null;
+  const editorRevisionContent =
+    editorRevisionDescriptor &&
+    selectedContent?.content.id === editorRevisionDescriptor.contentId &&
+    selectedContent.content.workspace_id === editorRevisionDescriptor.workspaceId
+      ? selectedContent
+      : null;
+  const editorVisibleRevisions = editorRevisionContent
+    ? partition?.revisions.filter(
+        (revision) => revision.content_id === editorRevisionContent.content.id,
+      ) ?? []
+    : [];
+  const editorSelectedRevision =
+    editorRevisionContent &&
+    selectedRevisionCandidate?.content_id === editorRevisionContent.content.id
+      ? selectedRevisionCandidate
+      : null;
   const selectedIsCurrent = Boolean(
     selectedRevision && selectedContent &&
       selectedRevision.revision_number === selectedContent.content.current_revision_number,
@@ -173,20 +301,74 @@ export function CanonicalContentWorkspace() {
             Refresh content
           </button>
           {canCreate ? (
-            <ContentEditorDialog
-              mode="create"
-              initialBody=""
-              busy={partition.creating}
-              requestError={createRequestError}
-              requestValidationError={createValidationError}
-              staleEdit={null}
-              onSubmit={submitCreate}
-              onReviewLatest={() => {}}
-              onRetryConflict={async () => false}
-            />
+            <button
+              type="button"
+              onClick={(event) => openCreateEditor(event.currentTarget)}
+              className="min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              Create content
+            </button>
+          ) : null}
+          {canEdit && selectedContent && currentRevision ? (
+            <button
+              type="button"
+              onClick={(event) => openReviseEditor(event.currentTarget)}
+              className="min-h-11 rounded-xl border border-border bg-background px-5 text-sm font-semibold text-foreground hover:border-[var(--bronze)] hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              Revise content
+            </button>
           ) : null}
         </div>
       </div>
+
+      <ContentEditorDialog
+        editor={editor}
+        busy={Boolean(partition.creating || partition.revising)}
+        requestError={editor?.descriptor.kind === "create" ? createRequestError : reviseRequestError}
+        requestValidationError={
+          editor?.descriptor.kind === "create" ? createValidationError : reviseValidationError
+        }
+        staleEdit={editorRevisionDescriptor ? partition.staleEdit : null}
+        revisionHistoryAvailable={Boolean(editorRevisionContent)}
+        revisions={editorVisibleRevisions}
+        selectedRevision={editorSelectedRevision}
+        currentRevisionNumber={
+          editorRevisionContent?.content.current_revision_number ??
+          editorRevisionDescriptor?.baseRevisionNumber ??
+          null
+        }
+        historyLoading={Boolean(editorRevisionContent && partition.historyLoading)}
+        historyError={Boolean(editorRevisionContent && partition.historyError)}
+        historyHasMore={Boolean(editorRevisionContent && historyHasMore)}
+        suppressFocusRestore={suppressEditorFocusRestore}
+        returnFocus={editorReturnFocus}
+        onBodyChange={updateEditorBody}
+        onClose={closeEditor}
+        onSubmit={editor?.descriptor.kind === "create" ? submitCreate : submitRevision}
+        onSelectRevision={(revision) => {
+          if (editorRevisionDescriptor) {
+            void selectRevision(revision, editorRevisionDescriptor);
+          }
+        }}
+        onLoadMoreHistory={() => {
+          if (editorRevisionContent && editorRevisionDescriptor) {
+            void loadHistory(editorRevisionContent.content.id, {
+              append: true,
+              editorOperationId: editorRevisionDescriptor.operationId,
+            });
+          }
+        }}
+        onRetryHistory={() => {
+          if (editorRevisionContent && editorRevisionDescriptor) {
+            void loadHistory(editorRevisionContent.content.id, {
+              editorOperationId: editorRevisionDescriptor.operationId,
+            });
+          }
+        }}
+        onReviewLatest={reviewLatest}
+        onRetryConflict={retryConflict}
+        onDiscardConflict={discardConflict}
+      />
 
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
       {partition.listLoading && partition.summaries.length > 0 ? (
@@ -236,6 +418,8 @@ export function CanonicalContentWorkspace() {
                     <button
                       type="button"
                       aria-pressed={selected}
+                      aria-disabled={mutationPending}
+                      disabled={mutationPending}
                       onClick={() => void selectSummary(summary.id)}
                       className={`min-h-11 w-full rounded-xl border p-3 text-left transition-[border-color,background-color] hover:border-[var(--bronze)]/60 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none ${selected ? "border-[var(--bronze)] bg-accent/50" : "border-transparent"}`}
                     >
@@ -285,19 +469,6 @@ export function CanonicalContentWorkspace() {
                     <span className="rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground">
                       {selectedIsCurrent ? "Current revision" : "Historical revision"}
                     </span>
-                    {canEdit && selectedContent && currentRevision ? (
-                      <ContentEditorDialog
-                        mode="revise"
-                        initialBody={currentRevision.body}
-                        busy={partition.revising}
-                        requestError={reviseRequestError}
-                        requestValidationError={reviseValidationError}
-                        staleEdit={partition.staleEdit}
-                        onSubmit={submitRevision}
-                        onReviewLatest={reviewLatest}
-                        onRetryConflict={retryConflict}
-                      />
-                    ) : null}
                   </div>
                 </div>
                 <div className="mt-5 max-h-[32rem] overflow-auto rounded-xl border border-border bg-background p-5">
@@ -308,16 +479,20 @@ export function CanonicalContentWorkspace() {
             ) : null}
           </section>
 
-          <RevisionLedger
-            revisions={visibleRevisions}
-            selectedRevisionNumber={selectedRevision?.revision_number ?? null}
-            loading={partition.historyLoading}
-            error={Boolean(partition.historyError)}
-            hasMore={historyHasMore}
-            onSelect={(revision) => void selectRevision(revision)}
-            onLoadMore={() => selectedContent ? void loadHistory(selectedContent.content.id, { append: true }) : undefined}
-            onRetry={() => selectedContent ? void loadHistory(selectedContent.content.id) : undefined}
-          />
+          {selectedContent ? (
+            <RevisionLedger
+              revisions={visibleRevisions}
+              selectedRevisionNumber={selectedRevision?.revision_number ?? null}
+              currentRevisionNumber={selectedContent.content.current_revision_number}
+              loading={partition.historyLoading}
+              error={Boolean(partition.historyError)}
+              hasMore={historyHasMore}
+              preserveFocus={Boolean(editor)}
+              onSelect={(revision) => void selectRevision(revision)}
+              onLoadMore={() => void loadHistory(selectedContent.content.id, { append: true })}
+              onRetry={() => void loadHistory(selectedContent.content.id)}
+            />
+          ) : null}
         </div>
       ) : null}
 
@@ -340,6 +515,7 @@ export function CanonicalContentWorkspace() {
                   rendering={matchesSelection ? rendering : null}
                   error={partition.channelErrors[channel]}
                   loading={partition.channelLoading[channel]}
+                  creationForbidden={!canEdit}
                   onRetry={() => void loadRenderings(selectedContent.content.id, selectedRevision.revision_number)}
                 />
               );

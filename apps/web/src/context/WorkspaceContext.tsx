@@ -55,6 +55,7 @@ export type WorkspaceContextValue = WorkspaceState & {
   partitionDescriptor: ContentPartitionDescriptor | null;
   isDegraded: boolean;
   switcherRef: RefObject<HTMLSelectElement>;
+  mutationPending: boolean;
   switchWorkspace: (workspaceId: string) => void;
   retry: () => void;
 };
@@ -103,7 +104,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const requestGenerationRef = useRef(0);
   const controllerRef = useRef<AbortController | null>(null);
   const switcherRef = useRef<HTMLSelectElement | null>(null);
-  const switchingNameRef = useRef<string | null>(null);
+  const switchingRef = useRef<{ workspaceId: string; name: string } | null>(null);
+  const mutationPending = useContentStore((contentState) => {
+    const key = contentState.activePartitionKey;
+    const partition = key ? contentState.partitions[key] : null;
+    return Boolean(contentState.editor || partition?.creating || partition?.revising);
+  });
 
   const clearExposedWorkspace = useCallback((status: WorkspaceBoundaryStatus = "loading") => {
     setState((current) => ({
@@ -130,7 +136,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         setAnnouncement("");
       } else {
         clearExposedWorkspace(activeRouteWorkspaceId ? "loading" : "idle");
-        setReloadGeneration((value) => value + 1);
+        if (!switchingRef.current) {
+          setReloadGeneration((value) => value + 1);
+        }
       }
     },
     [activeRouteWorkspaceId, clearExposedWorkspace],
@@ -294,12 +302,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           authorizationContext,
           error: null,
         });
-        const loadedName = switchingNameRef.current ?? selectedWorkspace.name;
-        switchingNameRef.current = null;
-        setAnnouncement(`${loadedName} loaded`);
-        requestAnimationFrame(() => switcherRef.current?.focus());
+        const verifiedSwitch = switchingRef.current;
+        if (verifiedSwitch?.workspaceId === activeRouteWorkspaceId) {
+          switchingRef.current = null;
+          setAnnouncement(`${verifiedSwitch.name} loaded`);
+          requestAnimationFrame(() => switcherRef.current?.focus());
+        }
       } catch (error) {
         if (!isCurrent()) return;
+        if (switchingRef.current?.workspaceId === activeRouteWorkspaceId) {
+          switchingRef.current = null;
+        }
         setState({
           status: statusForError(error),
           routeWorkspaceId: activeRouteWorkspaceId,
@@ -316,12 +329,24 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const switchWorkspace = useCallback(
     (workspaceId: string) => {
+      const activeContentKey = useContentStore.getState().activePartitionKey;
+      const activeContent = activeContentKey
+        ? useContentStore.getState().partitions[activeContentKey]
+        : null;
+      if (
+        useContentStore.getState().editor ||
+        activeContent?.creating ||
+        activeContent?.revising
+      ) {
+        setAnnouncement("Close the editor or wait for the save to finish before switching workspaces.");
+        return;
+      }
       const workspace = state.workspaces.find(
         (candidate) => candidate.id === workspaceId && candidate.is_active,
       );
       if (!workspace || workspaceId === activeRouteWorkspaceId) return;
 
-      switchingNameRef.current = workspace.name;
+      switchingRef.current = { workspaceId, name: workspace.name };
       setAnnouncement(`Switching to ${workspace.name}…`);
       controllerRef.current?.abort();
       requestGenerationRef.current += 1;
@@ -381,10 +406,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         exposedState.authorizationContext?.availability === "degraded" ||
         exposedState.authorizationContext?.brand.availability === "degraded",
       switcherRef,
+      mutationPending,
       switchWorkspace,
       retry,
     }),
-    [exposedState, partitionDescriptor, principalGeneration, requestGeneration, retry, switchWorkspace],
+    [exposedState, mutationPending, partitionDescriptor, principalGeneration, requestGeneration, retry, switchWorkspace],
   );
 
   return (

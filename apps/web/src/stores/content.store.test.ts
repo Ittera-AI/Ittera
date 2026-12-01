@@ -33,6 +33,7 @@ import { ApiError } from "@/lib/api";
 import {
   contentPartitionKey,
   useContentStore,
+  type ContentPartition,
   type ContentPartitionDescriptor,
 } from "@/stores/content.store";
 
@@ -52,6 +53,37 @@ function deferred<T>() {
     reject = rejectPromise;
   });
   return { promise, resolve, reject };
+}
+
+function activityFlags(partition: ContentPartition) {
+  return {
+    listLoading: partition.listLoading,
+    detailLoading: partition.detailLoading,
+    historyLoading: partition.historyLoading,
+    xLoading: partition.channelLoading.x,
+    linkedinLoading: partition.channelLoading.linkedin,
+    creating: partition.creating,
+    revising: partition.revising,
+  };
+}
+
+function revise(body: string, expectedRevision: number, contentId = "content-a") {
+  const state = useContentStore.getState();
+  const operationDescriptor = state.editor?.descriptor ?? state.openEditor(
+    {
+      kind: "revise",
+      workspaceId: "workspace-a",
+      contentId,
+      baseRevisionNumber: expectedRevision,
+    },
+    body,
+    null,
+  );
+  return useContentStore.getState().reviseContent(
+    operationDescriptor,
+    body,
+    expectedRevision,
+  );
 }
 
 const CONTENT_B_REVISION = {
@@ -82,6 +114,24 @@ const REVISION_TWO_DETAIL = {
     body: "Revision two",
     body_character_count: 12,
     created_at: "2026-11-30T04:00:00Z",
+  },
+};
+const REVISION_THREE_DETAIL = {
+  ...REVISION_TWO_DETAIL,
+  content: {
+    ...REVISION_TWO_DETAIL.content,
+    current_revision_id: "revision-a-3",
+    current_revision_number: 3,
+    updated_at: "2026-11-30T05:00:00Z",
+  },
+  revision: {
+    ...REVISION_TWO_DETAIL.revision,
+    id: "revision-a-3",
+    revision_number: 3,
+    base_revision_number: 2,
+    body: "Unsaved editor body",
+    body_character_count: 19,
+    created_at: "2026-11-30T05:00:00Z",
   },
 };
 const CREATED_DETAIL = {
@@ -301,7 +351,7 @@ describe("canonical Content store", () => {
     expect(service.readRevision).not.toHaveBeenCalled();
   });
 
-  it("settles deferred create success after selection changes and merges by identity", async () => {
+  it("blocks direct content selection while deferred create settles", async () => {
     const pendingCreate = deferred<typeof CREATED_DETAIL>();
     service.create.mockReturnValueOnce(pendingCreate.promise);
     service.read.mockImplementation(async (_workspaceId: string, contentId: string) =>
@@ -331,11 +381,11 @@ describe("canonical Content store", () => {
     expect(partition.createError).toBeNull();
     expect(partition.summaries.find((item) => item.id === "content-created")?.current_body_excerpt)
       .toBe("Created while viewing B");
-    expect(partition.selectedContent?.content.id).toBe("content-b");
-    expect(partition.selectedRevision?.content_id).toBe("content-b");
+    expect(partition.selectedContent?.content.id).toBe("content-created");
+    expect(partition.selectedRevision?.content_id).toBe("content-created");
   });
 
-  it("settles deferred create error after selection changes", async () => {
+  it("blocks direct content selection while deferred create fails", async () => {
     const pendingCreate = deferred<typeof CREATED_DETAIL>();
     service.create.mockReturnValueOnce(pendingCreate.promise);
     service.read.mockResolvedValue(CONTENT_B_DETAIL);
@@ -358,10 +408,10 @@ describe("canonical Content store", () => {
     const partition = useContentStore.getState().partitions[key];
     expect(partition.creating).toBe(false);
     expect(partition.createError?.status).toBe(500);
-    expect(partition.selectedContent?.content.id).toBe("content-b");
+    expect(partition.selectedContent).toBeNull();
   });
 
-  it("settles deferred revise success after selection changes without replacing the new view", async () => {
+  it("blocks direct content selection while deferred revise succeeds", async () => {
     const pendingRevision = deferred<typeof REVISION_TWO_DETAIL>();
     service.appendRevision.mockReturnValueOnce(pendingRevision.promise);
     service.read.mockImplementation(async (_workspaceId: string, contentId: string) =>
@@ -381,7 +431,7 @@ describe("canonical Content store", () => {
     const key = useContentStore.getState().activatePartition(descriptor("workspace-a"));
     await useContentStore.getState().loadContents();
     await useContentStore.getState().loadContent("content-a", 1);
-    const request = useContentStore.getState().reviseContent("content-a", "Revision two", 1);
+    const request = revise("Revision two", 1);
     await useContentStore.getState().loadContent("content-b", 1);
 
     pendingRevision.resolve(REVISION_TWO_DETAIL);
@@ -398,11 +448,11 @@ describe("canonical Content store", () => {
     expect(partition.reviseError).toBeNull();
     expect(partition.summaries.find((item) => item.id === "content-a")?.current_revision_number)
       .toBe(2);
-    expect(partition.selectedContent?.content.id).toBe("content-b");
-    expect(partition.selectedRevision?.content_id).toBe("content-b");
+    expect(partition.selectedContent?.content.id).toBe("content-a");
+    expect(partition.selectedRevision?.content_id).toBe("content-a");
   });
 
-  it("settles deferred revise error after selection changes without leaking it into the new view", async () => {
+  it("blocks direct content selection while deferred revise fails", async () => {
     const pendingRevision = deferred<typeof REVISION_TWO_DETAIL>();
     service.appendRevision.mockReturnValueOnce(pendingRevision.promise);
     service.read.mockImplementation(async (_workspaceId: string, contentId: string) =>
@@ -421,7 +471,7 @@ describe("canonical Content store", () => {
     );
     const key = useContentStore.getState().activatePartition(descriptor("workspace-a"));
     await useContentStore.getState().loadContent("content-a", 1);
-    const request = useContentStore.getState().reviseContent("content-a", "Revision two", 1);
+    const request = revise("Revision two", 1);
     await useContentStore.getState().loadContent("content-b", 1);
 
     const revisionError = new ApiError("Revision failed", 500);
@@ -436,9 +486,9 @@ describe("canonical Content store", () => {
     });
     const partition = useContentStore.getState().partitions[key];
     expect(partition.revising).toBe(false);
-    expect(partition.reviseError).toBeNull();
+    expect(partition.reviseError).toBe(revisionError);
     expect(partition.staleEdit).toBeNull();
-    expect(partition.selectedContent?.content.id).toBe("content-b");
+    expect(partition.selectedContent?.content.id).toBe("content-a");
   });
 
   it("loads channel previews independently when one channel exceeds its limit", async () => {
@@ -466,6 +516,201 @@ describe("canonical Content store", () => {
     expect(partition.channelErrors.linkedin).toBeNull();
   });
 
+  it.each([403, 404])(
+    "clears protected state atomically for terminal %s create and revise failures",
+    async (status) => {
+      service.list.mockResolvedValue(CONTENT_LIST_FIXTURE);
+      const key = useContentStore.getState().activatePartition(descriptor("workspace-a"));
+      await useContentStore.getState().loadContents();
+      service.create.mockRejectedValueOnce(new ApiError("Terminal", status));
+      await useContentStore.getState().createContent("pending create");
+
+      let partition = useContentStore.getState().partitions[key];
+      expect(partition.summaries).toEqual([]);
+      expect(partition.selectedContent).toBeNull();
+      expect(activityFlags(partition)).toEqual({
+        listLoading: false,
+        detailLoading: false,
+        historyLoading: false,
+        xLoading: false,
+        linkedinLoading: false,
+        creating: false,
+        revising: false,
+      });
+      expect(partition.listError?.status).toBe(status);
+
+      useContentStore.getState().clearAuth();
+      const reviseKey = useContentStore.getState().activatePartition(descriptor("workspace-a"));
+      await useContentStore.getState().loadContent("content-a", 1);
+      service.appendRevision.mockRejectedValueOnce(new ApiError("Terminal", status));
+      await revise("pending revise", 1);
+
+      partition = useContentStore.getState().partitions[reviseKey];
+      expect(partition.summaries).toEqual([]);
+      expect(partition.selectedContent).toBeNull();
+      expect(partition.selectedRevision).toBeNull();
+      expect(partition.revisions).toEqual([]);
+      expect(partition.staleEdit).toBeNull();
+      expect(activityFlags(partition)).toEqual({
+        listLoading: false,
+        detailLoading: false,
+        historyLoading: false,
+        xLoading: false,
+        linkedinLoading: false,
+        creating: false,
+        revising: false,
+      });
+      expect(partition.listError?.status).toBe(status);
+    },
+  );
+
+  it.each([403, 404])(
+    "returns failure and clears the editor for terminal %s post-append refresh",
+    async (status) => {
+      const key = useContentStore.getState().activatePartition(descriptor("workspace-a"));
+      await useContentStore.getState().loadContent("content-a", 1);
+      service.appendRevision.mockResolvedValueOnce(REVISION_TWO_DETAIL);
+      service.listRevisions.mockRejectedValueOnce(new ApiError("Terminal refresh", status));
+
+      const result = await revise("Distinctive retained body", 1);
+
+      expect(result).toEqual({
+        success: false,
+        contentId: "content-a",
+        revisionNumber: null,
+        error: expect.objectContaining({ status }),
+      });
+      const state = useContentStore.getState();
+      expect(state.editor).toBeNull();
+      expect(state.suppressEditorFocusRestore).toBe(true);
+      expect(state.partitions[key].summaries).toEqual([]);
+      expect(state.partitions[key].selectedContent).toBeNull();
+      expect(state.partitions[key].revising).toBe(false);
+      expect(state.partitions[key].listError?.status).toBe(status);
+    },
+  );
+
+  it("keeps the immutable editor identity, base, and body through direct loads and revision review", async () => {
+    service.read.mockImplementation(async (_workspaceId: string, contentId: string) =>
+      contentId === "content-b" ? CONTENT_B_DETAIL : CONTENT_DETAIL_FIXTURE,
+    );
+    service.listRevisions.mockImplementation(async (_workspaceId: string, contentId: string) =>
+      contentId === "content-b" ? CONTENT_B_HISTORY : CONTENT_REVISION_LIST_FIXTURE,
+    );
+    service.readRevision.mockResolvedValue({
+      ...CONTENT_REVISION_ONE_FIXTURE,
+      id: "revision-b-historical",
+      content_id: "content-b",
+    });
+    useContentStore.getState().activatePartition(descriptor("workspace-a"));
+    await useContentStore.getState().loadContent("content-a", 1);
+    const operationDescriptor = useContentStore.getState().openEditor(
+      {
+        kind: "revise",
+        workspaceId: "workspace-a",
+        contentId: "content-a",
+        baseRevisionNumber: 1,
+      },
+      "Unsaved editor body",
+      null,
+    );
+
+    await useContentStore.getState().loadContent("content-b", 1);
+    await useContentStore.getState().loadRevision("content-b", 1);
+
+    const editor = useContentStore.getState().editor;
+    expect(editor?.descriptor).toBe(operationDescriptor);
+    expect(Object.isFrozen(editor?.descriptor)).toBe(true);
+    expect(editor?.descriptor.contentId).toBe("content-a");
+    expect(editor?.descriptor.baseRevisionNumber).toBe(1);
+    expect(editor?.body).toBe("Unsaved editor body");
+  });
+
+  it("keeps pending save identity, attempted body, and base while reviewing the same content", async () => {
+    const pendingRevision = deferred<typeof REVISION_THREE_DETAIL>();
+    service.read.mockResolvedValue(REVISION_TWO_DETAIL);
+    service.listRevisions.mockResolvedValue({
+      ...CONTENT_REVISION_LIST_FIXTURE,
+      items: [REVISION_TWO_DETAIL.revision, CONTENT_REVISION_ONE_FIXTURE],
+      total: 2,
+    });
+    service.readRevision.mockResolvedValue(CONTENT_REVISION_ONE_FIXTURE);
+    service.appendRevision.mockReturnValueOnce(pendingRevision.promise);
+    const key = useContentStore.getState().activatePartition(descriptor("workspace-a"));
+    await useContentStore.getState().loadContent("content-a", 2);
+    const operationDescriptor = useContentStore.getState().openEditor(
+      {
+        kind: "revise",
+        workspaceId: "workspace-a",
+        contentId: "content-a",
+        baseRevisionNumber: 2,
+      },
+      "Unsaved editor body",
+      null,
+    );
+
+    const save = useContentStore.getState().reviseContent(
+      operationDescriptor,
+      "Unsaved editor body",
+      2,
+    );
+    await vi.waitFor(() => {
+      expect(useContentStore.getState().partitions[key].revising).toBe(true);
+    });
+    await useContentStore.getState().loadRevision("content-a", 1);
+
+    let state = useContentStore.getState();
+    expect(state.partitions[key].selectedRevision?.revision_number).toBe(1);
+    expect(state.partitions[key].revising).toBe(true);
+    expect(state.editor?.descriptor).toBe(operationDescriptor);
+    expect(Object.isFrozen(state.editor?.descriptor)).toBe(true);
+    expect(state.editor?.descriptor.operationId).toBe(operationDescriptor.operationId);
+    expect(state.editor?.descriptor.contentId).toBe("content-a");
+    expect(state.editor?.descriptor.baseRevisionNumber).toBe(2);
+    expect(state.editor?.body).toBe("Unsaved editor body");
+
+    pendingRevision.resolve(REVISION_THREE_DETAIL);
+    await expect(save).resolves.toEqual({
+      success: true,
+      contentId: "content-a",
+      revisionNumber: 3,
+      error: null,
+    });
+
+    state = useContentStore.getState();
+    expect(state.partitions[key].revising).toBe(false);
+    expect(state.partitions[key].selectedRevision?.revision_number).toBe(1);
+    expect(state.partitions[key].selectedContent?.content.current_revision_number).toBe(3);
+    expect(state.editor?.descriptor).toBe(operationDescriptor);
+    expect(state.editor?.body).toBe("Unsaved editor body");
+  });
+
+  it.each([403, 404])(
+    "clears protected state for terminal %s during conflict latest refresh",
+    async (status) => {
+      const conflict = new ApiError(
+        REVISION_CONFLICT_FIXTURE.error.message,
+        409,
+        REVISION_CONFLICT_FIXTURE.error,
+      );
+      service.appendRevision.mockRejectedValueOnce(conflict);
+      service.read
+        .mockResolvedValueOnce(CONTENT_DETAIL_FIXTURE)
+        .mockRejectedValueOnce(new ApiError("Terminal", status));
+      const key = useContentStore.getState().activatePartition(descriptor("workspace-a"));
+      await useContentStore.getState().loadContent("content-a", 1);
+
+      await revise("attempt", 1);
+
+      const partition = useContentStore.getState().partitions[key];
+      expect(partition.summaries).toEqual([]);
+      expect(partition.selectedContent).toBeNull();
+      expect(partition.selectedRevision).toBeNull();
+      expect(partition.staleEdit).toBeNull();
+      expect(partition.listError?.status).toBe(status);
+    },
+  );
+
   it("preserves attempted text and loads the winner after a stale revision without retrying or merging", async () => {
     const conflict = new ApiError(
       REVISION_CONFLICT_FIXTURE.error.message,
@@ -473,29 +718,52 @@ describe("canonical Content store", () => {
       REVISION_CONFLICT_FIXTURE.error,
     );
     service.appendRevision.mockRejectedValue(conflict);
-    service.readRevision.mockResolvedValue({
-      ...CONTENT_REVISION_ONE_FIXTURE,
-      id: "revision-a-2",
-      revision_number: 2,
-      base_revision_number: 1,
-      body: "Winning revision body",
-    });
+    const winnerDetail = {
+      ...REVISION_TWO_DETAIL,
+      revision: {
+        ...REVISION_TWO_DETAIL.revision,
+        body: "Winning revision body",
+        body_character_count: 21,
+      },
+    };
+    service.read
+      .mockResolvedValueOnce(CONTENT_DETAIL_FIXTURE)
+      .mockResolvedValueOnce(winnerDetail);
+    service.listRevisions
+      .mockResolvedValueOnce(CONTENT_REVISION_LIST_FIXTURE)
+      .mockResolvedValueOnce({
+        ...CONTENT_REVISION_LIST_FIXTURE,
+        items: [winnerDetail.revision, CONTENT_REVISION_ONE_FIXTURE],
+        total: 2,
+      });
     const workspace = descriptor("workspace-a");
     const key = contentPartitionKey(workspace);
     useContentStore.getState().activatePartition(workspace);
     await useContentStore.getState().loadContent("content-a", 1);
 
-    await useContentStore.getState().reviseContent("content-a", "My unsaved attempt", 1);
+    await revise("My unsaved attempt", 1);
 
     const staleEdit = useContentStore.getState().partitions[key].staleEdit;
     expect(staleEdit?.attemptedBody).toBe("My unsaved attempt");
     expect(staleEdit?.expectedRevision).toBe(1);
     expect(staleEdit?.currentRevision).toBe(2);
     expect(staleEdit?.latestRevision?.body).toBe("Winning revision body");
+    expect(staleEdit?.latestStatus).toBe("ready");
     expect(service.appendRevision).toHaveBeenCalledOnce();
 
-    expect(useContentStore.getState().prepareConflictRetry()).toBe(2);
-    expect(useContentStore.getState().partitions[key].staleEdit?.attemptedBody).toBe("My unsaved attempt");
+    const operationId = useContentStore.getState().editor?.descriptor.operationId;
+    expect(operationId).toBeDefined();
+    useContentStore.getState().closeEditor(operationId!);
+
+    expect(useContentStore.getState().editor).toBeNull();
+    expect(useContentStore.getState().partitions[key].staleEdit).toBe(staleEdit);
+    expect(useContentStore.getState().partitions[key].staleEdit).toMatchObject({
+      attemptedBody: "My unsaved attempt",
+      expectedRevision: 1,
+      currentRevision: 2,
+      latestRevision: expect.objectContaining({ body: "Winning revision body" }),
+      latestStatus: "ready",
+    });
     expect(service.appendRevision).toHaveBeenCalledOnce();
   });
 });

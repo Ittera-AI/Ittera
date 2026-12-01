@@ -24,12 +24,14 @@ export function ChannelPreview({
   rendering,
   error,
   loading,
+  creationForbidden = false,
   onRetry,
 }: {
   channel: ContentChannel;
   rendering: ChannelRendering | null;
   error: ApiError | null;
   loading: boolean;
+  creationForbidden?: boolean;
   onRetry: () => void;
 }) {
   const name = channelName(channel);
@@ -48,12 +50,17 @@ export function ChannelPreview({
       </div>
 
       {loading ? <p className="mt-5 text-sm text-muted-foreground" role="status">Loading {name} preview…</p> : null}
-      {!loading && rendering ? (
+      {!loading && creationForbidden ? (
+        <p className="mt-5 text-sm text-muted-foreground">
+          Preview unavailable. You can view this revision, but creating channel previews requires edit permission.
+        </p>
+      ) : null}
+      {!loading && !creationForbidden && rendering ? (
         <div className="mt-4 max-h-72 overflow-auto rounded-xl border border-border bg-background p-4">
           <p className="whitespace-pre-wrap break-words text-sm leading-6 text-foreground">{rendering.rendered_text}</p>
         </div>
       ) : null}
-      {!loading && error ? (
+      {!loading && !creationForbidden && error ? (
         <div className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 p-4" role="alert">
           <p className="text-sm leading-6 text-destructive">{errorCopy(channel, error)}</p>
           {error.code !== "channel_limit_exceeded" ? (
@@ -63,7 +70,7 @@ export function ChannelPreview({
           ) : null}
         </div>
       ) : null}
-      {!loading && !rendering && !error ? <p className="mt-5 text-sm text-muted-foreground">Select a revision to load this preview.</p> : null}
+      {!loading && !creationForbidden && !rendering && !error ? <p className="mt-5 text-sm text-muted-foreground">Select a revision to load this preview.</p> : null}
     </article>
   );
 }

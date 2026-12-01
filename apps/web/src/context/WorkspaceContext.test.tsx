@@ -74,6 +74,7 @@ function Harness({ withSwitcher = false }: { withSwitcher?: boolean }) {
       <span data-testid="partition">{context.partitionDescriptor?.workspaceId ?? "none"}</span>
       {context.status === "ready" ? <p>Tenant content mounted</p> : null}
       {withSwitcher ? <WorkspaceSwitcher /> : null}
+      <button type="button">Initial focus target</button>
       <button type="button" onClick={context.retry}>Retry access</button>
     </div>
   );
@@ -101,6 +102,17 @@ beforeEach(() => {
 });
 
 describe("WorkspaceProvider", () => {
+  it("does not move focus when initial workspace readiness completes", async () => {
+    renderProvider(true);
+    const target = screen.getByRole("button", { name: "Initial focus target" });
+    target.focus();
+
+    await screen.findByText("Tenant content mounted");
+
+    expect(target).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveTextContent("");
+  });
+
   it("exposes tenant children only after route, discovery, authorization, and permission agree", async () => {
     mocks.authorizationContext.mockResolvedValue(AUTHORIZATION_CONTEXT_B_DEGRADED_FIXTURE);
     renderProvider();
@@ -155,17 +167,29 @@ describe("WorkspaceProvider", () => {
     await screen.findByText("Tenant content mounted");
   });
 
-  it("clears exposure before workspace navigation and restores switcher focus after verification", async () => {
+  it("clears exposure without refetching the old route and loads only after destination verification", async () => {
     const { rerender } = renderProvider(true);
     await screen.findByText("Tenant content mounted");
+    await useContentStore.getState().loadContents();
     const switcher = screen.getByRole("combobox", { name: "Workspace" });
+    expect(mocks.list).toHaveBeenCalledTimes(1);
+    expect(mocks.authorizationContext).toHaveBeenCalledTimes(1);
+    expect(mocks.contentList).toHaveBeenCalledTimes(1);
 
     fireEvent.change(switcher, { target: { value: "workspace-b" } });
+    expect(mocks.push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Switch workspace" }));
 
     expect(screen.queryByText("Tenant content mounted")).not.toBeInTheDocument();
     expect(mocks.push).toHaveBeenCalledWith("/workspaces/workspace-b/content");
     expect(screen.getByRole("status")).toHaveTextContent("Switching to Workspace B");
     expect(useContentStore.getState().activePartitionKey).toBeNull();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(mocks.list).toHaveBeenCalledTimes(1);
+    expect(mocks.authorizationContext).toHaveBeenCalledTimes(1);
+    expect(mocks.contentList).toHaveBeenCalledTimes(1);
 
     mocks.pathname = "/workspaces/workspace-b/content";
     mocks.authorizationContext.mockResolvedValue(AUTHORIZATION_CONTEXT_B_DEGRADED_FIXTURE);
@@ -178,6 +202,20 @@ describe("WorkspaceProvider", () => {
     await screen.findByText("Tenant content mounted");
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Workspace" })).toHaveFocus());
     expect(screen.getByRole("status")).toHaveTextContent("Workspace B loaded");
+    expect(mocks.list).toHaveBeenCalledTimes(2);
+    expect(mocks.authorizationContext).toHaveBeenNthCalledWith(
+      2,
+      "workspace-b",
+      expect.any(AbortSignal),
+    );
+    mocks.contentList.mockResolvedValueOnce({ ...CONTENT_LIST_FIXTURE, items: [], total: 0 });
+    await useContentStore.getState().loadContents();
+    expect(mocks.contentList).toHaveBeenCalledTimes(2);
+    expect(mocks.contentList).toHaveBeenLastCalledWith(
+      "workspace-b",
+      { limit: 50, offset: 0 },
+      { signal: expect.any(AbortSignal) },
+    );
   });
 
   it("rejects a late prior-principal response after principal replacement", async () => {

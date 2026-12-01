@@ -13,6 +13,7 @@ vi.mock("@/context/WorkspaceContext", () => ({
     workspaces: [mocks.workspaceA, mocks.workspaceB],
     selectedWorkspace: mocks.workspaceA,
     routeWorkspaceId: mocks.workspaceA.id,
+    mutationPending: false,
     switchWorkspace: mocks.switchWorkspace,
     switcherRef: { current: null },
   }),
@@ -23,7 +24,7 @@ import { WorkspaceSwitcher } from "@/components/workspace/WorkspaceSwitcher";
 beforeEach(() => mocks.switchWorkspace.mockReset());
 
 describe("WorkspaceSwitcher", () => {
-  it("uses one labeled native select and delegates route-first switching to the provider", () => {
+  it("keeps select changes candidate-only until explicit confirmation", () => {
     render(<WorkspaceSwitcher />);
 
     const select = screen.getByRole("combobox", { name: "Workspace" });
@@ -32,6 +33,8 @@ describe("WorkspaceSwitcher", () => {
     expect(screen.getAllByRole("option")).toHaveLength(2);
 
     fireEvent.change(select, { target: { value: "workspace-b" } });
+    expect(mocks.switchWorkspace).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Switch workspace" }));
     expect(mocks.switchWorkspace).toHaveBeenCalledWith("workspace-b");
     expect(screen.queryByText("Create Workspace")).not.toBeInTheDocument();
     expect(screen.queryByText("Workspace Settings")).not.toBeInTheDocument();
