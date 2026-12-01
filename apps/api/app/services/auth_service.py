@@ -5,12 +5,16 @@ from urllib.parse import urlencode
 
 import httpx
 from fastapi import HTTPException, status
-from jose import jwt
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 from starlette.responses import RedirectResponse
 
 from app.config import settings
+from app.core.token_claims import (
+    decode_login_state,
+    issue_access_token,
+    issue_login_state,
+)
 from app.models.user import User
 from app.schemas.auth import LoginRequest, OnboardingRequest, RegisterRequest
 
@@ -26,18 +30,15 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def make_token(user_id: str) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    return jwt.encode({"sub": user_id, "exp": expire}, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    expire = datetime.now(timezone.utc) + timedelta(
+        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+    )
+    return issue_access_token(user_id, expire)
 
 
 def make_oauth_state(purpose: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(minutes=10)
-    payload = {
-        "purpose": purpose,
-        "nonce": secrets.token_urlsafe(16),
-        "exp": expire,
-    }
-    return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    return issue_login_state(purpose, secrets.token_urlsafe(16), expire)
 
 
 def frontend_callback_url(**params: str) -> str:
@@ -50,11 +51,7 @@ def fallback_name(email: str) -> str:
 
 
 def is_valid_oauth_state(state: str, purpose: str) -> bool:
-    try:
-        payload = jwt.decode(state, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        return payload.get("purpose") == purpose
-    except Exception:
-        return False
+    return decode_login_state(state, purpose) is not None
 
 
 def register(db: Session, payload: RegisterRequest) -> User:

@@ -20,6 +20,10 @@ from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.token_claims import (
+    LocalAccessTokenStatus,
+    inspect_local_access_token,
+)
 from app.dependencies.db import get_db
 from app.models.user import User
 
@@ -52,11 +56,11 @@ def _decode_supabase_jwt(token: str) -> dict | None:
 
 
 def _decode_legacy_jwt(token: str) -> dict | None:
-    """Try to decode a legacy Iterra-issued JWT. Returns payload or None."""
-    try:
-        return jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-    except JWTError:
-        return None
+    """Decode only a correctly typed backend access token."""
+    inspection = inspect_local_access_token(token)
+    if inspection.status is LocalAccessTokenStatus.VALID:
+        return inspection.payload
+    return None
 
 
 def _is_email_verified(payload: dict) -> bool:
@@ -281,18 +285,16 @@ async def get_current_user(
 
         return _get_or_create_user_from_supabase(db, supabase_payload)
 
-    # --- Then the legacy Iterra JWT (also local, no network) ---
-    # Verify any locally-verifiable token before making a network round-trip.
-    # A legacy-signed token never validates as a Supabase JWT (different secret),
-    # so resolving it here avoids a pointless Supabase REST call on every
-    # email/password request — and keeps the path deterministic and offline.
-    legacy_payload = _decode_legacy_jwt(token)
-    if legacy_payload is not None:
-        user_id: str = legacy_payload.get("sub")
-        if not user_id:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
-            )
+    # --- Then inspect backend-signed access tokens (also local, no network) ---
+    # Tokens signed by this backend but expired, untyped, or in another token
+    # class fail immediately. They must never fall through to Supabase REST.
+    local_access = inspect_local_access_token(token)
+    if local_access.status is LocalAccessTokenStatus.SIGNED_LOCAL_INVALID:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+        )
+    if local_access.status is LocalAccessTokenStatus.VALID:
+        user_id = str(local_access.payload["sub"])
         user = db.query(User).filter(User.id == user_id).first()
         if user is None:
             raise HTTPException(

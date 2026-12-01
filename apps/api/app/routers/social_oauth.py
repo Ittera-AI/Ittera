@@ -20,10 +20,10 @@ from urllib.parse import urlencode, urlparse
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
-from jose import jwt, JWTError
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.token_claims import decode_connect_state, issue_connect_state
 from app.core.logging import redact_text
 from app.core.security import encrypt_value
 from app.dependencies.auth import get_current_user
@@ -117,19 +117,16 @@ def _popup_response(platform: str, status_str: str, username: str = "", error: s
     return HTMLResponse(content=html)
 
 
-def _make_connect_state(user_id: str, platform: str, extra: dict = {}) -> str:
-    """Encode user_id + platform in a signed JWT state param."""
-    from datetime import timedelta
+def _make_connect_state(
+    user_id: str, platform: str, extra: dict | None = None
+) -> str:
+    """Issue a typed OAuth connect-state token."""
     expire = datetime.now(timezone.utc) + timedelta(minutes=10)
-    payload = {"sub": user_id, "platform": platform, "exp": expire, **extra}
-    return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    return issue_connect_state(user_id, platform, expire, extra)
 
 
-def _decode_connect_state(state: str) -> Optional[dict]:
-    try:
-        return jwt.decode(state, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-    except JWTError:
-        return None
+def _decode_connect_state(state: str, expected_platform: str) -> Optional[dict]:
+    return decode_connect_state(state, expected_platform)
 
 
 def _upsert_connection(
@@ -301,8 +298,8 @@ async def twitter_callback(
     state: str = Query(...),
     db: Session = Depends(get_db),
 ):
-    decoded = _decode_connect_state(state)
-    if not decoded or decoded.get("platform") != "twitter":
+    decoded = _decode_connect_state(state, "twitter")
+    if not decoded:
         return _popup_response("twitter", "error", error="Invalid OAuth state.")
 
     user_id = decoded["sub"]
@@ -466,8 +463,8 @@ async def linkedin_callback(
     if not code or not state:
         return _popup_response("linkedin", "error", error="LinkedIn did not return an authorization code.")
 
-    decoded = _decode_connect_state(state)
-    if not decoded or decoded.get("platform") != "linkedin":
+    decoded = _decode_connect_state(state, "linkedin")
+    if not decoded:
         return _popup_response("linkedin", "error", error="Invalid OAuth state.")
 
     user_id = decoded["sub"]
@@ -594,8 +591,8 @@ async def instagram_callback(
     state: str = Query(...),
     db: Session = Depends(get_db),
 ):
-    decoded = _decode_connect_state(state)
-    if not decoded or decoded.get("platform") != "instagram":
+    decoded = _decode_connect_state(state, "instagram")
+    if not decoded:
         return _popup_response("instagram", "error", error="Invalid OAuth state.")
 
     user_id = decoded["sub"]
