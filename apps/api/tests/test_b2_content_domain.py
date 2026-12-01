@@ -4,10 +4,9 @@ import pytest
 from pydantic import ValidationError
 
 from app.modules.content.domain import (
-    CHANNEL_LIMITS,
-    RENDERER_VERSIONS,
     ChannelLimitExceeded,
     InvalidContentBody,
+    RenderingComputationError,
     normalize_body,
     render_body,
 )
@@ -37,27 +36,53 @@ def test_normalize_body_accepts_tabs_newlines_and_exact_maximum() -> None:
         normalize_body("x" * 10_001)
 
 
-@pytest.mark.parametrize("channel", ["x", "linkedin"])
-def test_renderer_is_deterministic_at_below_and_exact_limit(channel: str) -> None:
-    limit = CHANNEL_LIMITS[channel]
-    below = render_body("x" * (limit - 1), channel)
-    exact = render_body("x" * limit, channel)
-    repeated = render_body("x" * limit, channel)
+def test_x_renderer_uses_pinned_weighting_at_ascii_boundaries() -> None:
+    below = render_body("x" * 279, "x")
+    exact = render_body("x" * 280, "x")
 
-    assert below.character_count == limit - 1
-    assert exact == repeated
-    assert exact.renderer_version == RENDERER_VERSIONS[channel]
-    assert exact.rendered_text == "x" * limit
-
-
-@pytest.mark.parametrize("channel", ["x", "linkedin"])
-def test_renderer_returns_typed_limit_error_one_codepoint_over(channel: str) -> None:
-    limit = CHANNEL_LIMITS[channel]
+    assert below.character_count == 279
+    assert exact.character_count == 280
+    assert exact.renderer_version == "x-weighted-text.v2"
     with pytest.raises(ChannelLimitExceeded) as raised:
-        render_body("🙂" * (limit + 1), channel)
-    assert raised.value.limit == limit
-    assert raised.value.actual == limit + 1
-    assert raised.value.channel == channel
+        render_body("x" * 281, "x")
+    assert raised.value.actual == 281
+    assert raised.value.renderer_version == "x-weighted-text.v2"
+
+
+@pytest.mark.parametrize(
+    ("body", "weighted_length"),
+    [
+        ("https://example.com/" + "a" * 200, 23),
+        ("🙂", 2),
+        ("漢字", 4),
+        ("Hello 🙂 漢 https://example.com/path", 35),
+    ],
+)
+def test_x_renderer_matches_parser_for_url_emoji_cjk_and_mixed_text(
+    body: str, weighted_length: int
+) -> None:
+    rendered = render_body(body, "x")
+    assert rendered.rendered_text == body
+    assert rendered.character_count == weighted_length
+    assert rendered.renderer_version == "x-weighted-text.v2"
+
+
+def test_linkedin_renderer_keeps_codepoint_count_and_v1_version() -> None:
+    exact = render_body("🙂" * 3_000, "linkedin")
+    assert exact.character_count == 3_000
+    assert exact.renderer_version == "linkedin-plain-text.v1"
+    with pytest.raises(ChannelLimitExceeded) as raised:
+        render_body("🙂" * 3_001, "linkedin")
+    assert raised.value.actual == 3_001
+
+
+def test_x_renderer_wraps_parser_runtime_and_shape_failures(monkeypatch) -> None:
+    def fail_parser(_body: str):
+        raise RuntimeError("parser leaked body")
+
+    monkeypatch.setattr("app.modules.content.domain.parse_tweet", fail_parser)
+    with pytest.raises(RenderingComputationError, match="X rendering calculation failed"):
+        render_body("sensitive body", "x")
 
 
 def test_request_schemas_forbid_unknown_ownership_fields() -> None:

@@ -14,7 +14,12 @@ from app.dependencies.workspace import get_current_workspace
 from app.models.organization import Workspace
 from app.models.user import User
 
-from .domain import Channel, ChannelLimitExceeded, InvalidContentBody
+from .domain import (
+    Channel,
+    ChannelLimitExceeded,
+    InvalidContentBody,
+    RenderingComputationError,
+)
 from .persistence import (
     CanonicalContent,
     CanonicalContentRendering,
@@ -283,7 +288,7 @@ def render_revision(
     workspace: Workspace | None = Depends(get_current_workspace),
     db: Session = Depends(get_db),
 ):
-    _authorize(request, workspace_id, workspace, Permission.CONTENT_VIEW)
+    _authorize(request, workspace_id, workspace, Permission.CONTENT_EDIT)
     try:
         row = ContentService(db).render(
             workspace_id, content_id, revision_number, channel
@@ -292,6 +297,10 @@ def render_revision(
         raise _not_found() from exc
     except ChannelLimitExceeded as error:
         return _limit_response(request, error)
+    except RenderingComputationError as exc:
+        raise HTTPException(
+            status_code=500, detail="Rendering could not be calculated."
+        ) from exc
     return _rendering_schema(row)
 
 

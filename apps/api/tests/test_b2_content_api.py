@@ -2,16 +2,22 @@
 
 import pytest
 from fastapi import Request
+from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 
+from app.core import errors as core_errors
 from app.core.permissions import Permission
 from app.dependencies.workspace import get_current_workspace
 from app.models.organization import Organization, Workspace, WorkspaceMember
 from app.models.user import User
+from app.middleware.correlation import get_correlation_id
+from app.modules.content import domain as content_domain
+from app.modules.content import service as content_service
 from app.modules.content.persistence import (
     CanonicalContent,
     CanonicalContentRendering,
     CanonicalContentRevision,
+    ContentRepository,
 )
 from app.modules.content.service import ContentService
 
@@ -110,7 +116,7 @@ def test_create_list_read_append_history_render_and_snapshot(client, db) -> None
         f"{base}/{content_id}/revisions/2/renderings/x", headers=headers
     )
     assert rendered.status_code == 200
-    assert rendered.json()["renderer_version"] == "x-plain-text.v1"
+    assert rendered.json()["renderer_version"] == "x-weighted-text.v2"
     repeated = client.post(
         f"{base}/{content_id}/revisions/2/renderings/x", headers=headers
     )
@@ -300,7 +306,6 @@ def test_forced_request_authorization_context_mismatch_fails_closed(client, db) 
         ("GET", "/{content_id}"),
         ("GET", "/{content_id}/revisions"),
         ("GET", "/{content_id}/revisions/1"),
-        ("POST", "/{content_id}/revisions/1/renderings/x"),
         ("GET", "/{content_id}/revisions/1/renderings/x/snapshot"),
     ],
 )
@@ -399,6 +404,219 @@ def test_append_failure_rolls_back_pointer_and_partial_revision(
     assert [row.id for row in rows] == [revision.id]
 
 
+def test_append_returns_its_inserted_revision_without_post_commit_detail_reread(
+    client, db, monkeypatch
+) -> None:
+    user, _ = _authenticated_user(client, db, "append-exact")
+    workspace = _workspace(db, "append-exact")
+    _member(db, workspace, user)
+    service = ContentService(db)
+    content, _ = service.create(workspace.id, user.id, "one")
+
+    monkeypatch.setattr(
+        service.repository,
+        "get_current_detail",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("append must not reread current detail")
+        ),
+    )
+    appended_content, appended_revision = service.append(
+        workspace.id, content.id, user.id, "exact inserted body", 1
+    )
+
+    assert appended_content.current_revision_number == 2
+    assert appended_revision.revision_number == 2
+    assert appended_revision.body == "exact inserted body"
+
+
+@pytest.mark.parametrize(
+    "constraint_name",
+    [
+        "uq_canonical_revisions_content_number",
+        "uq_canonical_revisions_content_workspace_number",
+    ],
+)
+def test_append_maps_only_whitelisted_revision_constraints_to_conflict(
+    client, db, monkeypatch, constraint_name: str
+) -> None:
+    user, _ = _authenticated_user(client, db, f"constraint-{constraint_name}")
+    workspace = _workspace(db, f"constraint-{constraint_name}")
+    _member(db, workspace, user)
+    service = ContentService(db)
+    content, _ = service.create(workspace.id, user.id, "one")
+
+    class Diagnostic:
+        def __init__(self, name: str | None) -> None:
+            self.constraint_name = name
+
+    class DriverError(Exception):
+        def __init__(self, name: str | None) -> None:
+            self.diag = Diagnostic(name)
+
+    error = IntegrityError("insert", {}, DriverError(constraint_name))
+    monkeypatch.setattr(
+        service.repository, "add_revision", lambda _revision: (_ for _ in ()).throw(error)
+    )
+
+    from app.modules.content.service import RevisionConflict
+
+    with pytest.raises(RevisionConflict) as raised:
+        service.append(workspace.id, content.id, user.id, "two", 1)
+    assert raised.value.current_revision == 1
+
+
+@pytest.mark.parametrize("constraint_name", ["ck_unrelated", "unknown_constraint", None, ""])
+def test_append_rethrows_unrelated_unknown_and_unnamed_integrity_errors(
+    client, db, monkeypatch, constraint_name: str | None
+) -> None:
+    suffix = constraint_name or ("none" if constraint_name is None else "empty")
+    user, _ = _authenticated_user(client, db, f"constraint-negative-{suffix}")
+    workspace = _workspace(db, f"constraint-negative-{suffix}")
+    _member(db, workspace, user)
+    service = ContentService(db)
+    content, _ = service.create(workspace.id, user.id, "one")
+
+    class Diagnostic:
+        def __init__(self, name: str | None) -> None:
+            self.constraint_name = name
+
+    class DriverError(Exception):
+        def __init__(self, name: str | None) -> None:
+            self.diag = Diagnostic(name)
+
+    error = IntegrityError("insert", {}, DriverError(constraint_name))
+    monkeypatch.setattr(
+        service.repository, "add_revision", lambda _revision: (_ for _ in ()).throw(error)
+    )
+
+    with pytest.raises(IntegrityError) as raised:
+        service.append(workspace.id, content.id, user.id, "two", 1)
+    assert raised.value is error
+    db.expire_all()
+    assert db.get(CanonicalContent, content.id).current_revision_number == 1
+
+
+@pytest.mark.parametrize("constraint_name", ["ck_unrelated", None])
+def test_append_unrelated_and_unnamed_integrity_errors_use_bounded_500_envelope(
+    client, db, monkeypatch, caplog, constraint_name: str | None
+) -> None:
+    suffix = constraint_name or "unnamed"
+    user, auth = _authenticated_user(client, db, f"api-integrity-{suffix}")
+    workspace = _workspace(db, f"api-integrity-{suffix}")
+    _member(db, workspace, user)
+    correlation_id = f"integrity-correlation-{suffix}"
+    headers = {
+        **_headers(auth, workspace.id),
+        "X-Correlation-ID": correlation_id,
+    }
+    base = f"/api/v1/workspaces/{workspace.id}/contents"
+    content_id = client.post(base, headers=headers, json={"body": "one"}).json()[
+        "content"
+    ]["id"]
+
+    class Diagnostic:
+        def __init__(self, name: str | None) -> None:
+            self.constraint_name = name
+
+    class DriverError(Exception):
+        def __init__(self, name: str | None) -> None:
+            self.diag = Diagnostic(name)
+
+    distinctive_body = "CANONICAL-BODY-MUST-NEVER-REACH-LOGS"
+    distinctive_parameter = "SQL-PARAMETER-MUST-NEVER-REACH-LOGS"
+    error = IntegrityError(
+        "INSERT INTO canonical_content_revisions (body, marker) VALUES (?, ?)",
+        (distinctive_body, distinctive_parameter),
+        DriverError(constraint_name),
+    )
+
+    def fail_add_revision(_self, _revision):
+        raise error
+
+    monkeypatch.setattr(ContentRepository, "add_revision", fail_add_revision)
+    service_logs: list[dict[str, object]] = []
+    original_service_error = content_service.logger.error
+
+    def capture_service_error(message, *args, **kwargs):
+        service_logs.append(
+            {
+                "logger": content_service.logger.name,
+                "message": message % args if args else message,
+                "correlation_id": get_correlation_id(),
+                **kwargs.get("extra", {}),
+            }
+        )
+        original_service_error(message, *args, **kwargs)
+
+    monkeypatch.setattr(content_service.logger, "error", capture_service_error)
+    global_logs: list[dict[str, object]] = []
+    original_global_error = core_errors.logger.error
+
+    def capture_global_error(message, *args, **kwargs):
+        global_logs.append(
+            {
+                "logger": core_errors.logger.name,
+                "message": message % args if args else message,
+                "exc_info": kwargs.get("exc_info"),
+                **kwargs.get("extra", {}),
+            }
+        )
+        original_global_error(message, *args, **kwargs)
+
+    monkeypatch.setattr(core_errors.logger, "error", capture_global_error)
+    with caplog.at_level("ERROR"):
+        with TestClient(client.app, raise_server_exceptions=False) as bounded_client:
+            response = bounded_client.post(
+                f"{base}/{content_id}/revisions",
+                headers=headers,
+                json={"body": distinctive_body, "expected_revision": 1},
+            )
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "internal_error"
+    assert "expected_revision" not in response.json()["error"]
+    assert "current_revision" not in response.json()["error"]
+
+    rendered_logs = "\n".join(
+        record.getMessage() + (record.exc_text or "") for record in caplog.records
+    )
+    captured_service_logs = repr(service_logs)
+    captured_global_logs = repr(global_logs)
+    assert distinctive_body not in rendered_logs
+    assert distinctive_body not in captured_service_logs
+    assert distinctive_body not in captured_global_logs
+    assert distinctive_parameter not in rendered_logs
+    assert distinctive_parameter not in captured_service_logs
+    assert distinctive_parameter not in captured_global_logs
+    assert not any(
+        record.exc_info
+        for record in caplog.records
+        if record.name == "app.core.errors"
+    )
+
+    assert len(service_logs) == 1
+    service_record = service_logs[0]
+    assert service_record["logger"] == "app.modules.content.service"
+    assert service_record["message"] == "Canonical Content append integrity failure"
+    assert service_record["workspace_id"] == workspace.id
+    assert service_record["content_id"] == content_id
+    assert service_record["constraint_name"] == constraint_name
+    assert service_record["exception_class"] == "DriverError"
+    assert service_record["correlation_id"] == correlation_id
+
+    assert len(global_logs) == 1
+    global_record = global_logs[0]
+    assert global_record["logger"] == "app.core.errors"
+    assert global_record["message"] == "Unhandled database integrity exception"
+    assert global_record["exception_class"] == "IntegrityError"
+    assert global_record["driver_exception_class"] == "DriverError"
+    assert global_record["constraint_category"] == (
+        "named" if constraint_name else "unnamed"
+    )
+    assert global_record["constraint_name"] == constraint_name
+    assert global_record["correlation_id"] == correlation_id
+    assert global_record["exc_info"] is None
+
+
 def test_duplicate_rendering_insert_reconciles_to_existing_identity(
     client, db, monkeypatch
 ) -> None:
@@ -433,6 +651,70 @@ def test_duplicate_rendering_insert_reconciles_to_existing_identity(
         .filter(CanonicalContentRendering.content_id == content.id)
         .count()
         == 1
+    )
+
+
+def test_view_only_member_keeps_reads_but_cannot_create_rendering(client, db) -> None:
+    user, auth = _authenticated_user(client, db, "render-view-only")
+    workspace = _workspace(db, "render-view-only")
+    _member(db, workspace, user)
+    headers = _headers(auth, workspace.id)
+    base = f"/api/v1/workspaces/{workspace.id}/contents"
+    created = client.post(base, headers=headers, json={"body": "viewer body"}).json()
+    content_id = created["content"]["id"]
+    assert client.post(
+        f"{base}/{content_id}/revisions/1/renderings/x", headers=headers
+    ).status_code == 200
+
+    member = (
+        db.query(WorkspaceMember)
+        .filter(WorkspaceMember.workspace_id == workspace.id)
+        .one()
+    )
+    member.permissions = {"denied": [Permission.CONTENT_EDIT]}
+    db.commit()
+
+    assert client.get(base, headers=headers).status_code == 200
+    assert client.get(f"{base}/{content_id}", headers=headers).status_code == 200
+    assert client.get(f"{base}/{content_id}/revisions", headers=headers).status_code == 200
+    assert client.get(
+        f"{base}/{content_id}/revisions/1/renderings/x/snapshot", headers=headers
+    ).status_code == 200
+    before = db.query(CanonicalContentRendering).count()
+    denied = client.post(
+        f"{base}/{content_id}/revisions/1/renderings/linkedin", headers=headers
+    )
+    assert denied.status_code == 403
+    assert denied.json()["error"]["code"] == "forbidden"
+    assert db.query(CanonicalContentRendering).count() == before
+
+
+def test_x_parser_failure_returns_bounded_500_and_writes_no_rendering(
+    client, db, monkeypatch
+) -> None:
+    user, auth = _authenticated_user(client, db, "render-parser-failure")
+    workspace = _workspace(db, "render-parser-failure")
+    _member(db, workspace, user)
+    headers = _headers(auth, workspace.id)
+    base = f"/api/v1/workspaces/{workspace.id}/contents"
+    content_id = client.post(base, headers=headers, json={"body": "sensitive body"}).json()[
+        "content"
+    ]["id"]
+
+    def fail_parser(_body: str):
+        raise RuntimeError("must not escape")
+
+    monkeypatch.setattr(content_domain, "parse_tweet", fail_parser)
+    response = client.post(
+        f"{base}/{content_id}/revisions/1/renderings/x", headers=headers
+    )
+    assert response.status_code == 500
+    assert response.json()["error"]["message"] == "Rendering could not be calculated."
+    assert (
+        db.query(CanonicalContentRendering)
+        .filter(CanonicalContentRendering.content_id == content_id)
+        .count()
+        == 0
     )
 
 

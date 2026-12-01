@@ -97,6 +97,10 @@ class CanonicalContentRevision(Base):
             "body_character_count BETWEEN 1 AND 10000",
             name="ck_canonical_revisions_body_count",
         ),
+        CheckConstraint(
+            "body_character_count = char_length(body)",
+            name="ck_canonical_revisions_body_count_matches",
+        ).ddl_if(dialect="postgresql"),
         UniqueConstraint(
             "content_id",
             "revision_number",
@@ -146,8 +150,7 @@ class CanonicalContentRendering(Base):
             name="ck_canonical_renderings_channel",
         ),
         CheckConstraint(
-            "(channel = 'x' AND character_count BETWEEN 1 AND 280) OR "
-            "(channel = 'linkedin' AND character_count BETWEEN 1 AND 3000)",
+            "character_count >= 1",
             name="ck_canonical_renderings_character_count",
         ),
         UniqueConstraint(

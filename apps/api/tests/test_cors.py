@@ -6,11 +6,13 @@ from main import _PRODUCTION_CORS_ALLOWED_HEADERS
 
 def _preflight(client, origin: str):
     return client.options(
-        "/health",
+        "/api/v1/workspaces/workspace-a/contents",
         headers={
             "Origin": origin,
-            "Access-Control-Request-Method": "GET",
-            "Access-Control-Request-Headers": "authorization,x-workspace-id",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": (
+                "authorization,content-type,x-workspace-id"
+            ),
         },
     )
 
@@ -26,6 +28,7 @@ def test_workspace_header_preflight_allows_configured_origin_and_rejects_other_o
     assert allowed.headers["access-control-allow-origin"] == allowed_origin
     allowed_headers = allowed.headers["access-control-allow-headers"].lower()
     assert "authorization" in allowed_headers
+    assert "content-type" in allowed_headers
     assert "x-workspace-id" in allowed_headers
 
     denied = _preflight(client, "https://untrusted.example")

@@ -3,11 +3,11 @@
 import os
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, Event
 
 import pytest
-from sqlalchemy import create_engine, delete
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import create_engine, delete, text
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import NullPool
 
@@ -260,7 +260,7 @@ def test_postgres_rejects_invalid_revision_lineage_and_counts(
 
 @pytest.mark.parametrize(
     ("channel", "character_count"),
-    [("instagram", 9), ("x", 281), ("linkedin", 3001), ("x", 0)],
+    [("instagram", 9), ("x", 0)],
 )
 def test_postgres_rejects_invalid_rendering_channel_and_counts(
     postgres_engine, channel: str, character_count: int
@@ -293,6 +293,84 @@ def test_postgres_rejects_invalid_rendering_channel_and_counts(
                 db.commit()
             db.rollback()
             assert db.get(CanonicalContentRendering, invalid_id) is None
+    finally:
+        _cleanup(session_factory, user_id, organization_id)
+
+
+def test_postgres_013_rejects_revision_update_and_body_count_mismatch(
+    postgres_engine,
+) -> None:
+    (
+        session_factory,
+        user_id,
+        organization_id,
+        workspace_id,
+        _,
+        content_id,
+        revision_id,
+    ) = _seed(postgres_engine)
+    mismatch_id = str(uuid.uuid4())
+    try:
+        with session_factory() as db:
+            with pytest.raises(DBAPIError):
+                db.execute(
+                    text(
+                        "UPDATE canonical_content_revisions SET body = body WHERE id = :id"
+                    ),
+                    {"id": revision_id},
+                )
+                db.commit()
+            db.rollback()
+
+            db.add(
+                CanonicalContentRevision(
+                    id=mismatch_id,
+                    workspace_id=workspace_id,
+                    content_id=content_id,
+                    revision_number=2,
+                    base_revision_number=1,
+                    body="two",
+                    body_character_count=4,
+                    created_by_user_id=user_id,
+                )
+            )
+            with pytest.raises(IntegrityError):
+                db.commit()
+            db.rollback()
+            assert db.get(CanonicalContentRevision, mismatch_id) is None
+    finally:
+        _cleanup(session_factory, user_id, organization_id)
+
+
+def test_postgres_013_rendering_check_has_no_channel_upper_bound(
+    postgres_engine,
+) -> None:
+    (
+        session_factory,
+        user_id,
+        organization_id,
+        workspace_id,
+        _,
+        content_id,
+        _,
+    ) = _seed(postgres_engine)
+    rendering_id = str(uuid.uuid4())
+    try:
+        with session_factory() as db:
+            db.add(
+                CanonicalContentRendering(
+                    id=rendering_id,
+                    workspace_id=workspace_id,
+                    content_id=content_id,
+                    revision_number=1,
+                    channel="x",
+                    renderer_version="x-weighted-text.v2",
+                    rendered_text="weighted count probe",
+                    character_count=281,
+                )
+            )
+            db.commit()
+            assert db.get(CanonicalContentRendering, rendering_id) is not None
     finally:
         _cleanup(session_factory, user_id, organization_id)
 
@@ -348,17 +426,7 @@ def test_postgres_rendering_identity_and_old_rows_remain_immutable(
     ) = _seed(postgres_engine)
     try:
         with session_factory() as db:
-            service = ContentService(db)
-            first = service.render(workspace_id, content_id, 1, "x")
-            original_rendering = _rendering_state(first)
-            original_revision = db.get(CanonicalContentRevision, revision_id)
-            assert original_revision is not None
-            original_revision_state = _revision_state(original_revision)
-
-            repeated = service.render(workspace_id, content_id, 1, "x")
-            assert repeated.id == first.id
-
-            duplicate = CanonicalContentRendering(
+            legacy = CanonicalContentRendering(
                 id=str(uuid.uuid4()),
                 workspace_id=workspace_id,
                 content_id=content_id,
@@ -368,18 +436,31 @@ def test_postgres_rendering_identity_and_old_rows_remain_immutable(
                 rendered_text="revision one",
                 character_count=12,
             )
-            db.add(duplicate)
-            with pytest.raises(IntegrityError):
-                db.commit()
-            db.rollback()
+            db.add(legacy)
+            db.commit()
+            original_legacy = _rendering_state(legacy)
+
+            service = ContentService(db)
+            first = service.render(workspace_id, content_id, 1, "x")
+            assert first.renderer_version == "x-weighted-text.v2"
+            original_rendering = _rendering_state(first)
+            original_revision = db.get(CanonicalContentRevision, revision_id)
+            assert original_revision is not None
+            original_revision_state = _revision_state(original_revision)
+
+            repeated = service.render(workspace_id, content_id, 1, "x")
+            assert repeated.id == first.id
 
             service.append(workspace_id, content_id, user_id, "revision two", 1)
             db.expire_all()
             persisted_rendering = db.get(CanonicalContentRendering, first.id)
+            persisted_legacy = db.get(CanonicalContentRendering, legacy.id)
             persisted_revision = db.get(CanonicalContentRevision, revision_id)
             assert persisted_rendering is not None
+            assert persisted_legacy is not None
             assert persisted_revision is not None
             assert _rendering_state(persisted_rendering) == original_rendering
+            assert _rendering_state(persisted_legacy) == original_legacy
             assert _revision_state(persisted_revision) == original_revision_state
     finally:
         _cleanup(session_factory, user_id, organization_id)
@@ -429,12 +510,79 @@ def test_postgres_concurrent_rendering_reconciles_to_one_identity(
                     CanonicalContentRendering.content_id == content_id,
                     CanonicalContentRendering.revision_number == 1,
                     CanonicalContentRendering.channel == "x",
-                    CanonicalContentRendering.renderer_version == "x-plain-text.v1",
+                    CanonicalContentRendering.renderer_version == "x-weighted-text.v2",
                 )
                 .all()
             )
             assert len(rows) == 1
     finally:
+        _cleanup(session_factory, user_id, organization_id)
+
+
+def test_postgres_ordered_success_returns_each_operations_exact_identity(
+    postgres_engine,
+) -> None:
+    (
+        session_factory,
+        user_id,
+        organization_id,
+        workspace_id,
+        _,
+        content_id,
+        _,
+    ) = _seed(postgres_engine)
+    first_committed = Event()
+    release_first = Event()
+
+    def append_first():
+        with session_factory() as db:
+            original_commit = db.commit
+
+            def commit_and_pause() -> None:
+                original_commit()
+                first_committed.set()
+                assert release_first.wait(timeout=5)
+
+            db.commit = commit_and_pause
+            return ContentService(db).append(
+                workspace_id, content_id, user_id, "writer A revision two", 1
+            )
+
+    def append_second():
+        assert first_committed.wait(timeout=5)
+        with session_factory() as db:
+            return ContentService(db).append(
+                workspace_id, content_id, user_id, "writer B revision three", 2
+            )
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first_future = executor.submit(append_first)
+            assert first_committed.wait(timeout=5)
+            second_result = executor.submit(append_second).result(timeout=5)
+            release_first.set()
+            first_result = first_future.result(timeout=5)
+
+        assert first_result[0].current_revision_number == 2
+        assert first_result[1].revision_number == 2
+        assert first_result[1].body == "writer A revision two"
+        assert second_result[0].current_revision_number == 3
+        assert second_result[1].revision_number == 3
+        assert second_result[1].body == "writer B revision three"
+        with session_factory() as db:
+            rows = (
+                db.query(CanonicalContentRevision)
+                .filter(CanonicalContentRevision.content_id == content_id)
+                .order_by(CanonicalContentRevision.revision_number)
+                .all()
+            )
+            assert [(row.revision_number, row.body) for row in rows] == [
+                (1, "revision one"),
+                (2, "writer A revision two"),
+                (3, "writer B revision three"),
+            ]
+    finally:
+        release_first.set()
         _cleanup(session_factory, user_id, organization_id)
 
 

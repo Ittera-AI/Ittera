@@ -3,12 +3,14 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from twitter_text import parse_tweet
+
 
 Channel = Literal["x", "linkedin"]
 MAX_BODY_CHARACTERS = 10_000
 CHANNEL_LIMITS: dict[Channel, int] = {"x": 280, "linkedin": 3_000}
 RENDERER_VERSIONS: dict[Channel, str] = {
-    "x": "x-plain-text.v1",
+    "x": "x-weighted-text.v2",
     "linkedin": "linkedin-plain-text.v1",
 }
 
@@ -19,6 +21,10 @@ class ContentDomainError(ValueError):
 
 class InvalidContentBody(ContentDomainError):
     """Raised when a canonical body cannot be normalized and stored."""
+
+
+class RenderingComputationError(RuntimeError):
+    """Raised when a channel renderer cannot produce a trustworthy result."""
 
 
 @dataclass(frozen=True)
@@ -62,8 +68,22 @@ def render_body(body: str, channel: Channel) -> RenderedContent:
     """Render one normalized exact revision using fixed B2 application rules."""
     normalized = normalize_body(body)
     limit = CHANNEL_LIMITS[channel]
-    actual = len(normalized)
     version = RENDERER_VERSIONS[channel]
-    if actual > limit:
-        raise ChannelLimitExceeded(channel, version, limit, actual)
+    if channel == "x":
+        try:
+            parsed = parse_tweet(normalized).asdict()
+            actual = parsed["weightedLength"]
+            valid = parsed["valid"]
+        except Exception as exc:
+            raise RenderingComputationError("X rendering calculation failed") from exc
+        if not isinstance(actual, int) or isinstance(actual, bool) or actual < 1:
+            raise RenderingComputationError("X rendering calculation failed")
+        if actual > limit:
+            raise ChannelLimitExceeded(channel, version, limit, actual)
+        if valid is not True:
+            raise RenderingComputationError("X rendering calculation failed")
+    else:
+        actual = len(normalized)
+        if actual > limit:
+            raise ChannelLimitExceeded(channel, version, limit, actual)
     return RenderedContent(channel, version, normalized, actual)

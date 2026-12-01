@@ -3,6 +3,7 @@
 import logging
 import uuid
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
@@ -10,7 +11,13 @@ from sqlalchemy.orm import Session
 
 from app.db.datetime_helpers import utc_now
 
-from .domain import Channel, RENDERER_VERSIONS, normalize_body, render_body
+from .domain import (
+    Channel,
+    RENDERER_VERSIONS,
+    RenderingComputationError,
+    normalize_body,
+    render_body,
+)
 from .persistence import (
     CanonicalContent,
     CanonicalContentRendering,
@@ -29,6 +36,34 @@ class ContentNotFound(Exception):
 class RevisionConflict(Exception):
     expected_revision: int
     current_revision: int
+
+
+@dataclass(frozen=True)
+class AppendedContentState:
+    id: str
+    workspace_id: str
+    current_revision_number: int
+    created_at: datetime
+    updated_at: datetime
+
+
+@dataclass(frozen=True)
+class AppendedRevisionState:
+    id: str
+    workspace_id: str
+    content_id: str
+    revision_number: int
+    base_revision_number: int
+    body: str
+    body_character_count: int
+    created_by_user_id: str
+    created_at: datetime
+
+
+REVISION_CONFLICT_CONSTRAINTS = {
+    "uq_canonical_revisions_content_number",
+    "uq_canonical_revisions_content_workspace_number",
+}
 
 
 class ContentService:
@@ -104,12 +139,13 @@ class ContentService:
         actor_user_id: str,
         body: str,
         expected_revision: int,
-    ) -> tuple[CanonicalContent, CanonicalContentRevision]:
+    ) -> tuple[AppendedContentState, AppendedRevisionState]:
         normalized = normalize_body(body)
         now = utc_now()
         next_revision = expected_revision + 1
+        revision_id = str(uuid.uuid4())
         try:
-            result = self.session.execute(
+            aggregate = self.session.execute(
                 update(CanonicalContent)
                 .where(
                     CanonicalContent.id == content_id,
@@ -117,9 +153,15 @@ class ContentService:
                     CanonicalContent.current_revision_number == expected_revision,
                 )
                 .values(current_revision_number=next_revision, updated_at=now)
-                .returning(CanonicalContent.id)
-            ).first()
-            if result is None:
+                .returning(
+                    CanonicalContent.id,
+                    CanonicalContent.workspace_id,
+                    CanonicalContent.current_revision_number,
+                    CanonicalContent.created_at,
+                    CanonicalContent.updated_at,
+                )
+            ).mappings().first()
+            if aggregate is None:
                 content = self.repository.get_content(workspace_id, content_id)
                 if content is None:
                     self.session.rollback()
@@ -129,7 +171,7 @@ class ContentService:
                 raise RevisionConflict(expected_revision, current)
 
             revision = CanonicalContentRevision(
-                id=str(uuid.uuid4()),
+                id=revision_id,
                 workspace_id=workspace_id,
                 content_id=content_id,
                 revision_number=next_revision,
@@ -140,13 +182,47 @@ class ContentService:
                 created_at=now,
             )
             self.repository.add_revision(revision)
+            self.session.flush()
+            result = (
+                AppendedContentState(
+                    id=aggregate["id"],
+                    workspace_id=aggregate["workspace_id"],
+                    current_revision_number=aggregate["current_revision_number"],
+                    created_at=aggregate["created_at"],
+                    updated_at=aggregate["updated_at"],
+                ),
+                AppendedRevisionState(
+                    id=revision_id,
+                    workspace_id=workspace_id,
+                    content_id=content_id,
+                    revision_number=next_revision,
+                    base_revision_number=expected_revision,
+                    body=normalized,
+                    body_character_count=len(normalized),
+                    created_by_user_id=actor_user_id,
+                    created_at=now,
+                ),
+            )
             self.session.commit()
+            return result
         except RevisionConflict:
             raise
         except ContentNotFound:
             raise
-        except IntegrityError:
+        except IntegrityError as error:
             self.session.rollback()
+            constraint_name = getattr(getattr(error.orig, "diag", None), "constraint_name", None)
+            if constraint_name not in REVISION_CONFLICT_CONSTRAINTS:
+                logger.error(
+                    "Canonical Content append integrity failure",
+                    extra={
+                        "workspace_id": workspace_id,
+                        "content_id": content_id,
+                        "constraint_name": constraint_name,
+                        "exception_class": type(error.orig).__name__,
+                    },
+                )
+                raise
             current_content = self.repository.get_content(workspace_id, content_id)
             if current_content is None:
                 raise ContentNotFound from None
@@ -156,11 +232,6 @@ class ContentService:
         except Exception:
             self.session.rollback()
             raise
-
-        detail = self.repository.get_current_detail(workspace_id, content_id)
-        if detail is None:  # pragma: no cover - database invariant guard
-            raise RuntimeError("Committed canonical Content detail is missing")
-        return detail
 
     def render(
         self,
@@ -177,7 +248,20 @@ class ContentService:
         if existing is not None:
             return existing
 
-        rendered = render_body(revision.body, channel)
+        try:
+            rendered = render_body(revision.body, channel)
+        except RenderingComputationError:
+            logger.warning(
+                "Canonical Content rendering calculation failed",
+                extra={
+                    "workspace_id": workspace_id,
+                    "content_id": content_id,
+                    "revision_number": revision_number,
+                    "channel": channel,
+                    "renderer_version": version,
+                },
+            )
+            raise
         row = CanonicalContentRendering(
             id=str(uuid.uuid4()),
             workspace_id=workspace_id,
