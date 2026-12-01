@@ -351,3 +351,183 @@ body::before {
     font-family: var(--font-sans), system-ui, sans-serif;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Landing page — semi-brutalist system
+   Two big type sizes (t-xl, t-l), two small (t-s, t-xs), tight tracking,
+   1px rules, square corners, one fixed column grid behind everything.
+   ═══════════════════════════════════════════════════════════════════ */
+html.lenis { scroll-behavior: auto !important; }
+
+.landing {
+  --l-bg: #F3F1EC;
+  --l-ink: #141311;
+  --l-soft: rgba(20, 19, 17, 0.6);
+  --l-faint: rgba(20, 19, 17, 0.4);
+  --l-line: rgba(20, 19, 17, 0.07);
+  --l-rule: rgba(20, 19, 17, 0.88);
+  --l-rule-soft: rgba(20, 19, 17, 0.14);
+  --l-accent: #7D6148;
+  --l-accent-fill: #A38A70;
+  --l-invert-bg: #141311;
+  --l-invert-ink: #F3F1EC;
+  --l-gutter: clamp(16px, 3vw, 44px);
+  --l-max: 1640px;
+  --l-section: clamp(120px, 24vh, 260px);
+  position: relative;
+  isolation: isolate;
+  background: var(--l-bg);
+  color: var(--l-ink);
+  font-family: var(--font-geist-local), system-ui, sans-serif;
+  font-size: 14px;
+  letter-spacing: -0.012em;
+}
+.dark .landing {
+  --l-bg: #0C0B09;
+  --l-ink: #F2EDE8;
+  --l-soft: rgba(242, 237, 232, 0.62);
+  --l-faint: rgba(242, 237, 232, 0.4);
+  --l-line: rgba(242, 237, 232, 0.06);
+  --l-rule: rgba(242, 237, 232, 0.82);
+  --l-rule-soft: rgba(242, 237, 232, 0.13);
+  --l-accent: #C4A882;
+  --l-accent-fill: #C4A882;
+  --l-invert-bg: #F2EDE8;
+  --l-invert-ink: #0C0B09;
+}
+.landing ::selection { background: var(--l-accent-fill); color: #141311; }
+
+.l-shell { width: 100%; max-width: var(--l-max); margin-inline: auto; padding-inline: var(--l-gutter); }
+.l-section { position: relative; z-index: 1; padding-block: var(--l-section); }
+
+/* fixed column hairlines */
+.l-gridlines { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.l-gridlines__inner { height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+.l-gridlines__inner span { border-left: 1px solid var(--l-line); }
+.l-gridlines__inner span:nth-child(n + 5) { display: none; }
+.l-gridlines__inner span:nth-child(4) { border-right: 1px solid var(--l-line); }
+@media (min-width: 900px) {
+  .l-gridlines__inner { grid-template-columns: repeat(6, 1fr); }
+  .l-gridlines__inner span:nth-child(n + 5) { display: block; }
+  .l-gridlines__inner span:nth-child(4) { border-right: 0; }
+  .l-gridlines__inner span:nth-child(6) { border-right: 1px solid var(--l-line); }
+  .l-gridlines__inner span:nth-child(7) { display: none; }
+}
+
+/* 12-column content grid that lines up with the hairlines */
+.l-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+
+/* ── type ladder: big ─────────────────────────────────────────────── */
+.t-xl, .t-l {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-variation-settings: "wdth" 62, "wght" 800;
+  text-transform: uppercase;
+  color: var(--l-ink);
+}
+.t-xl { font-size: clamp(56px, 12vw, 212px); line-height: 0.84; letter-spacing: -0.028em; }
+.t-l  { font-size: clamp(40px, 6.4vw, 116px); line-height: 0.88; letter-spacing: -0.022em; }
+/* ── type ladder: small ───────────────────────────────────────────── */
+.t-s  { font-size: 14px; line-height: 1.55; letter-spacing: -0.012em; color: var(--l-soft); }
+.t-s strong, .t-s-strong { color: var(--l-ink); font-weight: 600; }
+.t-xs {
+  font-family: var(--font-mono-local), ui-monospace, monospace;
+  font-size: 11px; line-height: 1.35; letter-spacing: 0;
+  text-transform: uppercase; color: var(--l-soft);
+}
+.t-accent { color: var(--l-accent); }
+.t-soft { color: var(--l-soft); }
+.t-faint { color: var(--l-faint); }
+.t-measure { max-width: 34ch; }
+
+.l-split-line { display: block; }
+
+/* ── rules & boxes ────────────────────────────────────────────────── */
+.l-rule-t { border-top: 1px solid var(--l-rule-soft); }
+.l-rule-b { border-bottom: 1px solid var(--l-rule-soft); }
+.l-rule-hard { border-color: var(--l-rule); }
+.l-box { border: 1px solid var(--l-rule-soft); background: color-mix(in srgb, var(--l-bg) 88%, transparent); }
+
+/* ── buttons ──────────────────────────────────────────────────────── */
+.l-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: 48px; padding: 0 20px;
+  border: 1px solid var(--l-rule); border-radius: 0;
+  font-family: var(--font-mono-local), ui-monospace, monospace;
+  font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: uppercase;
+  color: var(--l-ink); background: transparent;
+  transition: background-color 220ms cubic-bezier(0.23, 1, 0.32, 1), color 220ms cubic-bezier(0.23, 1, 0.32, 1), border-color 220ms;
+  cursor: pointer; white-space: nowrap;
+}
+.l-btn:hover { background: var(--l-ink); color: var(--l-bg); }
+.l-btn--solid { background: var(--l-ink); color: var(--l-bg); }
+.l-btn--solid:hover { background: var(--l-accent-fill); border-color: var(--l-accent-fill); color: #141311; }
+.l-btn--sm { height: 36px; padding: 0 14px; font-size: 11px; }
+.l-btn:disabled { opacity: 0.55; cursor: progress; }
+.landing a:focus-visible, .landing button:focus-visible, .landing input:focus-visible, .landing select:focus-visible {
+  outline: 2px solid var(--l-accent-fill); outline-offset: 3px;
+}
+
+/* ── form fields ──────────────────────────────────────────────────── */
+.l-field {
+  width: 100%; height: 52px; padding: 0 14px;
+  border: 1px solid var(--l-rule-soft); border-radius: 0;
+  background: transparent; color: var(--l-ink);
+  font-size: 14px; letter-spacing: -0.012em; outline: none;
+  transition: border-color 200ms;
+  appearance: none;
+}
+.l-field::placeholder { color: var(--l-faint); }
+.l-field:focus { border-color: var(--l-rule); }
+.dark .landing .l-field { background: transparent !important; border-color: var(--l-rule-soft) !important; color: var(--l-ink) !important; }
+.dark .landing .l-field:focus { border-color: var(--l-rule) !important; }
+
+/* ── nav ──────────────────────────────────────────────────────────── */
+.l-nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  background: color-mix(in srgb, var(--l-bg) 84%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 300ms;
+}
+.l-nav[data-scrolled="true"] { border-bottom-color: var(--l-rule-soft); }
+.l-nav__link {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 10px;
+  border: 1px solid transparent;
+  font-family: var(--font-mono-local), ui-monospace, monospace;
+  font-size: 11px; letter-spacing: 0; text-transform: uppercase; color: var(--l-soft);
+  transition: color 200ms, border-color 200ms;
+}
+.l-nav__link:hover { color: var(--l-ink); }
+.l-nav__link[aria-current="true"] { color: var(--l-ink); border-color: var(--l-rule-soft); }
+
+/* ── hero window ──────────────────────────────────────────────────── */
+.l-window-frame { position: relative; border: 1px solid var(--l-rule); background: var(--l-bg); }
+
+/* ── horizontal feature track ─────────────────────────────────────── */
+.l-track { display: flex; gap: 0; }
+.l-panel { flex: 0 0 auto; width: min(86vw, 640px); border-left: 1px solid var(--l-rule-soft); }
+.l-panel:last-child { border-right: 1px solid var(--l-rule-soft); }
+
+/* ── giant wordmark ───────────────────────────────────────────────── */
+.l-wordmark {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+  font-variation-settings: "wdth" 62, "wght" 800; font-weight: 800;
+  text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.78;
+  font-size: 33.5vw; color: var(--l-ink); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing *, .landing *::before, .landing *::after { transition-duration: 0ms !important; }
+}
+.l-btn--invert { border-color: var(--l-invert-ink); color: var(--l-invert-ink); }
+.l-btn--invert:hover { background: var(--l-invert-ink); color: var(--l-invert-bg); }
+.landing .landing { background: transparent; }
+/* Pinned sequences need a static fallback when motion is reduced. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .l-steps { display: grid; align-self: start; }
+  .l-steps > li { grid-area: 1 / 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-hwrap { overflow-x: auto !important; height: auto !important; padding-block: 8vh; }
+}

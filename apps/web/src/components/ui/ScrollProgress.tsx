@@ -1,31 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
+/** Thin solid progress rule at the top edge; updated without React re-renders. */
 export default function ScrollProgress() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let frame = 0;
     const update = () => {
-      const scrolled = window.scrollY;
+      frame = 0;
       const total = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(total > 0 ? scrolled / total : 0);
+      const progress = total > 0 ? window.scrollY / total : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
     };
-    window.addEventListener("scroll", update, { passive: true });
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     update();
-    return () => window.removeEventListener("scroll", update);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[9999] h-[2px] pointer-events-none">
+    <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[2px] pointer-events-none">
       <div
-        className="h-full"
-        style={{
-          width: `${progress * 100}%`,
-          background: "linear-gradient(90deg, #0F172A 0%, #A38A70 50%, #7A8B76 100%)",
-          boxShadow: "0 0 8px rgba(163,138,112,0.4), 0 0 16px rgba(163,138,112,0.2)",
-          transition: "width 0.05s linear",
-        }}
+        ref={barRef}
+        className="h-full origin-left"
+        style={{ background: "var(--l-accent-fill, #A38A70)", transform: "scaleX(0)" }}
       />
     </div>
   );

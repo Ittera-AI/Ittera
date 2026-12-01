@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useMotionValueEvent } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
-import CursorGlow from "@/components/ui/CursorGlow";
 import GrainOverlay from "@/components/ui/GrainOverlay";
 import AuthModal from "@/components/auth/AuthModal";
 import Footer from "@/components/layout/Footer";
@@ -326,7 +325,6 @@ function DemoCTA() {
 export default function DemoPage() {
   return (
     <div className="min-h-screen overflow-x-hidden">
-      <CursorGlow />
       <GrainOverlay />
       <AuthModal />
       <DemoNav />

@@ -1,9 +1,10 @@
-import CursorGlow from "@/components/ui/CursorGlow";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import GrainOverlay from "@/components/ui/GrainOverlay";
 import AuthModal from "@/components/auth/AuthModal";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import GridLines from "@/components/landing/GridLines";
+import SmoothScroll from "@/components/landing/SmoothScroll";
 import Hero from "@/components/sections/Hero";
 import Problem from "@/components/sections/Problem";
 import Transformation from "@/components/sections/Transformation";
@@ -17,25 +18,27 @@ import FinalCTA from "@/components/sections/FinalCTA";
 
 export default function Home() {
   return (
-    <div className="min-h-screen overflow-x-hidden">
-      <CursorGlow />
-      <ScrollProgress />
-      <GrainOverlay />
-      <AuthModal />
-      <Navbar />
-      <main className="relative" style={{ zIndex: 1 }}>
-        <Hero />
-        <Problem />
-        <Transformation />
-        <Features />
-        <DemoStrip />
-        <HowItWorks />
-        <Founders />
-        <Waitlist />
-        <FAQ />
-        <FinalCTA />
-      </main>
-      <Footer />
-    </div>
+    <SmoothScroll>
+      <div className="landing min-h-screen overflow-x-clip">
+        <GridLines />
+        <ScrollProgress />
+        <GrainOverlay />
+        <AuthModal />
+        <Navbar />
+        <main className="relative z-[1]">
+          <Hero />
+          <Problem />
+          <Transformation />
+          <Features />
+          <DemoStrip />
+          <HowItWorks />
+          <Founders />
+          <Waitlist />
+          <FAQ />
+          <FinalCTA />
+        </main>
+        <Footer />
+      </div>
+    </SmoothScroll>
   );
 }
