@@ -1,16 +1,17 @@
 # Ittera Single-Owner MVP Execution Plan
 
-**Status:** Active and approved for single-owner execution  
-**Architecture source of truth:** `ITTERA_THIN_CLOSED_LOOP_MVP.md`  
-**Execution model:** One owner, one active package, dependency-ordered delivery  
-**Current package:** A2 tenancy, unit of work, events, and audit is next; implementation has not begun  
-**Release restriction:** Customer-account publishing and a public pilot remain disabled until the independent review gates pass
+**Status:** Active under [ADR-003](../adr/003-pre-a2-audit-reconciliation.md); held-back web/CI reconciliation complete and freshly approved
+**Architecture source of truth:** `ITTERA_THIN_CLOSED_LOOP_MVP.md`
+**Execution model:** One owner, one active package, dependency-ordered delivery
+**Current package:** A2 is next active and explicitly **NOT STARTED**
+**Current evidence boundary:** Pushed backend repairs at `d1f25f6` and the held-back reconciliation are complete; the fresh exact-diff review is **APPROVED** with no HIGH or MEDIUM blockers
+**Release restriction:** Customer-account publishing and public-pilot access remain disabled; the canonical Content route remains non-default
 
 ## Purpose
 
 This is the repository's only active execution plan. The Thin Closed-Loop MVP remains the architecture source of truth; this document is its execution companion. Legacy A1–A6, B1–B6, and S1–S6 identifiers remain as traceability labels for contracts, evidence, and dependencies, not separate people or parallel work queues.
 
-The canonical sequence is completed Gate 1 → completed full B2 → completed independent B2 review → A2 next → Checkpoint 2 → later packages in dependency order. A2 has not begun. B3–B6 are not currently unblocked: B3 still needs provider-capability fixtures in addition to completed B2, B4 needs its initial architecture/authorization contracts, B5 needs B4 plus frozen publication/metric schemas, and B6 needs A4, A5, and B5.
+The canonical sequence is completed Gate 1 → implementation-complete full B2 → revoked historical B2 review outcome → pushed backend reconciliation repairs at `d1f25f6` → completed held-back web/CI reconciliation → fresh exact-diff review **APPROVED** with no HIGH or MEDIUM blockers → A2 next active but explicitly **NOT STARTED** → Checkpoint 2 → later packages in dependency order. The fixed migration workflow passed a PostgreSQL 18 upgrade/downgrade/re-upgrade cycle and 17 focused PostgreSQL tests; focused 52/full 96 web tests, B1 2, B2 8, build 22 routes, typecheck, lint, diff, and index checks also passed. Local sensitive artifacts remain excluded. Hosted CI, deployment, and provider checks were not run. B3–B6 are not currently unblocked: B3 still needs provider-capability fixtures, B4 needs its initial architecture/authorization contracts, B5 needs B4 plus frozen publication/metric schemas, and B6 needs A4, A5, and B5.
 
 ## Fixed constraints and single-owner controls
 
@@ -21,7 +22,7 @@ The canonical sequence is completed Gate 1 → completed full B2 → completed i
 5. The same owner may implement both legacy A- and B-labelled packages, but dependency order and contract ownership remain unchanged.
 6. Temporal production experience is not assumed; the readiness gate remains mandatory.
 7. X pay-as-you-go and LinkedIn test/free-tier access require controlled fixtures and no live CI calls.
-8. Customer-account publishing remains prohibited until independent review.
+8. Customer-account publishing remains prohibited until a later written pilot/release authorization; Pre-A2 approval does not enable it.
 9. If safety-critical behavior cannot be demonstrated, its route or feature remains disabled and non-default.
 10. Historical reports that cite `ITTERA_TWO_DEVELOPER_EXECUTION_PLAN.md` are retained as historical evidence; they are not active governance documents.
 
@@ -75,9 +76,12 @@ Contract changes merge before implementation changes. Breaking changes occur onl
 
 ```mermaid
 flowchart TB
-    G1[Gate 1 PASS: A1 + B1 + S1 readiness] --> B2[COMPLETE: full B2 Workspace Content]
-    B2 --> R2[PASS: independent B2 semantic review]
-    R2 --> A2[Next, not started: A2 tenancy, unit of work, events and audit]
+    G1[Gate 1 PASS: A1 + B1 + S1 readiness] --> B2[IMPLEMENTATION COMPLETE: full B2 Workspace Content]
+    B2 --> R2[REVOKED: historical B2 review outcome]
+    R2 --> PBE[COMPLETE: pushed backend repairs at d1f25f6]
+    PBE --> PRA[COMPLETE: held-back web and CI reconciliation]
+    PRA --> R3[APPROVED: exact-diff review, no HIGH or MEDIUM blockers]
+    R3 --> A2[NEXT ACTIVE, NOT STARTED: A2 tenancy, unit of work, events and audit]
     A2 --> C2[Checkpoint 2: tenant and Content]
     C2 --> A3[A3 Provider Accounts and adapters]
     C2 --> B3[B3 Approvals and workflow contracts]
@@ -96,7 +100,7 @@ flowchart TB
     S5 --> S6[S6 independent review and pilot decision]
 ```
 
-B3–B6 remain blocked until the named predecessors and contract freezes above pass. Completed B2 does not make provider, approval, publication, metric, recommendation, or learning work current; A2 is the next package and has not begun.
+B3–B6 remain blocked until their named predecessors and contract freezes pass. The backend reconciliation repairs are complete at `d1f25f6`, and the held-back web/CI reconciliation has fresh exact-diff approval with no HIGH or MEDIUM blockers. A2 is the next active package and explicitly **NOT STARTED**.
 
 ## Legacy A Work Packages (single-owner traceability)
 
@@ -114,7 +118,7 @@ B3–B6 remain blocked until the named predecessors and contract freezes above p
 
 **Dependency relation to B1:** A1 may be completed before B1 by publishing only the minimal frozen authorization fixtures required for later compatibility.
 
-### Task A2: Tenancy, unit of work, outbox, audit, and migration — NEXT (NOT STARTED)
+### Task A2: Tenancy, unit of work, outbox, audit, and migration — NEXT ACTIVE (NOT STARTED)
 
 **Objective:** Establish the target tenant foundation, transactions, events, idempotency, feature flags, and repeatable legacy backfill.
 
@@ -126,7 +130,7 @@ B3–B6 remain blocked until the named predecessors and contract freezes above p
 
 **Demo:** Migrate representative users and execute one idempotent tenant command with atomic audit/outbox evidence.
 
-**Dependency relation to B2:** A2 starts only after B2 and its independent review; it consumes the frozen authorization and workspace contracts established at Gate 1.
+**Dependency relation to B2:** Completed B2, the pushed backend repairs at `d1f25f6`, the held-back web/CI reconciliation, the PostgreSQL cycle, and fresh independent approval of the exact final diff are recorded. A2 is now the next active package but remains **NOT STARTED** and will consume the frozen authorization and workspace contracts established at Gate 1.
 
 ### Task A3: Provider Accounts, simulator, and official adapters
 
@@ -212,9 +216,9 @@ B3–B6 remain blocked until the named predecessors and contract freezes above p
 
 **Demo:** Create and revise canonical Content in two isolated mocked workspaces, render exact X/LinkedIn revisions, preserve a stale edit, and prove a delayed workspace-A response cannot affect workspace B.
 
-**Completion and review evidence:** Full B2 validation passed: migration 012 completed its PostgreSQL upgrade/downgrade/re-upgrade cycle; generated contracts remained idempotent; the 301-test non-Temporal API suite and focused B2 checks passed; the definitive final web suite passed 77 tests; the final post-fix B2 Playwright rerun passed in 1.0m; and the post-fix production build produced 22 routes. The definitive independent semantic review passed with zero HIGH, MEDIUM, or LOW findings. Final `git diff --check` passed, the Git index was empty on branch `Kshitij`, no worktree was added, and the disposable PostgreSQL cluster was stopped with `pg_isready` reporting no response.
+**Completion and historical evidence:** Full B2 implementation validation was recorded before the later audit. That evidence is historical only and does not approve the current reconciliation boundary. [ADR-003](../adr/003-pre-a2-audit-reconciliation.md) revokes the original independent-review conclusion.
 
-**Current control:** B2 and its independent review are historical-complete. The additive route remains non-default. A2 is next but has not begun, and B3–B6 remain gated by their named dependencies and contract freezes.
+**Current control:** B2 implementation remains historical-complete and additive, and its route remains non-default. The backend reconciliation repairs are pushed at `d1f25f6`, and the held-back web/CI reconciliation is complete with fresh exact-diff approval. The historical B2 approval remains revoked. A2 is next active and **NOT STARTED**. B3–B6 remain gated, and customer publishing/public-pilot access remain disabled.
 
 ### Blocked later B packages
 
@@ -446,7 +450,7 @@ These are local CI-equivalent results, not an actual GitHub Actions run. Docker 
 
 ## Migration coordination
 
-1. Reserve one migration slot at a time; completed B2 used revision 012 from sole head 011. A2 must reserve the next slot before migration work begins.
+1. Reserve one migration slot at a time; completed B2 used revision 012 from sole head 011. The pushed backend repairs at `d1f25f6` include revision 013 as the sole child of 012. The reconciliation cycle is complete. A2 is next active but has not reserved or created a migration and remains explicitly **NOT STARTED**.
 2. The active package specifies schema invariants before implementation.
 3. The single owner coordinates revision ordering and PostgreSQL validation.
 4. Every migration includes upgrade, downgrade, re-upgrade, sole-head, and routing/rollback evidence.

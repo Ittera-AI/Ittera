@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; the B2 review outcome is superseded by [ADR-003](003-pre-a2-audit-reconciliation.md)
 
 ## Context
 
@@ -50,5 +50,7 @@ Reversal removes the non-default route and API mount, stops module use, and down
 ## Review events
 
 - Independent B2 semantic review after Phase 1.
-- **B2 outcome:** The tripwire did not fire. Full B2 and its independent semantic review passed; A2 integration remains the next checkpoint and has not begun.
-- A2/Checkpoint 2 integration review before backfill or default routing.
+- **Historical B2 outcome (revoked):** This ADR originally recorded a passing independent semantic review. [ADR-003](003-pre-a2-audit-reconciliation.md) keeps that verdict revoked because it does not approve the current reconciliation boundary.
+- **Pushed backend repairs:** The backend/auth/social/content fixes at `d1f25f6` are complete.
+- **Current gate:** The held-back web/CI reconciliation is complete. Its fresh exact-diff review over `d1f25f6` is **APPROVED** with no HIGH or MEDIUM blockers; this does not reinstate the revoked historical B2 approval.
+- **Next package:** A2 is restored as the next active package but is explicitly **NOT STARTED**. B3+ remain gated; customer publishing, public-pilot access, provider calls, deployment, and the default Content route remain disabled.
