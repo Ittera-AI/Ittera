@@ -22,8 +22,22 @@ from app.config import settings
 # Time-to-live for a bound connect-state: 10 minutes, matching the ``exp`` baked
 # into the signed state JWT by ``_make_connect_state``.
 CONNECT_STATE_TTL_SECONDS = 600
+DRIVE_STATE_TTL_SECONDS = 600
 
 _KEY = "connect:state:{state}"
+_DRIVE_KEY = "connect:drive:{state}"
+_DRIVE_TAKE_IF_MATCHES = """
+local stored_digest = redis.call('HGET', KEYS[1], 'nonce_digest')
+if not stored_digest or stored_digest ~= ARGV[1] then
+    return nil
+end
+local user_id = redis.call('HGET', KEYS[1], 'user_id')
+if not user_id then
+    return nil
+end
+redis.call('DEL', KEYS[1])
+return user_id
+"""
 
 
 class ConnectStateStoreError(Exception):
@@ -71,5 +85,33 @@ def take_connect_state(state: str) -> str | None:
         pipe.delete(key)
         value, _ = pipe.execute()
         return value
+    except redis.RedisError as exc:
+        raise ConnectStateStoreError(str(exc)) from exc
+
+
+def bind_drive_state(state: str, user_id: str, nonce_digest: str) -> None:
+    """Bind opaque Drive state to a user and browser nonce digest for 10 minutes."""
+    try:
+        key = _DRIVE_KEY.format(state=state)
+        pipe = _redis().pipeline(transaction=True)
+        pipe.hset(key, mapping={"user_id": user_id, "nonce_digest": nonce_digest})
+        pipe.expire(key, DRIVE_STATE_TTL_SECONDS)
+        pipe.execute()
+    except redis.RedisError as exc:
+        raise ConnectStateStoreError(str(exc)) from exc
+
+
+def take_matching_drive_state(state: str, nonce_digest: str) -> str | None:
+    """Consume a Drive state only when its browser nonce digest matches."""
+    if not state or not nonce_digest:
+        return None
+    try:
+        value = _redis().eval(
+            _DRIVE_TAKE_IF_MATCHES,
+            1,
+            _DRIVE_KEY.format(state=state),
+            nonce_digest,
+        )
+        return str(value) if value is not None else None
     except redis.RedisError as exc:
         raise ConnectStateStoreError(str(exc)) from exc

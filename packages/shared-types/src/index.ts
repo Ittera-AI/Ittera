@@ -8757,13 +8757,15 @@ export interface operations {
     };
     google_drive_callback_api_v1_social_callback_google_drive_get: {
         parameters: {
-            query: {
-                code: string;
-                state: string;
+            query?: {
+                code?: string | null;
+                state?: string | null;
             };
             header?: never;
             path?: never;
-            cookie?: never;
+            cookie?: {
+                ittera_drive_oauth_nonce?: string | null;
+            };
         };
         requestBody?: never;
         responses: {

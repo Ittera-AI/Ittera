@@ -48,11 +48,8 @@ def build_linkedin_oauth_url() -> str:
 
 # ── Google Drive OAuth ───────────────────────────────────────────────────────
 
-def build_google_drive_oauth_url(user_id: str) -> str:
-    """
-    Returns Google OAuth URL scoped to drive.file only (not the user's full Drive).
-    user_id is passed as state so the callback can identify which user to associate.
-    """
+def build_google_drive_oauth_url(state: str) -> str:
+    """Return a Drive authorization URL carrying only an opaque state value."""
     query = urlencode({
         "client_id": settings.GOOGLE_CLIENT_ID,
         "redirect_uri": settings.GOOGLE_DRIVE_REDIRECT_URI,
@@ -60,7 +57,7 @@ def build_google_drive_oauth_url(user_id: str) -> str:
         "scope": "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.events",
         "access_type": "offline",
         "prompt": "consent",
-        "state": user_id,
+        "state": state,
     })
     return f"https://accounts.google.com/o/oauth2/v2/auth?{query}"
 
