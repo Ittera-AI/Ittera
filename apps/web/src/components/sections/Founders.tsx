@@ -38,21 +38,6 @@ const founders = [
       linkedin: "https://www.linkedin.com/in/kshitij-singh-ks/",
     },
   },
-  {
-    name: "Suvansh Agarwal",
-    role: "Co-Founder",
-    bio: "Building the technical systems that make Ittera's content intelligence reliable, fast, and easy to scale.",
-    avatar: "SA",
-    photo: "/founders/suvansh.jpeg",
-    tags: ["Systems", "Design", "Architecture"],
-    gradientFrom: "#A38A70",
-    gradientTo: "#7A8B76",
-    accentColor: "#C4A882",
-    social: {
-      github: "https://github.com/Suvichan2005",
-      linkedin: "https://www.linkedin.com/in/suvanshagarwal/",
-    },
-  },
 ];
 
 const CUBIC_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
