@@ -28,7 +28,7 @@ export default function Footer() {
   });
 
   return (
-    <footer ref={root} className="landing relative z-[1] overflow-hidden pt-[16vh]">
+    <footer ref={root} className="landing relative z-[1] overflow-hidden pt-12 md:pt-[9vh]">
       <div className="l-shell">
         <div className="l-grid gap-y-10 l-rule-t pt-8">
           <p className="t-s t-measure col-span-12 md:col-span-4">
@@ -50,7 +50,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="l-shell mt-[10vh] flex flex-wrap justify-between gap-4">
+      <div className="l-shell mt-12 md:mt-[7vh] flex flex-wrap justify-between gap-4">
         <p className="t-xs t-faint">© {new Date().getFullYear()} Ittera, Inc. All rights reserved.</p>
         <p className="t-xs t-faint">Built for creators who compound.</p>
       </div>

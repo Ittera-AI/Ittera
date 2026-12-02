@@ -1,4 +1,4 @@
-/** `[01] — The problem` style index label used at the start of every section. */
+/** `[01] - The problem` style index label used at the start of every section. */
 export default function SectionLabel({ index, children }: { index: string; children: React.ReactNode }) {
   return (
     <p className="t-xs flex items-center gap-3">

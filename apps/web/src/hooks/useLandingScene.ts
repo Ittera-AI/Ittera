@@ -12,7 +12,8 @@ export type SceneContext = { isDesktop: boolean };
  */
 export function useLandingScene(
   scope: RefObject<HTMLElement | null>,
-  build: (ctx: SceneContext) => void,
+  // May return a cleanup for anything GSAP does not revert itself (event listeners).
+  build: (ctx: SceneContext) => void | (() => void),
   dependencies: unknown[] = [],
 ) {
   useGSAP(
@@ -24,7 +25,7 @@ export function useLandingScene(
         (context) => {
           const { motion, desktop } = context.conditions as { motion: boolean; desktop: boolean };
           if (!motion) return;
-          build({ isDesktop: desktop });
+          return build({ isDesktop: desktop });
         },
       );
     },

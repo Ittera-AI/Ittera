@@ -14,11 +14,12 @@ const ITEMS = [
   { label: "ROI", before: "No clear return on content", after: "Attribution from content to growth", impact: "Prove impact" },
 ];
 
+// `from`/`to` drive the scrubbed count; the markup always renders the final value.
 const STATS = [
-  { value: "10+", label: "hours saved weekly" },
-  { value: "5 → 1", label: "tools collapsed" },
-  { value: "3×", label: "faster publishing" },
-  { value: "48h", label: "earlier on trends" },
+  { value: "10+", label: "hours saved weekly", from: 0, to: 10, prefix: "", suffix: "+" },
+  { value: "5 → 1", label: "tools collapsed", from: 5, to: 1, prefix: "5 → ", suffix: "" },
+  { value: "3×", label: "faster publishing", from: 1, to: 3, prefix: "", suffix: "×" },
+  { value: "48h", label: "earlier on trends", from: 0, to: 48, prefix: "", suffix: "h" },
 ];
 
 export default function Transformation() {
@@ -47,7 +48,30 @@ export default function Transformation() {
       scrollTrigger: { trigger: "[data-stats]", start: "top 95%", end: "top 55%", scrub: 0.8 },
     });
 
+    // The figures count to their value as the row comes up.
+    const figures = gsap.utils.toArray<HTMLElement>("[data-figure]");
+    figures.forEach((figure, i) => {
+      const stat = STATS[i];
+      const counter = { value: stat.from };
+      const render = () => {
+        figure.textContent = `${stat.prefix}${Math.round(counter.value)}${stat.suffix}`;
+      };
+      render();
+      gsap.to(counter, {
+        value: stat.to,
+        ease: "none",
+        onUpdate: render,
+        scrollTrigger: { trigger: "[data-stats]", start: "top 92%", end: "top 40%", scrub: 0.8 },
+      });
+    });
+
     scrubExit(root.current?.querySelector("[data-exit]") ?? null);
+
+    return () => {
+      figures.forEach((figure, i) => {
+        figure.textContent = STATS[i].value;
+      });
+    };
   });
 
   return (
@@ -61,15 +85,16 @@ export default function Transformation() {
           <p className="t-s col-span-12 md:col-span-3 md:text-right">Six daily problems. One engine.</p>
         </div>
 
-        <div className="mt-[12vh]">
+        <div className="mt-10 md:mt-[7vh]">
           <div className="l-grid t-xs t-faint pb-4 max-md:hidden">
             <span className="col-span-2" />
             <span className="col-span-4">Before</span>
             <span className="col-span-4">With Ittera</span>
             <span className="col-span-2 text-right">Impact</span>
           </div>
+          <div className="l-rows">
           {ITEMS.map((item) => (
-            <div key={item.label} data-row className="l-grid l-rule-t gap-y-2 py-6 items-baseline">
+            <div key={item.label} data-row className="l-row l-grid l-rule-t gap-y-2 py-6 items-baseline">
               <p data-cell className="t-xs col-span-12 md:col-span-2">{item.label}</p>
               <p data-cell className="t-s t-faint col-span-12 md:col-span-4 md:pr-8">
                 <span className="relative">
@@ -85,9 +110,10 @@ export default function Transformation() {
               <p data-cell className="t-xs t-accent col-span-3 md:col-span-2 text-right">{item.impact}</p>
             </div>
           ))}
+          </div>
         </div>
 
-        <div data-stats className="mt-[14vh] grid grid-cols-2 md:grid-cols-4 gap-y-10 l-rule-t l-rule-hard">
+        <div data-stats className="mt-12 md:mt-[8vh] grid grid-cols-2 md:grid-cols-4 gap-y-10 l-rule-t l-rule-hard">
           {STATS.map((stat) => (
             <div key={stat.label} className="pt-6 pr-4">
               <div className="overflow-hidden">

@@ -25,12 +25,11 @@ export default function DemoStrip() {
   });
 
   return (
-    <section ref={root} className="relative z-[1] py-[14vh]">
+    <section id="demo" ref={root} className="relative z-[1] py-6 md:py-[7vh]">
       <div className="l-shell">
         <div
           data-panel
-          className="relative overflow-hidden px-[var(--l-gutter)] py-[16vh]"
-          style={{ background: "var(--l-invert-bg)", color: "var(--l-invert-ink)" }}
+          className="l-panel-invert relative overflow-hidden px-[var(--l-gutter)] py-14 md:py-[13vh]"
         >
           <div data-panel-copy className="l-grid items-end gap-y-10">
             <h2 className="t-l col-span-12 md:col-span-8" style={{ color: "var(--l-invert-ink)" }}>

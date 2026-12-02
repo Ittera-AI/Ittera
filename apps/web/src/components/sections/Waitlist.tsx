@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import SectionLabel from "@/components/landing/SectionLabel";
+import Stamp from "@/components/landing/Stamp";
 import { useAuth } from "@/context/AuthContext";
 import { useLandingScene } from "@/hooks/useLandingScene";
 import { gsap } from "@/lib/landing-motion";
@@ -90,6 +91,7 @@ export default function Waitlist() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [alreadyJoined, setAlreadyJoined] = useState(false);
+  const [confirmationEmail, setConfirmationEmail] = useState(false);
   const [position, setPosition] = useState(0);
   const [error, setError] = useState("");
   const [stats, setStats] = useState<WaitlistStats | null>(null);
@@ -179,6 +181,7 @@ export default function Waitlist() {
       // secondary read and must never turn that success into a false failure.
       setPosition(enrollment.position ?? 0);
       setAlreadyJoined(enrollment.alreadyJoined);
+      setConfirmationEmail(enrollment.confirmationEmail);
       setSubmitted(true);
       void refreshStats();
     } catch (submitError) {
@@ -199,6 +202,9 @@ export default function Waitlist() {
   const signedInWaitlisted = Boolean(user && memberStatus?.joined);
   const showSuccessState = submitted || signedInWaitlisted;
   const effectivePosition = memberStatus?.position ?? position;
+  // The map draws the cohort's real size when known (100 by default), capped so it stays a map.
+  const seatCount = Math.min(Math.max(stats?.total_seats ?? 100, 10), 200);
+  const takenSeats = stats ? Math.min(stats.total_joined, seatCount) : 0;
 
   useLandingScene(root, () => {
     gsap.from("[data-count]", {
@@ -215,11 +221,29 @@ export default function Waitlist() {
         scrollTrigger: { trigger: perk, start: "top 95%", end: "top 70%", scrub: 0.8 },
       });
     });
-  });
+    // Taken seats fill in, front to back, as the map comes up.
+    gsap.from("[data-seat]", {
+      scale: 0,
+      ease: "none",
+      stagger: 0.02,
+      scrollTrigger: { trigger: "[data-seats]", start: "top 85%", end: "center 55%", scrub: 0.8 },
+    });
+    // The stamp turns with the page.
+    gsap.fromTo(
+      "[data-stamp-ring]",
+      { rotation: -90 },
+      {
+        rotation: 270,
+        ease: "none",
+        transformOrigin: "50% 50%",
+        scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: 0.6 },
+      },
+    );
+  }, [Boolean(stats)]); // rebuild once live stats arrive so the taken seats animate too
 
   return (
     <section id="waitlist" ref={root} className="l-section">
-      <div className="l-shell" ref={ref}>
+      <div className="l-shell relative" ref={ref}>
         <SectionLabel index="06">Waitlist</SectionLabel>
         <p className="t-xs mt-6">
           <span className="t-accent">●</span>{" "}
@@ -232,12 +256,54 @@ export default function Waitlist() {
 
         <div className="l-grid mt-10 gap-y-16">
           <div className="col-span-12 md:col-span-6">
-            <p data-count className="t-xl tabular-nums">{stats ? count.toLocaleString() : "—"}</p>
-            <h2 className="t-l mt-6">
-              {stats ? "creators already waiting." : "Live cohort count unavailable."}
-              <br />
-              <span className="t-faint">Don&apos;t get left behind.</span>
-            </h2>
+            <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+              <p data-count className="t-xl tabular-nums leading-none">{stats ? count.toLocaleString() : seatCount}</p>
+              <h2 className="t-l pb-1 max-w-[12ch]">
+                {stats ? "creators already waiting." : "seats in the first cohort."}
+              </h2>
+            </div>
+            {!stats && !statsLoading && <p className="t-xs t-faint mt-4">Live cohort count unavailable.</p>}
+
+            {/* One square per beta seat. Taken seats fill in as the map scrolls into view. */}
+            <div className="relative mt-10 max-w-[540px]">
+              <div
+                data-seats
+                className="l-seats"
+                role="img"
+                aria-label={
+                  stats
+                    ? `Seat map: ${takenSeats} of ${seatCount} beta seats taken`
+                    : `Seat map of the ${seatCount} beta seats; live availability is not loaded`
+                }
+              >
+                {Array.from({ length: seatCount }).map((_, i) => {
+                  const seat = i + 1;
+                  const state = !stats
+                    ? "is-unknown"
+                    : showSuccessState && seat === effectivePosition
+                      ? "is-yours"
+                      : seat <= takenSeats
+                        ? "is-taken"
+                        : seat === takenSeats + 1 && !showSuccessState
+                          ? "is-next"
+                          : "";
+                  return <span key={seat} data-seat={state === "is-taken" ? "" : undefined} className={`l-seat ${state}`} />;
+                })}
+              </div>
+              {stats && (
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 t-xs" aria-hidden="true">
+                <span className="flex items-center gap-2"><span className="l-seat is-taken inline-block h-2.5 w-2.5" /> Taken</span>
+                <span className="flex items-center gap-2"><span className="l-seat inline-block h-2.5 w-2.5" /> Open</span>
+                <span className="flex items-center gap-2">
+                  <span className="l-seat is-next inline-block h-2.5 w-2.5" /> {showSuccessState ? "Yours" : "Next seat"}
+                </span>
+              </div>
+              )}
+              <Stamp
+                text="Early access · Beta cohort · No credit card · "
+                className="absolute -bottom-10 right-0 h-24 w-24 md:-bottom-16 md:-right-16 md:h-32 md:w-32"
+              />
+            </div>
           </div>
 
           <div className="col-span-12 md:col-start-8 md:col-span-5">
@@ -289,7 +355,9 @@ export default function Waitlist() {
                       ? "Your account is already linked to a waitlist spot. We'll keep you updated here and by email."
                       : alreadyJoined
                         ? "That email is already locked in. Sign in or create your Ittera account with the same email to follow your beta status."
-                        : "Check your inbox for a confirmation email. If it isn't there in a minute, check your spam folder."}
+                        : confirmationEmail
+                          ? "Check your inbox for a confirmation email. If it isn't there in a minute, check your spam folder."
+                          : "Your seat is saved. Create an Ittera account with this email to follow your beta status."}
                   </p>
                   {signedInWaitlisted ? (
                     <p className="t-xs mt-5">

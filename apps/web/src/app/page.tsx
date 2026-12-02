@@ -5,8 +5,10 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import GridLines from "@/components/landing/GridLines";
 import SmoothScroll from "@/components/landing/SmoothScroll";
+import ModuleMarquee from "@/components/sections/ModuleMarquee";
 import Hero from "@/components/sections/Hero";
 import Problem from "@/components/sections/Problem";
+import LostWeek from "@/components/sections/LostWeek";
 import Transformation from "@/components/sections/Transformation";
 import Features from "@/components/sections/Features";
 import DemoStrip from "@/components/sections/DemoStrip";
@@ -28,7 +30,9 @@ export default function Home() {
         <main className="relative z-[1]">
           <Hero />
           <Problem />
+          <LostWeek />
           <Transformation />
+          <ModuleMarquee />
           <Features />
           <DemoStrip />
           <HowItWorks />

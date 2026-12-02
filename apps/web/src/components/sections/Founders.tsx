@@ -9,17 +9,6 @@ import { gsap, scrubExit, scrubLines } from "@/lib/landing-motion";
 
 const founders = [
   {
-    name: "Ujjawal Anand",
-    role: "Co-Founder",
-    bio: "Building the AI and growth engine that turns audience signal into repeatable momentum.",
-    photo: "/founders/ujjawal.png",
-    tags: ["AI Strategy", "Growth", "Engineering"],
-    social: {
-      github: "https://github.com/anand-official",
-      linkedin: "https://www.linkedin.com/in/ujjawalanandofficial/",
-    },
-  },
-  {
     name: "Kshitij Singh",
     role: "Co-Founder",
     bio: "Architecting the product and intelligence layer behind real-time analytics and trend detection.",
@@ -28,6 +17,17 @@ const founders = [
     social: {
       github: "https://github.com/Kshitij-KS",
       linkedin: "https://www.linkedin.com/in/kshitij-singh-ks/",
+    },
+  },
+  {
+    name: "Ujjawal Anand",
+    role: "Co-Founder",
+    bio: "Building the AI and growth engine that turns audience signal into repeatable momentum.",
+    photo: "/founders/ujjawal.png",
+    tags: ["AI Strategy", "Growth", "Engineering"],
+    social: {
+      github: "https://github.com/anand-official",
+      linkedin: "https://www.linkedin.com/in/ujjawalanandofficial/",
     },
   },
 ];
@@ -64,12 +64,12 @@ export default function Founders() {
           </p>
         </div>
 
-        <div className="l-grid mt-[12vh] gap-y-20">
+        <div className="l-grid mt-10 md:mt-[7vh] gap-y-14">
           {founders.map((founder, i) => (
             <article
               key={founder.name}
               data-founder
-              className={`col-span-12 md:col-span-5 ${i === 1 ? "md:col-start-8 md:mt-[18vh]" : ""}`}
+              className={`col-span-12 md:col-span-5 ${i === 1 ? "md:col-start-8 md:mt-[12vh]" : ""}`}
             >
               <div data-photo className="relative aspect-[4/5] overflow-hidden border border-[var(--l-rule-soft)]">
                 <Image

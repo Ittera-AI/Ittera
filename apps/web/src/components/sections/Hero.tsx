@@ -97,7 +97,7 @@ const ENGINE_DRAFTS = [
       "leveled up ✨",
       "",
       "The creators winning right now",
-      "aren't working harder — they're",
+      "aren't working harder - they're",
       "working smarter. #ContentAI",
     ],
     stat: "Est. 890 reach · 4.8% eng rate",
@@ -148,7 +148,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
       if (!innerGlowRef.current) return;
       const x = glowX.get() * 100;
       const y = glowY.get() * 100;
-      const color = isDark ? "rgba(196,168,130,0.07)" : "rgba(163,138,112,0.06)";
+      const color = isDark ? "rgba(255,170,110,0.08)" : "rgba(251,113,17,0.07)";
       innerGlowRef.current.style.background =
         `radial-gradient(300px circle at ${x}% ${y}%, ${color}, transparent 60%)`;
     };
@@ -157,21 +157,23 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
     return () => { unsubX(); unsubY(); };
   }, [glowX, glowY, isDark]);
 
-  const win      = isDark ? "#141210"                  : "white";
-  const winBrd   = isDark ? "#2E2922"                  : "#EAEAEC";
-  const hdrBg    = isDark ? "#1C1916"                  : "#F5F5F4";
-  const sideBg   = isDark ? "#181512"                  : "#F7F6F4";
-  const cardBg   = isDark ? "#1C1916"                  : "#F9F8F6";
-  const cardBrd  = isDark ? "#2E2922"                  : "#EAEAEC";
-  const txtPri   = isDark ? "#F2EDE8"                  : "#171717";
-  const txtSoft  = isDark ? "rgba(242,237,232,0.65)"   : "#525252";
-  const txtMuted = isDark ? "rgba(242,237,232,0.35)"   : "#9CA3AF";
-  const brand    = isDark ? "#C4A882"                  : "#A38A70";
-  const brandDim = isDark ? "rgba(196,168,130,0.12)"   : "rgba(163,138,112,0.09)";
-  const brandBrd = isDark ? "rgba(196,168,130,0.28)"   : "rgba(163,138,112,0.22)";
+  // Same neutral family and orange as the landing tokens (globals.css, .landing).
+  const win      = isDark ? "#12151A"                  : "#FFFFFF";
+  const winBrd   = isDark ? "#262A31"                  : "#E3E6EA";
+  const hdrBg    = isDark ? "#171A20"                  : "#F4F6F8";
+  const sideBg   = isDark ? "#14171C"                  : "#F7F8FA";
+  const cardBg   = isDark ? "#181B21"                  : "#F9FAFB";
+  const cardBrd  = isDark ? "#262A31"                  : "#E3E6EA";
+  const txtPri   = isDark ? "#EEF0F3"                  : "#111419";
+  const txtSoft  = isDark ? "rgba(238,240,243,0.68)"   : "#4A4F57";
+  const txtMuted = isDark ? "rgba(238,240,243,0.42)"   : "#7A808A";
+  const brand    = isDark ? "#FFAA6E"                  : "#FB7111";
+  const onBrand  = isDark ? "#0C0E12"                  : "#111419";
+  const brandDim = isDark ? "rgba(255,170,110,0.12)"   : "rgba(251,113,17,0.10)";
+  const brandBrd = isDark ? "rgba(255,170,110,0.30)"   : "rgba(251,113,17,0.30)";
   const green    = "#7A8B76";
   const trackBg  = isDark ? "rgba(255,255,255,0.06)"   : "rgba(0,0,0,0.06)";
-  const navAct   = isDark ? "rgba(196,168,130,0.14)"   : "rgba(163,138,112,0.1)";
+  const navAct   = isDark ? "rgba(255,170,110,0.14)"   : "rgba(251,113,17,0.12)";
 
   const filteredTrends = activeSource === 0
     ? TRENDS
@@ -246,7 +248,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
             <div className="flex items-center justify-center py-3" style={{ borderBottom: `1px solid ${winBrd}` }}>
               <motion.div
                 className="w-7 h-7 rounded-lg flex items-center justify-center text-[9px] font-black tracking-tight"
-                style={{ background: `linear-gradient(135deg, ${brand}, ${green})`, color: isDark ? "#0C0B09" : "white" }}
+                style={{ background: `linear-gradient(135deg, ${brand}, ${green})`, color: onBrand }}
                 whileHover={{ scale: 1.1, rotate: 5 }}
                 transition={{ duration: 0.2 }}
               >IT</motion.div>
@@ -295,7 +297,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                     key={i}
                     className="relative w-7 h-7 rounded-full flex items-center justify-center text-[8px] font-bold cursor-pointer"
                     style={{
-                      background: acc.connected ? acc.color : isDark ? "#2E2922" : "#E5E7EB",
+                      background: acc.connected ? acc.color : isDark ? "#262A31" : "#E3E6EA",
                       color: acc.connected ? "white" : txtMuted,
                       opacity: acc.connected ? 1 : 0.45,
                     }}
@@ -314,7 +316,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                     ) : (
                       <span
                         className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full flex items-center justify-center text-[7px] font-bold"
-                        style={{ background: isDark ? "#3D3730" : "#D1D5DB", color: txtMuted, border: `1.5px solid ${win}` }}
+                        style={{ background: isDark ? "#353A42" : "#D3D7DD", color: txtMuted, border: `1.5px solid ${win}` }}
                       >+</span>
                     )}
                   </motion.div>
@@ -400,7 +402,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                                 onMouseLeave={() => setHoveredDay(null)}
                               >
                                 <span className="text-[9px] font-medium"
-                                  style={{ color: isToday ? (isDark ? "#0C0B09" : "white") : txtSoft }}>{num}</span>
+                                  style={{ color: isToday ? onBrand : txtSoft }}>{num}</span>
                                 {posts && (
                                   <div className="flex gap-[2px] mt-0.5">
                                     {posts.slice(0,2).map((p,pi) => (
@@ -469,7 +471,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                         ))}
                         <motion.button
                           className="ml-1 px-2.5 py-1 rounded-lg text-[8.5px] font-bold flex items-center gap-1"
-                          style={{ background: brand, color: isDark ? "#0C0B09" : "white" }}
+                          style={{ background: brand, color: onBrand }}
                           whileHover={{ scale: 1.06, y: -1 }} whileTap={{ scale: 0.95 }}
                           onClick={handleRepurpose}
                         >
@@ -577,7 +579,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                             className="px-1.5 py-0.5 rounded-full text-[7.5px] font-semibold"
                             style={{
                               background: activeSource === i ? brand : "transparent",
-                              color: activeSource === i ? (isDark ? "#0C0B09" : "white") : txtMuted,
+                              color: activeSource === i ? onBrand : txtMuted,
                               border: `1px solid ${activeSource === i ? brand : cardBrd}`,
                             }}
                             whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.94 }}
@@ -641,7 +643,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                       style={{ background: brandDim, border: `1px solid ${brandBrd}` }}>
                       <span style={{ color: brand }} className="text-[10px]">✦</span>
                       <span className="text-[9px]" style={{ color: txtSoft }}>
-                        <span style={{ color: brand }} className="font-semibold">#AITools</span> peaking —{" "}
+                        <span style={{ color: brand }} className="font-semibold">#AITools</span> peaking -{" "}
                         create now for <span style={{ color: txtPri }} className="font-semibold">3.2× avg reach</span>
                       </span>
                     </motion.div>
@@ -687,26 +689,24 @@ export default function Hero() {
   });
 
   return (
-    <section ref={root} className="relative z-[1] pt-[calc(64px+7vh)] pb-[14vh]">
+    <section ref={root} className="relative z-[1] pt-[calc(64px+28px)] pb-12 md:pt-[calc(64px+6vh)] md:pb-[9vh]">
       <div data-hero-copy className="l-shell">
         <div data-hero-fade className="flex items-start justify-between gap-6">
           <p className="t-xs">
             <span className="t-accent">[●]</span> Early access open
           </p>
-          <p className="t-xs hidden sm:block">AI content strategy engine</p>
-          <p className="t-xs text-right hidden sm:block">Creators · Founders · Marketers</p>
         </div>
 
-        <h1 className="t-xl mt-[9vh]">
+        <h1 className="t-xl mt-10 md:mt-[7vh]">
           <span className="sr-only">AI that masters content strategy, every post, your audience and your growth</span>
           <span data-hero-static aria-hidden="true" className="block">AI that masters</span>
-          <span aria-hidden="true" className="block t-accent min-h-[1.68em] sm:min-h-[0.84em]">
+          <span aria-hidden="true" className="block t-accent min-h-[0.84em] whitespace-nowrap max-sm:text-[12.4vw]">
             {typed}
             <span className="cursor-blink" aria-hidden="true">_</span>
           </span>
         </h1>
 
-        <div className="l-grid mt-[8vh] items-end gap-y-8">
+        <div className="l-grid mt-8 md:mt-[6vh] items-end gap-y-6">
           <p data-hero-fade className="t-s t-measure col-span-12 md:col-span-4">
             <strong>Ittera</strong> reads your audience, spots trends early and fills your calendar. You focus on creating.
           </p>
@@ -720,7 +720,7 @@ export default function Hero() {
         <p data-hero-fade className="t-xs mt-6 t-faint">Founding creators are joining the waitlist now</p>
       </div>
 
-      <div className="l-shell mt-[12vh]">
+      <div className="l-shell mt-10 md:mt-[7vh]">
         <div data-hero-window className="origin-top will-change-transform">
           {/* Same markup on server and client; framer skips transforms for reduced-motion users. */}
           <MotionConfig reducedMotion="user">

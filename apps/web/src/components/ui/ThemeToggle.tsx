@@ -1,13 +1,34 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useTheme } from "@/context/ThemeContext";
 
-const STARS = [
-  { top: "22%", left: "12%", size: 1.5, dur: 2.2 },
-  { top: "65%", left: "22%", size: 1,   dur: 2.8 },
-  { top: "38%", left: "35%", size: 1.2, dur: 1.9 },
-];
+/*
+ * Square light/dark switch in the landing style: a 1px track with both icons
+ * and an ink block that slides over the active one. Colours come from the
+ * landing tokens, falling back to the app tokens outside `.landing`.
+ */
+const INK = "var(--l-ink, var(--foreground))";
+const BG = "var(--l-bg, var(--background))";
+const RULE = "var(--l-rule-soft, var(--border))";
+const FAINT = "var(--l-faint, var(--muted-foreground))";
+
+function Sun({ color }: { color: string }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" stroke={color} strokeWidth="2" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke={color} strokeWidth="2" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+function Moon({ color }: { color: string }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" stroke={color} strokeWidth="2" strokeLinejoin="miter" />
+    </svg>
+  );
+}
 
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
@@ -15,97 +36,27 @@ export default function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
       aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-      className="relative flex items-center w-[52px] h-7 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-bronze/50 cursor-pointer flex-shrink-0"
-      style={{
-        background: isDark
-          ? "linear-gradient(135deg, #1A1410 0%, #0C0B09 100%)"
-          : "linear-gradient(135deg, #EDE8E1 0%, #F9F8F6 100%)",
-        border: isDark
-          ? "1px solid rgba(196,168,130,0.18)"
-          : "1px solid rgba(163,138,112,0.22)",
-        boxShadow: isDark
-          ? "0 2px 10px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04)"
-          : "0 2px 8px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.9)",
-        transition: "background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease",
-      }}
+      aria-pressed={isDark}
+      className="relative grid h-8 w-[60px] shrink-0 cursor-pointer grid-cols-2 place-items-center"
+      style={{ border: `1px solid ${RULE}`, background: "transparent" }}
     >
-      {/* Night stars inside the track */}
-      <AnimatePresence>
-        {isDark && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="absolute inset-0 rounded-full overflow-hidden pointer-events-none"
-          >
-            {STARS.map((s, i) => (
-              <motion.span
-                key={i}
-                className="absolute rounded-full bg-white"
-                style={{ top: s.top, left: s.left, width: s.size, height: s.size }}
-                animate={{ opacity: [0.25, 0.85, 0.25] }}
-                transition={{ duration: s.dur, repeat: Infinity, delay: i * 0.4, ease: "easeInOut" }}
-              />
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Sliding orb */}
-      <motion.div
-        animate={{ x: isDark ? 26 : 2 }}
-        transition={{ type: "spring", stiffness: 480, damping: 32 }}
-        className="absolute w-[22px] h-[22px] rounded-full flex items-center justify-center"
-        style={{
-          background: isDark
-            ? "linear-gradient(145deg, #D4B896 0%, #A38A70 100%)"
-            : "linear-gradient(145deg, #FFE066 0%, #FFB830 100%)",
-          boxShadow: isDark
-            ? "0 2px 8px rgba(0,0,0,0.45), 0 0 14px rgba(196,168,130,0.28)"
-            : "0 2px 8px rgba(0,0,0,0.14), 0 0 20px rgba(255,184,48,0.55)",
-        }}
-      >
-        {/* Icon crossfade */}
-        <AnimatePresence mode="wait" initial={false}>
-          {isDark ? (
-            <motion.svg
-              key="moon"
-              initial={{ opacity: 0, rotate: -40, scale: 0.6 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: 40, scale: 0.6 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              width="12" height="12" viewBox="0 0 24 24" fill="none"
-            >
-              <path
-                d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
-                fill="#0C0B09"
-                stroke="#0C0B09"
-                strokeWidth="0.5"
-              />
-            </motion.svg>
-          ) : (
-            <motion.svg
-              key="sun"
-              initial={{ opacity: 0, rotate: 40, scale: 0.6 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: -40, scale: 0.6 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              width="12" height="12" viewBox="0 0 24 24" fill="none"
-            >
-              <circle cx="12" cy="12" r="4.5" fill="white" />
-              <path
-                d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
-                stroke="white"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-              />
-            </motion.svg>
-          )}
-        </AnimatePresence>
-      </motion.div>
+      <motion.span
+        aria-hidden="true"
+        className="absolute top-[3px] bottom-[3px] w-[26px]"
+        style={{ background: INK, left: 3 }}
+        initial={false}
+        animate={{ x: isDark ? 26 : 0 }}
+        transition={{ type: "spring", stiffness: 520, damping: 38 }}
+      />
+      <span className="relative z-[1] grid place-items-center">
+        <Sun color={isDark ? FAINT : BG} />
+      </span>
+      <span className="relative z-[1] grid place-items-center">
+        <Moon color={isDark ? BG : FAINT} />
+      </span>
     </button>
   );
 }

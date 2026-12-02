@@ -45,13 +45,6 @@ export default function Problem() {
       });
     });
 
-    gsap.from("[data-stat-figure]", {
-      yPercent: 60,
-      opacity: 0,
-      ease: "none",
-      scrollTrigger: { trigger: "[data-stat]", start: "top 95%", end: "top 50%", scrub: 0.8 },
-    });
-
     scrubExit(root.current?.querySelector("[data-exit]") ?? null);
   });
 
@@ -70,9 +63,9 @@ export default function Problem() {
             </div>
           </div>
 
-          <ol className="col-span-12 md:col-start-8 md:col-span-5">
+          <ol className="l-rows col-span-12 md:col-start-8 md:col-span-5">
             {PAIN_POINTS.map((point) => (
-              <li key={point.num} data-row className="relative py-8">
+              <li key={point.num} data-row className="l-row py-8">
                 <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[var(--l-rule)]" />
                 <div data-row-body className="flex gap-6">
                   <span className="t-xs t-accent pt-[3px]">{point.num}</span>
@@ -84,13 +77,6 @@ export default function Problem() {
               </li>
             ))}
           </ol>
-        </div>
-
-        <div data-stat className="l-grid mt-[18vh] items-end gap-y-6">
-          <p data-stat-figure className="t-xl col-span-12 md:col-span-7">12+ hrs</p>
-          <p className="t-s t-measure col-span-12 md:col-start-9 md:col-span-4">
-            a week the average creator loses to content operations that should take two.
-          </p>
         </div>
       </div>
     </section>
