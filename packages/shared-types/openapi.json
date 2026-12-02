@@ -431,7 +431,7 @@
           "context"
         ],
         "summary": "Get assembled context",
-        "description": "Returns all three context layers \u2014 Permanent (identity + platform facts), Persona (AI-derived writing style), and Report (engagement insights) \u2014 merged into an AssembledContext with the ready-to-use system_prompt.",
+        "description": "Returns all three context layers - Permanent (identity + platform facts), Persona (AI-derived writing style), and Report (engagement insights) - merged into an AssembledContext with the ready-to-use system_prompt.",
         "operationId": "get_context_api_v1_context__get",
         "security": [
           {
@@ -736,7 +736,7 @@
           "linkedin"
         ],
         "summary": "Sync Mock",
-        "description": "Legacy mock sync \u2014 inserts deterministic fake posts.\nKept for dev/testing. Use /sync/real for production.",
+        "description": "Legacy mock sync - inserts deterministic fake posts.\nKept for dev/testing. Use /sync/real for production.",
         "operationId": "sync_mock_api_v1_linkedin_sync_post",
         "security": [
           {
@@ -4157,7 +4157,7 @@
           "repurpose"
         ],
         "summary": "Repurpose content for other platforms",
-        "description": "Maps one idea to multiple platform shaped drafts using `iterra_ai.RepurposeEngine` (EXPERIMENTAL template path in the AI package \u2014 not a production LLM repurposing pipeline yet).",
+        "description": "Maps one idea to multiple platform shaped drafts using `iterra_ai.RepurposeEngine` (EXPERIMENTAL template path in the AI package - not a production LLM repurposing pipeline yet).",
         "operationId": "repurpose_content_api_v1_repurpose__post",
         "security": [
           {
@@ -6833,7 +6833,7 @@
           "storage"
         ],
         "summary": "Export Data",
-        "description": "Lists all Iterra files in user's Drive. Files are in Drive \u2014 user downloads directly.",
+        "description": "Lists all Iterra files in user's Drive. Files are in Drive - user downloads directly.",
         "operationId": "export_data_api_v1_storage_export_get",
         "security": [
           {
@@ -11954,7 +11954,7 @@
             },
             "type": "array",
             "title": "Missing Layers",
-            "description": "Layers that were absent / low-confidence \u2014 for UI warnings"
+            "description": "Layers that were absent / low-confidence - for UI warnings"
           }
         },
         "type": "object",
@@ -14609,7 +14609,7 @@
           "ready_for_analysis"
         ],
         "title": "LinkedInRealSyncResponse",
-        "description": "Response from POST /sync/real \u2014 includes path info and analysis readiness."
+        "description": "Response from POST /sync/real - includes path info and analysis readiness."
       },
       "LinkedInStatusResponse": {
         "properties": {
@@ -14725,7 +14725,7 @@
           "message"
         ],
         "title": "LinkedInSyncResponse",
-        "description": "Legacy mock sync response \u2014 used by POST /sync."
+        "description": "Legacy mock sync response - used by POST /sync."
       },
       "LoginRequest": {
         "properties": {
@@ -15388,7 +15388,7 @@
         },
         "type": "object",
         "title": "PermanentContext",
-        "description": "Layer 1 \u2014 never volatile. Set at onboarding, only updated when the user\nconfirms a change (manual edit) or approves a learning-loop fact promotion."
+        "description": "Layer 1 - never volatile. Set at onboarding, only updated when the user\nconfirms a change (manual edit) or approves a learning-loop fact promotion."
       },
       "PersonaContext": {
         "properties": {
@@ -15474,7 +15474,7 @@
         },
         "type": "object",
         "title": "PersonaContext",
-        "description": "Layer 2 \u2014 AI-derived from post analysis. Updated whenever new posts are\nscraped and analysed. Represents *how* the user writes, not *who* they are."
+        "description": "Layer 2 - AI-derived from post analysis. Updated whenever new posts are\nscraped and analysed. Represents *how* the user writes, not *who* they are."
       },
       "PersonaInsightResponse": {
         "properties": {
@@ -17028,7 +17028,7 @@
         },
         "type": "object",
         "title": "ReportContext",
-        "description": "Layer 3 \u2014 current cycle insights. Volatile; refreshed after every analytics\nsync. Represents *what's working right now* for this user's content."
+        "description": "Layer 3 - current cycle insights. Volatile; refreshed after every analytics\nsync. Represents *what's working right now* for this user's content."
       },
       "ReportMetadata": {
         "properties": {
@@ -17636,7 +17636,7 @@
           "platforms"
         ],
         "title": "SettingsPlatformsResponse",
-        "description": "Response for GET /platforms \u2014 all connected platform statuses."
+        "description": "Response for GET /platforms - all connected platform statuses."
       },
       "SocialStatusResponse": {
         "properties": {
@@ -19380,6 +19380,11 @@
           "already_joined": {
             "type": "boolean",
             "title": "Already Joined"
+          },
+          "confirmation_email": {
+            "type": "boolean",
+            "title": "Confirmation Email",
+            "default": false
           },
           "total_joined": {
             "type": "integer",

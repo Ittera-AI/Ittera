@@ -41,6 +41,7 @@ describe("waitlist API boundary", () => {
       position: 7,
       joined: true,
       alreadyJoined: true,
+      confirmationEmail: false,
     });
     expect(waitlistMocks.join).toHaveBeenCalledWith({
       email: "member@example.com",
@@ -60,6 +61,7 @@ describe("waitlist API boundary", () => {
       position: 8,
       joined: true,
       alreadyJoined: false,
+      confirmationEmail: false,
     });
     expect(waitlistMocks.join).toHaveBeenCalledTimes(2);
   });

@@ -35,16 +35,20 @@ def upgrade() -> None:
     )
     op.create_index(op.f("ix_users_email"), "users", ["email"], unique=True)
 
-    op.create_table(
-        "waitlist",
-        sa.Column("id", sa.String(), nullable=False),
-        sa.Column("email", sa.String(), nullable=False),
-        sa.Column("name", sa.String(), nullable=True),
-        sa.Column("profession", sa.String(), nullable=True),
-        sa.Column("created_at", sa.DateTime(), nullable=True),
-        sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_index(op.f("ix_waitlist_email"), "waitlist", ["email"], unique=True)
+    # The site wrote sign-ups straight to a Supabase "waitlist" table before the
+    # API existed. When the API is pointed at that database, adopt the table and
+    # its rows instead of failing; 003 adds the approval columns if missing.
+    if not sa.inspect(op.get_bind()).has_table("waitlist"):
+        op.create_table(
+            "waitlist",
+            sa.Column("id", sa.String(), nullable=False),
+            sa.Column("email", sa.String(), nullable=False),
+            sa.Column("name", sa.String(), nullable=True),
+            sa.Column("profession", sa.String(), nullable=True),
+            sa.Column("created_at", sa.DateTime(), nullable=True),
+            sa.PrimaryKeyConstraint("id"),
+        )
+        op.create_index(op.f("ix_waitlist_email"), "waitlist", ["email"], unique=True)
 
     op.create_table(
         "content_plans",

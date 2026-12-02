@@ -1,4 +1,5 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -16,7 +17,7 @@ from app.schemas.waitlist import (
     WaitlistResponse,
     WaitlistStatsResponse,
 )
-from app.services.email import send_waitlist_confirmation_email
+from app.services.email import mail_is_configured, send_waitlist_confirmation_email
 
 router = APIRouter()
 
@@ -88,6 +89,22 @@ async def get_my_waitlist_status(
     }
 
 
+def _position_of(db: Session, entry: WaitlistEntry) -> int:
+    """1-based place in line by join time; the same rule for new and returning members."""
+    return db.query(WaitlistEntry).filter(WaitlistEntry.created_at <= entry.created_at).count()
+
+
+def _already_joined(db: Session, response: Response, entry: WaitlistEntry) -> dict:
+    response.status_code = status.HTTP_200_OK
+    return {
+        "message": "You're already on the waitlist!",
+        "position": _position_of(db, entry),
+        "already_joined": True,
+        "confirmation_email": False,
+        **_stats_payload(db),
+    }
+
+
 @router.post("", response_model=WaitlistResponse, status_code=status.HTTP_201_CREATED)
 async def join_waitlist(
     payload: WaitlistRequest,
@@ -97,32 +114,38 @@ async def join_waitlist(
 ):
     normalized_email = payload.email.strip().lower()
     existing = db.query(WaitlistEntry).filter(WaitlistEntry.email == normalized_email).first()
-
     if existing:
-        response.status_code = status.HTTP_200_OK
-        position = db.query(WaitlistEntry).filter(WaitlistEntry.created_at <= existing.created_at).count()
-        return {
-            "message": "You're already on the waitlist!",
-            "position": position,
-            "already_joined": True,
-            **_stats_payload(db),
-        }
+        # No second email for a repeat sign-up.
+        return _already_joined(db, response, existing)
 
     entry = WaitlistEntry(
         email=normalized_email,
-        name=payload.name.strip() if payload.name else None,
-        profession=payload.profession.strip() if payload.profession else None,
+        name=payload.name.strip() if payload.name and payload.name.strip() else None,
+        profession=payload.profession.strip() if payload.profession and payload.profession.strip() else None,
     )
     db.add(entry)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Two submits of the same email raced; the other one won.
+        db.rollback()
+        existing = db.query(WaitlistEntry).filter(WaitlistEntry.email == normalized_email).first()
+        if existing is None:
+            raise
+        return _already_joined(db, response, existing)
     db.refresh(entry)
-    position = db.query(WaitlistEntry).count()
-    background_tasks.add_task(send_waitlist_confirmation_email, normalized_email, position, entry.name)
+    position = _position_of(db, entry)
+
+    # Sent after the response so a slow or failing mail server never blocks the join.
+    confirmation_email = mail_is_configured()
+    if confirmation_email:
+        background_tasks.add_task(send_waitlist_confirmation_email, normalized_email, position, entry.name)
 
     return {
         "message": "You're on the list!",
         "position": position,
         "already_joined": False,
+        "confirmation_email": confirmation_email,
         **_stats_payload(db),
     }
 

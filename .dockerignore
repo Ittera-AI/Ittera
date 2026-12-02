@@ -7,3 +7,9 @@
 **/node_modules
 **/.turbo
 apps/api/test.db
+# Local databases, uploads and env files never go into images.
+apps/api/*.db
+apps/api/uploads
+**/.env
+**/.env.local
+**/.env.*.local

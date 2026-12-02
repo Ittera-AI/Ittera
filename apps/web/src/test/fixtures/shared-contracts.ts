@@ -396,6 +396,7 @@ export const WAITLIST_RESPONSE_FIXTURE = {
   message: "Already on the waitlist",
   position: 4,
   already_joined: true,
+  confirmation_email: false,
   total_joined: 42,
   total_seats: 100,
   remaining_seats: 58,

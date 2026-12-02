@@ -183,7 +183,7 @@ export interface paths {
         };
         /**
          * Get assembled context
-         * @description Returns all three context layers — Permanent (identity + platform facts), Persona (AI-derived writing style), and Report (engagement insights) — merged into an AssembledContext with the ready-to-use system_prompt.
+         * @description Returns all three context layers - Permanent (identity + platform facts), Persona (AI-derived writing style), and Report (engagement insights) - merged into an AssembledContext with the ready-to-use system_prompt.
          */
         get: operations["get_context_api_v1_context__get"];
         put?: never;
@@ -269,7 +269,7 @@ export interface paths {
         put?: never;
         /**
          * Sync Mock
-         * @description Legacy mock sync — inserts deterministic fake posts.
+         * @description Legacy mock sync - inserts deterministic fake posts.
          *     Kept for dev/testing. Use /sync/real for production.
          */
         post: operations["sync_mock_api_v1_linkedin_sync_post"];
@@ -1104,7 +1104,7 @@ export interface paths {
         put?: never;
         /**
          * Repurpose content for other platforms
-         * @description Maps one idea to multiple platform shaped drafts using `iterra_ai.RepurposeEngine` (EXPERIMENTAL template path in the AI package — not a production LLM repurposing pipeline yet).
+         * @description Maps one idea to multiple platform shaped drafts using `iterra_ai.RepurposeEngine` (EXPERIMENTAL template path in the AI package - not a production LLM repurposing pipeline yet).
          */
         post: operations["repurpose_content_api_v1_repurpose__post"];
         delete?: never;
@@ -1893,7 +1893,7 @@ export interface paths {
         };
         /**
          * Export Data
-         * @description Lists all Iterra files in user's Drive. Files are in Drive — user downloads directly.
+         * @description Lists all Iterra files in user's Drive. Files are in Drive - user downloads directly.
          */
         get: operations["export_data_api_v1_storage_export_get"];
         put?: never;
@@ -3262,7 +3262,7 @@ export interface components {
             platform: string;
             /**
              * Missing Layers
-             * @description Layers that were absent / low-confidence — for UI warnings
+             * @description Layers that were absent / low-confidence - for UI warnings
              */
             missing_layers?: string[];
         };
@@ -4286,7 +4286,7 @@ export interface components {
         };
         /**
          * LinkedInRealSyncResponse
-         * @description Response from POST /sync/real — includes path info and analysis readiness.
+         * @description Response from POST /sync/real - includes path info and analysis readiness.
          */
         LinkedInRealSyncResponse: {
             /** Synced Posts */
@@ -4353,7 +4353,7 @@ export interface components {
         };
         /**
          * LinkedInSyncResponse
-         * @description Legacy mock sync response — used by POST /sync.
+         * @description Legacy mock sync response - used by POST /sync.
          */
         LinkedInSyncResponse: {
             /** Synced Posts */
@@ -4578,7 +4578,7 @@ export interface components {
         };
         /**
          * PermanentContext
-         * @description Layer 1 — never volatile. Set at onboarding, only updated when the user
+         * @description Layer 1 - never volatile. Set at onboarding, only updated when the user
          *     confirms a change (manual edit) or approves a learning-loop fact promotion.
          */
         PermanentContext: {
@@ -4612,7 +4612,7 @@ export interface components {
         };
         /**
          * PersonaContext
-         * @description Layer 2 — AI-derived from post analysis. Updated whenever new posts are
+         * @description Layer 2 - AI-derived from post analysis. Updated whenever new posts are
          *     scraped and analysed. Represents *how* the user writes, not *who* they are.
          */
         PersonaContext: {
@@ -5161,7 +5161,7 @@ export interface components {
         };
         /**
          * ReportContext
-         * @description Layer 3 — current cycle insights. Volatile; refreshed after every analytics
+         * @description Layer 3 - current cycle insights. Volatile; refreshed after every analytics
          *     sync. Represents *what's working right now* for this user's content.
          */
         ReportContext: {
@@ -5444,7 +5444,7 @@ export interface components {
         };
         /**
          * SettingsPlatformsResponse
-         * @description Response for GET /platforms — all connected platform statuses.
+         * @description Response for GET /platforms - all connected platform statuses.
          */
         SettingsPlatformsResponse: {
             /** Platforms */
@@ -6071,6 +6071,11 @@ export interface components {
             position: number;
             /** Already Joined */
             already_joined: boolean;
+            /**
+             * Confirmation Email
+             * @default false
+             */
+            confirmation_email: boolean;
             /** Total Joined */
             total_joined: number;
             /** Total Seats */

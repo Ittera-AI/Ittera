@@ -9,6 +9,8 @@ export type WaitlistEnrollmentResult = {
   position: number | null;
   joined: boolean;
   alreadyJoined: boolean;
+  /** True when the API queued a confirmation email for this join. */
+  confirmationEmail: boolean;
 };
 
 /** Ensure the normalized email has a waitlist row. The API operation is idempotent. */
@@ -32,6 +34,7 @@ export async function ensureWaitlistEntry(
     position: response.position,
     joined: true,
     alreadyJoined: response.already_joined,
+    confirmationEmail: Boolean(response.confirmation_email),
   };
 }
 

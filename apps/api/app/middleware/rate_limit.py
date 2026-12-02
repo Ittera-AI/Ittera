@@ -44,12 +44,13 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-# Sorted-set key namespace. {tier} is "auth" or "general"; {client} is the IP.
+# Sorted-set key namespace. {tier} is "auth", "waitlist" or "general"; {client} is the IP.
 _KEY = "ratelimit:{tier}:{client}"
 
 # Tier identifiers.
 _TIER_AUTH = "auth"
 _TIER_GENERAL = "general"
+_TIER_WAITLIST = "waitlist"
 
 
 class _Tier:
@@ -81,6 +82,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         auth_max_requests: int | None = None,
         auth_window_seconds: int | None = None,
         auth_path_prefix: str | None = None,
+        waitlist_max_requests: int | None = None,
+        waitlist_window_seconds: int | None = None,
+        waitlist_join_path: str | None = None,
         redis_client: "redis.Redis | None" = None,
     ) -> None:
         super().__init__(app)
@@ -108,6 +112,20 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             if auth_path_prefix is None
             else auth_path_prefix
         )
+        self._waitlist = _Tier(
+            _TIER_WAITLIST,
+            settings.RATE_LIMIT_WAITLIST_JOIN_MAX_REQUESTS
+            if waitlist_max_requests is None
+            else waitlist_max_requests,
+            settings.RATE_LIMIT_WAITLIST_JOIN_WINDOW_SECONDS
+            if waitlist_window_seconds is None
+            else waitlist_window_seconds,
+        )
+        self._waitlist_path = (
+            settings.RATE_LIMIT_WAITLIST_JOIN_PATH
+            if waitlist_join_path is None
+            else waitlist_join_path
+        ).rstrip("/")
         self._injected_client = redis_client
         self._client: "redis.Redis | None" = redis_client
         # Best-effort per-process fallback used only when Redis is unreachable.
@@ -120,7 +138,10 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             self._client = redis.from_url(settings.REDIS_URL, decode_responses=True)
         return self._client
 
-    def _tier_for(self, path: str) -> _Tier:
+    def _tier_for(self, path: str, method: str = "GET") -> _Tier:
+        # Waitlist sign-ups send email, so they get their own, much smaller budget.
+        if self._waitlist_path and method == "POST" and path.rstrip("/") == self._waitlist_path:
+            return self._waitlist
         if self._auth_prefix and path.startswith(self._auth_prefix):
             return self._auth
         return self._general
@@ -189,9 +210,16 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if not self.enabled:
             return await call_next(request)
 
-        tier = self._tier_for(request.url.path)
+        tier = self._tier_for(request.url.path, request.method)
         key = _KEY.format(tier=tier.name, client=self._client_id(request))
         now = time()
+
+        if self._client is None and not settings.REDIS_URL:
+            # No Redis configured (e.g. a single small instance): per-process window.
+            allowed, retry_after = self._evaluate_fallback(key, tier, now)
+            if not allowed:
+                return self._rate_limited_response(retry_after)
+            return await call_next(request)
 
         try:
             allowed, retry_after = await run_in_threadpool(

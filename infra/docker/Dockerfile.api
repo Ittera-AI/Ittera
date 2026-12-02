@@ -20,9 +20,13 @@ COPY packages/ai-engine/ /packages/ai-engine/
 RUN pip install -e /packages/ai-engine/
 
 COPY apps/api/ .
+COPY infra/docker/api-start.sh /usr/local/bin/api-start
+# Strip Windows line endings if the script was checked out with CRLF.
+RUN sed -i 's/\r$//' /usr/local/bin/api-start && chmod +x /usr/local/bin/api-start
 
 RUN adduser --system --no-create-home appuser && chown -R appuser /app
 USER appuser
 
 EXPOSE 8000
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Runs `alembic upgrade head` (skip with RUN_MIGRATIONS=false), then uvicorn on $PORT (default 8000).
+CMD ["api-start"]
