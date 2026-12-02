@@ -72,7 +72,7 @@ export default function ContextOnboardingPage() {
         });
       })
       .catch(() => {
-        /* No existing context yet — start from an empty form. */
+        /* No existing context yet - start from an empty form. */
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -144,7 +144,7 @@ export default function ContextOnboardingPage() {
             Tell us who you are
           </h1>
           <p className="text-base md:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            This is your <span className="text-foreground font-medium">permanent context</span> — the
+            This is your <span className="text-foreground font-medium">permanent context</span> - the
             identity behind every piece Ittera helps you create. It never changes unless you say so.
           </p>
         </div>
@@ -230,7 +230,7 @@ export default function ContextOnboardingPage() {
             />
           </Field>
 
-          <Field label="Content mission" icon={Compass} hint="Why you create — the change you drive">
+          <Field label="Content mission" icon={Compass} hint="Why you create - the change you drive">
             <textarea
               value={form.content_mission}
               onChange={(e) => update("content_mission", e.target.value)}

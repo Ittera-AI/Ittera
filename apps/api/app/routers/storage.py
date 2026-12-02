@@ -1,5 +1,5 @@
 """
-Storage router — Google Drive connection status, export, health check, and GDPR deletion.
+Storage router - Google Drive connection status, export, health check, and GDPR deletion.
 Routes: /api/v1/storage/*
 """
 
@@ -126,7 +126,7 @@ async def export_data(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Lists all Iterra files in user's Drive. Files are in Drive — user downloads directly."""
+    """Lists all Iterra files in user's Drive. Files are in Drive - user downloads directly."""
     conn = get_drive_connection(db, str(current_user.id))
     if not conn:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Connect Google Drive first")
@@ -198,7 +198,7 @@ async def delete_all_data(
         conn.is_active = False
         conn.connection_metadata = {}
 
-    # Clear Drive references from DB (no content in our DB — just file IDs)
+    # Clear Drive references from DB (no content in our DB - just file IDs)
     db.query(ContentDraft).filter(ContentDraft.user_id == current_user.id).update(
         {"drive_file_id": None}
     )

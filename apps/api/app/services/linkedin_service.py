@@ -1,20 +1,20 @@
 """
-LinkedInService — fetches and persists a user's LinkedIn posts.
+LinkedInService - fetches and persists a user's LinkedIn posts.
 
 Two sync paths are supported and auto-selected at runtime:
 
-  PATH A  — LinkedIn OAuth API (preferred)
+  PATH A  - LinkedIn OAuth API (preferred)
             Requires the access_token stored during OAuth (openid/w_member_social scopes)
             AND the r_member_social scope granted on your LinkedIn Developer App.
             Uses: GET https://api.linkedin.com/v2/ugcPosts
 
-  PATH B  — Cookie-based scraper (fallback)
+  PATH B  - Cookie-based scraper (fallback)
             Uses the linkedin-api library with credentials stored encrypted in
             SocialConnection.connection_metadata (set via store_linkedin_credentials).
             Activated when PATH A returns 403 (scope not granted) or when
             access_token == "linkedin-cookie-auth".
 
-  MOCK    — Development stub
+  MOCK    - Development stub
             Activated when access_token == "mock-linkedin-token" or no connection exists.
             Returns predictable fake data so the rest of the pipeline can be exercised.
 
@@ -91,7 +91,7 @@ def get_scrape_task_result(task_id: str):
     return _get_celery_client().AsyncResult(task_id)
 
 
-# ── LinkedInSyncService — ContentSyncProvider implementation ──────────────────
+# ── LinkedInSyncService - ContentSyncProvider implementation ──────────────────
 
 
 # ── Sync progress state constants ─────────────────────────────────────────────
@@ -278,7 +278,7 @@ class LinkedInSyncService:
             raise
         except TokenExpiredError:
             logger.warning("_sync_via_oauth_api: token expired/invalid user_id=%s", user.id)
-            # Token expired during retrieval — preserve any previously fetched data
+            # Token expired during retrieval - preserve any previously fetched data
             # and mark reconnect_required so the frontend can prompt the user.
             _update_sync_progress(
                 db, connection, SYNC_STATUS_FAILED,
@@ -537,7 +537,7 @@ def _map_ugc_post(el: dict) -> dict | None:
             else utc_now()
         )
 
-        # Social stats — available on the full socialDetail endpoint;
+        # Social stats - available on the full socialDetail endpoint;
         # not present in basic ugcPosts response, so we default to 0.
         stats: dict = el.get("socialDetail", {})
         likes = stats.get("totalSocialActivityCounts", {}).get("numLikes", 0)

@@ -15,7 +15,7 @@ class WaitlistEntry(Base):
     profession = Column(String, nullable=True)
     created_at = Column(DateTime, default=utc_now)
 
-    # Access approval — added by migration 003_add_waitlist_access_approval
+    # Access approval - added by migration 003_add_waitlist_access_approval
     access_approved = Column(Boolean, nullable=False, default=False)
     approved_at = Column(DateTime, nullable=True)
     approved_by = Column(String, nullable=True)   # admin email that approved

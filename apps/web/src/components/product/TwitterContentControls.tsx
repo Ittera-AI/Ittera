@@ -8,7 +8,7 @@ import { productService, type TwitterTierResponse } from "@/services/product.ser
 
 /**
  * Split content into thread segments at sentence boundaries.
- * Client-side preview — mirrors the backend split_into_thread algorithm.
+ * Client-side preview - mirrors the backend split_into_thread algorithm.
  */
 function splitIntoThread(content: string, maxChars = 280): string[] {
   const trimmed = content.trim();
@@ -193,13 +193,13 @@ export function TwitterContentControls({ content, isActive, onLimitChange }: Twi
         </div>
       </div>
 
-      {/* Thread preview — shown when free tier content exceeds 280 chars */}
+      {/* Thread preview - shown when free tier content exceeds 280 chars */}
       {threadSegments && threadSegments.length > 1 && (
         <div className="rounded-xl border border-border/60 bg-muted/30 p-4 space-y-3">
           <div className="flex items-center gap-2">
             <Scissors size={14} className="text-primary" />
             <p className="text-xs font-semibold text-foreground">
-              Thread Preview — {threadSegments.length} tweets
+              Thread Preview - {threadSegments.length} tweets
             </p>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -246,7 +246,7 @@ export function BrandProfileProgress({ syncedPosts, threshold = 5, hasProfile }:
   return (
     <div className="rounded-lg border border-border/50 bg-muted/20 px-4 py-3 space-y-2">
       <p className="text-xs font-medium text-foreground">
-        {syncedPosts}/{threshold} posts synced — {remaining} more needed for brand analysis
+        {syncedPosts}/{threshold} posts synced - {remaining} more needed for brand analysis
       </p>
       <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
         <div

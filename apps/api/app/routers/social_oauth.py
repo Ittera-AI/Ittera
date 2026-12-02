@@ -1,5 +1,5 @@
 """
-Social account OAuth connections — Twitter/X, LinkedIn, Instagram.
+Social account OAuth connections - Twitter/X, LinkedIn, Instagram.
 
 Flow:
   1. Frontend opens popup → backend /connect/{platform}/start
@@ -20,10 +20,10 @@ from urllib.parse import urlencode, urlparse
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
-from jose import jwt, JWTError
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.token_claims import decode_connect_state, issue_connect_state
 from app.core.logging import redact_text
 from app.core.security import encrypt_value
 from app.dependencies.auth import get_current_user
@@ -63,7 +63,7 @@ async def _resolve_start_user(ct: Optional[str]) -> Tuple[Optional[str], str]:
     bearer JWT out of the OAuth start URL entirely; a raw bearer JWT supplied as
     a ``?token=`` query parameter is no longer accepted. (R4.2)
 
-    The returned reason is always a category-level message — it never embeds a
+    The returned reason is always a category-level message - it never embeds a
     raw token value or an upstream payload. (R4.5)
     """
     if not ct:
@@ -117,19 +117,16 @@ def _popup_response(platform: str, status_str: str, username: str = "", error: s
     return HTMLResponse(content=html)
 
 
-def _make_connect_state(user_id: str, platform: str, extra: dict = {}) -> str:
-    """Encode user_id + platform in a signed JWT state param."""
-    from datetime import timedelta
+def _make_connect_state(
+    user_id: str, platform: str, extra: dict | None = None
+) -> str:
+    """Issue a typed OAuth connect-state token."""
     expire = datetime.now(timezone.utc) + timedelta(minutes=10)
-    payload = {"sub": user_id, "platform": platform, "exp": expire, **extra}
-    return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    return issue_connect_state(user_id, platform, expire, extra)
 
 
-def _decode_connect_state(state: str) -> Optional[dict]:
-    try:
-        return jwt.decode(state, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-    except JWTError:
-        return None
+def _decode_connect_state(state: str, expected_platform: str) -> Optional[dict]:
+    return decode_connect_state(state, expected_platform)
 
 
 def _upsert_connection(
@@ -301,8 +298,8 @@ async def twitter_callback(
     state: str = Query(...),
     db: Session = Depends(get_db),
 ):
-    decoded = _decode_connect_state(state)
-    if not decoded or decoded.get("platform") != "twitter":
+    decoded = _decode_connect_state(state, "twitter")
+    if not decoded:
         return _popup_response("twitter", "error", error="Invalid OAuth state.")
 
     user_id = decoded["sub"]
@@ -341,7 +338,7 @@ async def twitter_callback(
             headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
         if token_res.is_error:
-            # Never log the raw upstream response body or tokens — status only. (R4.4)
+            # Never log the raw upstream response body or tokens - status only. (R4.4)
             logger.warning("twitter token exchange failed (status=%s)", token_res.status_code)
             return _popup_response("twitter", "error", error="Token exchange failed.")
 
@@ -391,13 +388,13 @@ async def twitter_callback(
     )
 
     # ── Auto-trigger Twitter content sync immediately after OAuth completes ──
-    # This fires in the background (Celery) — the user sees "Connected" right away.
+    # This fires in the background (Celery) - the user sees "Connected" right away.
     try:
         from app.services.twitter_service import queue_twitter_sync_task
         queue_twitter_sync_task(user_id)
     except Exception:
         logger.warning(
-            "twitter_callback: could not enqueue sync task for user_id=%s — "
+            "twitter_callback: could not enqueue sync task for user_id=%s - "
             "Celery may not be running. User can trigger sync manually.",
             user_id,
         )
@@ -452,7 +449,7 @@ async def linkedin_callback(
 ):
     if error:
         # Do not echo the upstream ``error_description`` back to the browser or
-        # logs — it may carry raw provider payload. Log a redacted, category-only
+        # logs - it may carry raw provider payload. Log a redacted, category-only
         # record and return a category-level message. (R4.4, R4.5)
         logger.warning(
             "linkedin oauth callback returned an error: %s",
@@ -466,8 +463,8 @@ async def linkedin_callback(
     if not code or not state:
         return _popup_response("linkedin", "error", error="LinkedIn did not return an authorization code.")
 
-    decoded = _decode_connect_state(state)
-    if not decoded or decoded.get("platform") != "linkedin":
+    decoded = _decode_connect_state(state, "linkedin")
+    if not decoded:
         return _popup_response("linkedin", "error", error="Invalid OAuth state.")
 
     user_id = decoded["sub"]
@@ -533,14 +530,14 @@ async def linkedin_callback(
     )
 
     # ── Auto-trigger post sync immediately after OAuth completes ─────────────
-    # This fires in the background (Celery) — the user sees "Connected" right away.
+    # This fires in the background (Celery) - the user sees "Connected" right away.
     try:
         from app.services import linkedin_service
         if "r_member_social" in scopes:
             linkedin_service.queue_scrape_task(user_id)
     except Exception:
         logger.warning(
-            "linkedin_callback: could not enqueue scrape task for user_id=%s — "
+            "linkedin_callback: could not enqueue scrape task for user_id=%s - "
             "Celery may not be running. User can trigger sync manually.",
             user_id,
         )
@@ -594,8 +591,8 @@ async def instagram_callback(
     state: str = Query(...),
     db: Session = Depends(get_db),
 ):
-    decoded = _decode_connect_state(state)
-    if not decoded or decoded.get("platform") != "instagram":
+    decoded = _decode_connect_state(state, "instagram")
+    if not decoded:
         return _popup_response("instagram", "error", error="Invalid OAuth state.")
 
     user_id = decoded["sub"]

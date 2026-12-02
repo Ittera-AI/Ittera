@@ -1,4 +1,4 @@
-"""EXPERIMENTAL — template repurposing until LLM path is production-hardened."""
+"""EXPERIMENTAL - template repurposing until LLM path is production-hardened."""
 
 import json
 import os
@@ -74,7 +74,7 @@ class RepurposeEngine(BaseEngine[RepurposeInput, RepurposeOutput]):
                 content = truncated[:max_chars]
                 fmt = "tweet"
             else:
-                # Premium Twitter or other — fit within limit
+                # Premium Twitter or other - fit within limit
                 content = (
                     input.original_content[:max_chars]
                     if len(input.original_content) > max_chars

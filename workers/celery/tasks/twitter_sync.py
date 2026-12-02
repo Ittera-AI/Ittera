@@ -1,5 +1,5 @@
 """
-Twitter sync task — syncs real tweets and chains to brand profile analysis
+Twitter sync task - syncs real tweets and chains to brand profile analysis
 when enough posts are available.
 
 Flow:
@@ -77,7 +77,7 @@ def sync_twitter_posts(self, user_id: str) -> dict:
                 "message": "User not found",
             }
 
-        # sync_posts is async — run it via asyncio.run()
+        # sync_posts is async - run it via asyncio.run()
         result = asyncio.run(twitter_sync_service.sync_posts(db, user))
 
         logger.info(

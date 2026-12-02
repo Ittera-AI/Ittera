@@ -1,3 +1,5 @@
+from importlib import import_module
+
 from app.models.user import User
 from app.models.post import Post
 from app.models.content_plan import ContentPlan
@@ -24,6 +26,8 @@ from app.models.organization import (
     ApprovalDecision,
     Prediction,
 )
+
+import_module("app.modules.content.persistence")
 
 __all__ = [
     "User",

@@ -105,7 +105,7 @@ export default function RadarPage() {
           <p className="eyebrow">Trend Radar</p>
           <h1 className="mt-1.5 text-3xl font-semibold tracking-[-0.04em]">Catch today&apos;s signals</h1>
           <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
-            Enter your niche and target platforms. Radar surfaces the strongest content angles — scored by momentum.
+            Enter your niche and target platforms. Radar surfaces the strongest content angles - scored by momentum.
           </p>
         </div>
 

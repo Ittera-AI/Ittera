@@ -1,11 +1,11 @@
 """
-UserContext — versioned, append-only permanent context snapshots.
+UserContext - versioned, append-only permanent context snapshots.
 
 Every time the user's permanent context changes (onboarding, manual edit, or
 fact promotion from the learning loop), a new row is inserted rather than
 updating in place. The active context is the row with is_active=True.
 
-This means we never lose prior context — downgrading or auditing past state
+This means we never lose prior context - downgrading or auditing past state
 is always possible.
 """
 

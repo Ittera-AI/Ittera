@@ -76,7 +76,7 @@ def test_idempotent_on_natural_key(db, user):
     draft2 = _make_draft(db, user)
     post2 = bridge_draft_to_post(db, user, draft2, result)
 
-    assert post1.id == post2.id  # Req 1.7 — at most one Post per natural key
+    assert post1.id == post2.id  # Req 1.7 - at most one Post per natural key
     assert draft2.post_id == post1.id
     count = (
         db.query(Post)
@@ -118,7 +118,7 @@ def test_links_existing_scraped_post_and_sets_source(db, user):
     draft = _make_draft(db, user)
     post = bridge_draft_to_post(db, user, draft, {"platform_post_id": "urn:li:share:scraped"})
 
-    assert post.id == scraped.id  # Req 1.3 — linked, not duplicated
+    assert post.id == scraped.id  # Req 1.3 - linked, not duplicated
     assert post.source == "iterra_published"
     assert draft.post_id == scraped.id
     count = (
@@ -136,7 +136,7 @@ def test_missing_platform_post_id_emits_event_and_succeeds(db, user):
 
     assert post is None  # Req 1.5
     assert draft.post_id is None
-    # publish not rolled back — draft remains in published status
+    # publish not rolled back - draft remains in published status
     assert draft.status == "published"
     event = (
         db.query(AnalyticsEvent)

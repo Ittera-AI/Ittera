@@ -15,7 +15,7 @@ router = APIRouter()
     summary="Repurpose content for other platforms",
     description=(
         "Maps one idea to multiple platform shaped drafts using `iterra_ai.RepurposeEngine` "
-        "(EXPERIMENTAL template path in the AI package — not a production LLM repurposing pipeline yet)."
+        "(EXPERIMENTAL template path in the AI package - not a production LLM repurposing pipeline yet)."
     ),
 )
 async def repurpose_content(

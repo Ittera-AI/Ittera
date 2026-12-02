@@ -1,0 +1,56 @@
+# Render Blueprint for the Ittera API (FastAPI). Deploy: Render dashboard ->
+# New -> Blueprint -> pick this repo. Step-by-step guide: docs/deploy/render.md
+#
+# Free plan: the service sleeps after 15 minutes without traffic and takes about
+# a minute to wake. The guide sets up a free uptime ping to keep it awake.
+services:
+  - type: web
+    name: ittera-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./infra/docker/Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /health/live
+    autoDeploy: true
+    envVars:
+      # Turns on the fail-closed checks in apps/api/config.py.
+      - key: ENVIRONMENT
+        value: production
+      # Supabase -> Connect -> "Session pooler" URI (IPv4). Not the direct db.* host.
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: '["https://www.ittera.in","https://ittera.in"]'
+      - key: FRONTEND_URL
+        value: https://www.ittera.in
+      # No Redis on the free setup: rate limits hold per process, Celery jobs are off.
+      - key: REDIS_URL
+        value: none
+      - key: ADMIN_EMAILS
+        sync: false
+      # Sign-in checks: the API asks Supabase to confirm a user's token, using the
+      # project URL and the public anon key (same value as Vercel's
+      # NEXT_PUBLIC_SUPABASE_ANON_KEY). The legacy JWT secret is optional.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      # Email (see .env.example, "Email" block). Leave SMTP_HOST empty to send nothing.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: REPLY_TO_EMAIL
+        sync: false

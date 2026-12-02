@@ -1,4 +1,4 @@
-# P0 Integration Fix — Agent Prompt
+# P0 Integration Fix - Agent Prompt
 
 Use this prompt in **Agent mode** as a single focused PR **before** Cofounders A and B split parallel work.
 
@@ -8,7 +8,7 @@ Use this prompt in **Agent mode** as a single focused PR **before** Cofounders A
 
 ## Task
 
-Fix the **integration layer** of the Iterra monorepo so persona onboarding, social OAuth, and waitlist gating work end-to-end. Do **not** implement PermanentContext, the context assembler, or the full three-layer LLM generate pipeline — those are Phase 1 A/B work immediately after this PR merges.
+Fix the **integration layer** of the Iterra monorepo so persona onboarding, social OAuth, and waitlist gating work end-to-end. Do **not** implement PermanentContext, the context assembler, or the full three-layer LLM generate pipeline - those are Phase 1 A/B work immediately after this PR merges.
 
 Minimize scope. No unrelated refactors.
 
@@ -52,7 +52,7 @@ Minimize scope. No unrelated refactors.
 ### 4. Fix waitlist approval
 
 - Update `apps/api/app/models/waitlist.py` with `access_approved`, `approved_at`, `approved_by` (migration `003` already exists)
-- Update `apps/api/app/schemas/waitlist.py` — `WaitlistMemberStatusResponse` includes `access_approved`, `approved_at`
+- Update `apps/api/app/schemas/waitlist.py` - `WaitlistMemberStatusResponse` includes `access_approved`, `approved_at`
 - Update `GET /api/v1/waitlist/me` to return those fields
 - Add admin routes (protect with admin email list from env `ADMIN_EMAILS` comma-separated):
   - `GET /api/v1/waitlist/admin/entries` → `{ entries: [...] }`
@@ -118,7 +118,7 @@ Import from `apps/web/src/components/auth/AuthShell.tsx`.
 
 ### 9. Export `hasStoredSupabaseSession()` from `apps/web/src/lib/supabase.ts`
 
-Used by `SessionRouteGuard` — check for Supabase session in local storage / client.
+Used by `SessionRouteGuard` - check for Supabase session in local storage / client.
 
 ### 10. Fix `apps/web/src/app/(auth)/onboarding/persona/page.tsx`
 

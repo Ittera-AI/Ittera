@@ -1,7 +1,7 @@
 # Resource limits and healthchecks are defined per service so orchestration can
 # gate readiness on application health (R12.3, R12.4). Secrets and credentials are
 # sourced from the environment (via `.env` / environment-specific secret stores)
-# with local-development defaults only — no production credentials are hardcoded
+# with local-development defaults only - no production credentials are hardcoded
 # here (R12.6). Provide POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB and the
 # DATABASE_URL / REDIS_URL / CELERY_* values through your environment in staging
 # and production.

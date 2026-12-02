@@ -4,7 +4,7 @@ Fact Promotion Agent (Gap 5).
 Executes the long-dormant ``fact_promotion`` path: turns high-confidence learned
 facts (proposed by the Insight Synthesis Agent) into a durable, prompt-visible
 ``UserContext`` version. Because ``UserContext`` is append-only and versioned, a
-promotion never mutates an existing row — it inserts a NEW active version and
+promotion never mutates an existing row - it inserts a NEW active version and
 atomically deactivates the prior one, so exactly one version stays active.
 
 Design reference: design.md section B.3.3.
@@ -62,7 +62,7 @@ def promote_facts(
         f for f in (candidate_facts or []) if _confidence(f) >= PROMOTION_CONFIDENCE_THRESHOLD
     ]
     if not promotable:
-        # Nothing meets the threshold — leave the active context untouched (5.4).
+        # Nothing meets the threshold - leave the active context untouched (5.4).
         return None
 
     active = context_service.get_active_user_context(db, user)
@@ -75,7 +75,7 @@ def promote_facts(
 
     try:
         # Append-only: deactivate the prior version and insert a new active one so
-        # exactly one version remains active (5.6). The flush+commit are atomic —
+        # exactly one version remains active (5.6). The flush+commit are atomic -
         # a failure rolls both changes back together (5.7).
         if active:
             active.is_active = False
@@ -96,7 +96,7 @@ def promote_facts(
         db.commit()
         db.refresh(new_ctx)
     except Exception:
-        # Persistence failed — restore the prior active version and surface the
+        # Persistence failed - restore the prior active version and surface the
         # error to the caller (5.7).
         db.rollback()
         logger.exception(

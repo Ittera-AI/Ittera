@@ -304,7 +304,7 @@ export function PlatformSyncStatusCard({ status, onSyncNow, onConnect, onDisconn
             <div className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 px-3 py-2">
               <CheckCircle2 size={14} className="text-emerald-600 dark:text-emerald-400" />
               <span className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">
-                {status.syncedPosts} posts imported — ready for analysis
+                {status.syncedPosts} posts imported - ready for analysis
               </span>
             </div>
           )}
@@ -314,7 +314,7 @@ export function PlatformSyncStatusCard({ status, onSyncNow, onConnect, onDisconn
             <p className="text-xs text-muted-foreground">{status.message}</p>
           )}
 
-          {/* Twitter tier selector — shown only for connected Twitter accounts */}
+          {/* Twitter tier selector - shown only for connected Twitter accounts */}
           {status.platform === "twitter" && <TwitterTierSelector connected={status.connected} />}
 
           {/* Sync Now button */}

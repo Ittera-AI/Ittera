@@ -4,8 +4,8 @@ Encodes the design's Correctness Properties for Gap 1:
 
   - Property 1: Bridge creates exactly one Post per published draft (idempotent).
     For any sequence of bridge calls that share the same (platform, platform_post_id)
-    natural key — across one or more published drafts and regardless of how many
-    times each draft is re-bridged — exactly one Post exists for that natural key
+    natural key - across one or more published drafts and regardless of how many
+    times each draft is re-bridged - exactly one Post exists for that natural key
     afterward.
 
   - Property 2: A published draft is always linked to a learnable Post.
@@ -116,7 +116,7 @@ def test_property1_exactly_one_post_per_natural_key(
         for _ in range(num_drafts):
             draft = _make_draft(db, user, platform)
             draft_ids.append(draft.id)
-            # Re-bridge the same draft multiple times — must be idempotent.
+            # Re-bridge the same draft multiple times - must be idempotent.
             for _ in range(repeat_calls):
                 post = bridge_draft_to_post(db, user, draft, result)
                 assert post is not None

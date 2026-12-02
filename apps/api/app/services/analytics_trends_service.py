@@ -1,5 +1,5 @@
 """
-Analytics Trends Service — time-series aggregation and trend analysis.
+Analytics Trends Service - time-series aggregation and trend analysis.
 
 Features:
   - Daily time-series data from materialized snapshots

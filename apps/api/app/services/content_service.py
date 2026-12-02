@@ -311,7 +311,7 @@ def create_draft(db: Session, user: User, payload) -> ContentDraft:
     content_limit = resolve_content_limit(db, user.id, payload.platform)
 
     if isinstance(payload.content, list):
-        # Thread content — validate each segment
+        # Thread content - validate each segment
         segments = payload.content
         if len(segments) == 0:
             raise HTTPException(
@@ -335,7 +335,7 @@ def create_draft(db: Session, user: User, payload) -> ContentDraft:
         # Store as JSON array string
         draft_content = json.dumps(segments)
     else:
-        # Plain string content — store as-is
+        # Plain string content - store as-is
         draft_content = payload.content
 
     draft = ContentDraft(
@@ -414,7 +414,7 @@ def _already_published_platform_post_id(db: Session, draft: ContentDraft) -> str
     Natural-key idempotency guard (R8.5): a retry after a partial success must not
     re-post to the platform. A publish is treated as already done when either the
     draft itself already carries a ``platform_post_id``, or a ``Post`` already exists
-    for this draft under the natural key ``(user_id, platform, platform_post_id)`` —
+    for this draft under the natural key ``(user_id, platform, platform_post_id)`` -
     located via the draft's ``post_id`` linkage written by the publication bridge.
 
     Returns the existing platform post id, or ``None`` when no prior publish is found
@@ -464,7 +464,7 @@ async def publish_now(db: Session, user: User, draft_id: str) -> dict:
     # Natural-key idempotency guard (R8.5): if a prior attempt already posted to the
     # platform (the draft carries a platform_post_id, or a published Post exists for
     # this draft under the natural key (user_id, platform, platform_post_id)), do not
-    # re-post on retry — finalize the draft as published instead.
+    # re-post on retry - finalize the draft as published instead.
     already_post_id = _already_published_platform_post_id(db, draft)
     if already_post_id:
         published_at = draft.published_at or datetime.now(timezone.utc)
@@ -510,7 +510,7 @@ async def publish_now(db: Session, user: User, draft_id: str) -> dict:
 
     # Self-learning loop wiring: bridge the published draft to a learnable Post and
     # enqueue the orchestrator. Runs only after a successful publish + commit and
-    # never raises out of here — publishing must succeed regardless of the outcome
+    # never raises out of here - publishing must succeed regardless of the outcome
     # (Requirements 1.6, 1.8).
     _bridge_and_enqueue_learning_loop(db, user, draft, result)
 
@@ -542,7 +542,7 @@ def _bridge_and_enqueue_learning_loop(
         try:
             from workers.celery.tasks.learning_loop import on_post_published
         except ImportError:
-            # Celery/worker package not importable in this context — the Post and
+            # Celery/worker package not importable in this context - the Post and
             # linkage are already committed and the beat cadence will pick it up.
             logger.warning(
                 "learning_loop task not importable; skipping enqueue for post_id=%s",

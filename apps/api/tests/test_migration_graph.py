@@ -21,7 +21,7 @@ def _scripts() -> ScriptDirectory:
 def test_migration_graph_has_exactly_one_coordinated_head() -> None:
     scripts = _scripts()
 
-    assert scripts.get_heads() == ["011_idempotency_reconnect"]
+    assert scripts.get_heads() == ["013_pre_a2_reconciliation"]
 
 
 def test_every_migration_has_upgrade_and_downgrade_entry_points() -> None:

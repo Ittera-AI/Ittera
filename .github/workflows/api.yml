@@ -65,6 +65,7 @@ jobs:
       - name: Verify PostgreSQL migration cycle
         env:
           DATABASE_URL: postgresql://iterra:iterra@localhost:5432/iterra_test
+          POSTGRES_TEST_DATABASE_URL: postgresql://iterra:iterra@localhost:5432/iterra_test
           SECRET_KEY: test-secret-key
           OPENAI_API_KEY: sk-test
         run: |
@@ -74,6 +75,7 @@ jobs:
           python -m alembic upgrade head
           python -m alembic current
           python -c 'import os; from alembic.config import Config; from alembic.runtime.migration import MigrationContext; from alembic.script import ScriptDirectory; from sqlalchemy import create_engine; config = Config("alembic.ini"); engine = create_engine(os.environ["DATABASE_URL"]); connection = engine.connect(); actual = set(MigrationContext.configure(connection).get_current_heads()); expected = set(ScriptDirectory.from_config(config).get_heads()); connection.close(); engine.dispose(); assert actual == expected, f"database heads {sorted(actual)} != script heads {sorted(expected)}"'
+          pytest -q tests/test_migration_graph.py tests/postgres/test_pre_a2_migration.py tests/postgres/test_b2_content_postgres.py
 
       - name: Test Temporal readiness conformance
         env:

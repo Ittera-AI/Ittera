@@ -107,7 +107,7 @@ def _already_published_platform_post_id(db, draft) -> str | None:
     * the draft itself already carries a ``platform_post_id`` (set on a prior
       attempt before the run was interrupted), or
     * a ``Post`` already exists for this draft under the natural key
-      ``(user_id, platform, platform_post_id)`` — located via the draft's
+      ``(user_id, platform, platform_post_id)`` - located via the draft's
       ``post_id`` linkage written by the publication bridge.
 
     Returns the existing platform post id, or ``None`` when no prior publish is
@@ -235,8 +235,8 @@ def process_publishing_queue(self) -> dict:
                 # Natural-key idempotency guard (R8.5): before calling the platform,
                 # detect a prior (partially-successful) publish so a retry does not
                 # create a duplicate post. A draft that already carries a
-                # ``platform_post_id`` — or for which a ``published`` Post already
-                # exists under the natural key (user_id, platform, platform_post_id) —
+                # ``platform_post_id`` - or for which a ``published`` Post already
+                # exists under the natural key (user_id, platform, platform_post_id) -
                 # is finalized as published without re-posting.
                 already_post_id = _already_published_platform_post_id(db, draft)
                 if already_post_id:

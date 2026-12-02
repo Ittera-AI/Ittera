@@ -167,7 +167,7 @@ def split_into_thread(content: str, max_chars: int = 280) -> ThreadSplitResult:
 
     for sentence in sentences:
         if len(sentence) > effective_max:
-            # Sentence too long — flush current segment, then word-split the long sentence
+            # Sentence too long - flush current segment, then word-split the long sentence
             if current_segment:
                 segments.append(current_segment.strip())
                 current_segment = ""

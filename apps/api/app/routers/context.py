@@ -1,5 +1,5 @@
 """
-Context router — read and update the user's permanent context.
+Context router - read and update the user's permanent context.
 
 GET  /api/v1/context          → assembled context (all 3 layers) for the current user
 GET  /api/v1/context/prompt   → the raw system prompt string (debugging / preview)
@@ -24,8 +24,8 @@ router = APIRouter()
     response_model=AssembledContext,
     summary="Get assembled context",
     description=(
-        "Returns all three context layers — Permanent (identity + platform facts), "
-        "Persona (AI-derived writing style), and Report (engagement insights) — "
+        "Returns all three context layers - Permanent (identity + platform facts), "
+        "Persona (AI-derived writing style), and Report (engagement insights) - "
         "merged into an AssembledContext with the ready-to-use system_prompt."
     ),
 )

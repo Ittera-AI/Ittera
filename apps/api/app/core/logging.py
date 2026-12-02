@@ -3,17 +3,17 @@ Structured logging configuration with secret redaction.
 
 This module provides the JSON logging stack for the API:
 
-- ``correlation_id_var`` — a ``contextvar`` holding the active request's
+- ``correlation_id_var`` - a ``contextvar`` holding the active request's
   correlation id. ``CorrelationIdMiddleware`` binds it per request so that any
   log record emitted while handling the request carries the same id, letting a
   client report be matched to server logs. (R11.1, R11.4)
-- ``JsonLogFormatter`` — renders each log record as a single JSON line including
+- ``JsonLogFormatter`` - renders each log record as a single JSON line including
   the correlation id, severity, and timestamp. (R11.1)
-- ``SecretRedactingFormatter`` — a ``JsonLogFormatter`` that scrubs secret-like
+- ``SecretRedactingFormatter`` - a ``JsonLogFormatter`` that scrubs secret-like
   values from log output. It reuses ``app.core.audit_logger.SENSITIVE_KEYS`` as
   the single source of truth for which keys are redacted, so logs and audit
   details redact the same set. (R4.4, R7.2)
-- ``configure_logging`` — installs the redacting JSON formatter on the root
+- ``configure_logging`` - installs the redacting JSON formatter on the root
   logger.
 
 The formatter never raises: logging must not be able to crash request handling.

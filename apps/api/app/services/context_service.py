@@ -1,9 +1,9 @@
 """
-ContextAssembler — builds the 3-layer context for every LLM content generation call.
+ContextAssembler - builds the 3-layer context for every LLM content generation call.
 
-Layer 1: PermanentContext  — brand identity + user-approved platform facts
-Layer 2: PersonaContext    — AI-derived writing style from post analysis
-Layer 3: ReportContext     — current engagement insights from analytics
+Layer 1: PermanentContext  - brand identity + user-approved platform facts
+Layer 2: PersonaContext    - AI-derived writing style from post analysis
+Layer 3: ReportContext     - current engagement insights from analytics
 
 Usage:
     from app.services import context_service
@@ -107,7 +107,7 @@ def _get_persona_context(db: Session, user: User) -> PersonaContext:
 
     return PersonaContext(
         voice_tone=p.get("voice_tone"),
-        sentence_style=None,  # Not yet in BrandProfileData — future field
+        sentence_style=None,  # Not yet in BrandProfileData - future field
         hook_patterns=p.get("writing_patterns", []),
         content_pillars=p.get("content_pillars", []),
         hashtag_style=p.get("hashtag_strategy"),
@@ -240,7 +240,7 @@ def _build_system_prompt(
     ]
 
     # Layer 1
-    parts.append("## Creator Identity (Permanent — highest priority)")
+    parts.append("## Creator Identity (Permanent - highest priority)")
     if permanent.brand_name:
         parts.append(f"- Name / Brand: {permanent.brand_name}")
     if permanent.bio:
@@ -266,7 +266,7 @@ def _build_system_prompt(
 
     # Layer 2
     if persona.voice_tone or persona.hook_patterns:
-        parts.append("## Writing Style (Persona — match this voice exactly)")
+        parts.append("## Writing Style (Persona - match this voice exactly)")
         if persona.voice_tone:
             parts.append(f"- Voice & Tone: {persona.voice_tone}")
         if persona.hook_patterns:
@@ -284,7 +284,7 @@ def _build_system_prompt(
 
     # Layer 3
     if report.posts_analysed > 0:
-        parts.append("## Current Performance Insights (Report — recent signal)")
+        parts.append("## Current Performance Insights (Report - recent signal)")
         if report.top_performing_topics:
             parts.append(f"- Top Topics Right Now: {', '.join(report.top_performing_topics)}")
         if report.avg_engagement_rate:
@@ -293,7 +293,7 @@ def _build_system_prompt(
             parts.append(f"- Best-Performing Hook Recently: \"{report.best_hook_last_cycle}\"")
         parts.append("")
 
-    # What We've Learned (LearnedInsight memory) — omitted entirely when no
+    # What We've Learned (LearnedInsight memory) - omitted entirely when no
     # active insight exists, preserving prior prompt behavior.
     if report.learned_summary:
         parts.append("## What We've Learned (apply this)")

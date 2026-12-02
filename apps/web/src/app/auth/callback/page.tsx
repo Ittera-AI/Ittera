@@ -8,7 +8,7 @@ function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Derive URL-level errors directly — no synchronous setState in effect.
+  // Derive URL-level errors directly - no synchronous setState in effect.
   const urlError = searchParams.get("error");
   const urlErrorDesc = searchParams.get("error_description");
   const code = searchParams.get("code");
@@ -21,10 +21,10 @@ function AuthCallbackContent() {
     : asyncError ?? "Completing sign-in…";
 
   useEffect(() => {
-    // URL already carries the error — nothing async to do.
+    // URL already carries the error - nothing async to do.
     if (urlError) return;
 
-    // No code and no error means direct visit — send home.
+    // No code and no error means direct visit - send home.
     if (!code) {
       router.replace("/");
       return;

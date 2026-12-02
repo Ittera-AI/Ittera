@@ -46,7 +46,7 @@ class OnboardingRequest(BaseModel):
     primary_platform: str = "linkedin"
     storage_preference: str = "google_drive"  # "google_drive" | "local" | "iterra"
 
-    # Permanent context — the rich identity layer
+    # Permanent context - the rich identity layer
     brand_name: str | None = None           # Brand or personal name used in content
     bio: str | None = None                  # 2–4 sentence bio in the user's own words
     target_audience: str | None = None      # Who the content is created for

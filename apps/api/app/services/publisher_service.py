@@ -239,7 +239,7 @@ async def _publish_x(db: Session, conn: SocialConnection, draft: ContentDraft) -
     if is_thread(draft.content):
         return await _publish_x_thread(db, conn, draft, content_limit.max_chars)
 
-    # Single tweet — enforce tier-aware limit
+    # Single tweet - enforce tier-aware limit
     required = set(X_POSTING_SCOPES)
     if draft.media:
         required |= X_MEDIA_SCOPES
@@ -340,7 +340,7 @@ async def _publish_x_thread(
                 )
 
                 if res.is_error:
-                    # Partial failure — some tweets published, this one failed
+                    # Partial failure - some tweets published, this one failed
                     if tweet_ids:
                         _handle_thread_partial_failure(db, draft, tweet_ids, i, len(segments))
                     raise _platform_http_error("twitter", "create_thread_tweet", res)
@@ -348,7 +348,7 @@ async def _publish_x_thread(
                 data = res.json()
                 new_tweet_id = data.get("data", {}).get("id", "")
                 if not new_tweet_id:
-                    # API returned success but no tweet ID — treat as failure
+                    # API returned success but no tweet ID - treat as failure
                     if tweet_ids:
                         _handle_thread_partial_failure(db, draft, tweet_ids, i, len(segments))
                     raise PublishError(
@@ -362,7 +362,7 @@ async def _publish_x_thread(
     except PublishError:
         raise
     except Exception as exc:
-        # Unexpected error mid-thread — handle partial failure
+        # Unexpected error mid-thread - handle partial failure
         if tweet_ids:
             _handle_thread_partial_failure(db, draft, tweet_ids, len(tweet_ids), len(segments))
         raise PublishError(
@@ -453,7 +453,7 @@ async def _refresh_x_token_if_needed(db: Session, conn: SocialConnection) -> Non
     """
     from datetime import datetime, timedelta, timezone
 
-    # No expiry information is stored — nothing can be decided here. A token that
+    # No expiry information is stored - nothing can be decided here. A token that
     # is in fact expired is still caught by the platform 401 handler downstream.
     if not conn.token_expires_at:
         return
@@ -511,7 +511,7 @@ async def _refresh_x_token_if_needed(db: Session, conn: SocialConnection) -> Non
             auth=auth,
         )
     if res.is_error:
-        # The refresh token is no longer usable — require reconnection rather than
+        # The refresh token is no longer usable - require reconnection rather than
         # leaving the connection in a silently-broken state.
         _mark_reconnect_required(db, conn)
         raise PublishError("X token expired. Reconnect X before publishing.", code="token_expired", status_code=status.HTTP_401_UNAUTHORIZED)
@@ -528,7 +528,7 @@ async def _refresh_x_token_if_needed(db: Session, conn: SocialConnection) -> Non
         conn.scopes = str(tokens["scope"]).split()
     if tokens.get("expires_in"):
         conn.token_expires_at = datetime.now(timezone.utc) + timedelta(seconds=int(tokens["expires_in"]))
-    # A successful refresh restores a usable credential — clear any stale flag.
+    # A successful refresh restores a usable credential - clear any stale flag.
     conn.requires_reconnect = False
     db.commit()
 

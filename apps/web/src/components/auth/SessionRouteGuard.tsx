@@ -7,7 +7,7 @@ import { hasStoredSupabaseSession } from "@/lib/supabase";
 import { MARKETING_PATHS, ROUTES, waitlistDestination } from "@/lib/routes";
 import AuthTransitionScreen from "@/components/auth/AuthTransitionScreen";
 
-/** Keep signed-in users off marketing pages — send them to waitlist status or dashboard. */
+/** Keep signed-in users off marketing pages - send them to waitlist status or dashboard. */
 export default function SessionRouteGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -22,7 +22,7 @@ export default function SessionRouteGuard({ children }: { children: ReactNode })
 
   // Defer session-presence check to a client-side effect to avoid hydration mismatch.
   // On the server, localStorage isn't available so hasStoredSupabaseSession() would
-  // return false, but on the client it returns true — causing a React hydration error.
+  // return false, but on the client it returns true - causing a React hydration error.
   const [mounted, setMounted] = useState(false);
   const [likelySession, setLikelySession] = useState(false);
 

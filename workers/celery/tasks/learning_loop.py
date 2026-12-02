@@ -161,7 +161,7 @@ def pull_and_analyze_post(self, post_id: str) -> dict:
         # Stage 1: pull metrics (platform-agnostic; commits its own session).
         sync_single_post(post_id)
 
-        # Stage 2: auto-analysis — was manual-only. Idempotent via the fresh-analysis
+        # Stage 2: auto-analysis - was manual-only. Idempotent via the fresh-analysis
         # (<30d) guard, and emits exactly one auto_analysis_complete event when it runs.
         analytics_service.analyze_post(db, user, post_id)
 

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
+import { motion, MotionConfig, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { useLandingScene } from "@/hooks/useLandingScene";
+import { gsap, SplitText } from "@/lib/landing-motion";
 
 const WORDS = ["content strategy", "every post", "your audience", "your growth"];
 const EASE  = [0.16, 1, 0.3, 1] as const;
@@ -95,7 +97,7 @@ const ENGINE_DRAFTS = [
       "leveled up ✨",
       "",
       "The creators winning right now",
-      "aren't working harder — they're",
+      "aren't working harder - they're",
       "working smarter. #ContentAI",
     ],
     stat: "Est. 890 reach · 4.8% eng rate",
@@ -128,7 +130,6 @@ const NAV = [
 
 /* ─── Dashboard Mockup ────────────────────────────────────────────────────── */
 function DashboardMockup({ isDark }: { isDark: boolean }) {
-  const shouldReduceMotion = useReducedMotion();
   const [activeTab,    setActiveTab]    = useState(1);   // 0=Cal 1=Engine 2=Radar
   const [hoveredDay,   setHoveredDay]   = useState<number | null>(null);
   const [generating,   setGenerating]   = useState(false);
@@ -147,7 +148,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
       if (!innerGlowRef.current) return;
       const x = glowX.get() * 100;
       const y = glowY.get() * 100;
-      const color = isDark ? "rgba(196,168,130,0.07)" : "rgba(163,138,112,0.06)";
+      const color = isDark ? "rgba(255,170,110,0.08)" : "rgba(251,113,17,0.07)";
       innerGlowRef.current.style.background =
         `radial-gradient(300px circle at ${x}% ${y}%, ${color}, transparent 60%)`;
     };
@@ -156,21 +157,23 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
     return () => { unsubX(); unsubY(); };
   }, [glowX, glowY, isDark]);
 
-  const win      = isDark ? "#141210"                  : "white";
-  const winBrd   = isDark ? "#2E2922"                  : "#EAEAEC";
-  const hdrBg    = isDark ? "#1C1916"                  : "#F5F5F4";
-  const sideBg   = isDark ? "#181512"                  : "#F7F6F4";
-  const cardBg   = isDark ? "#1C1916"                  : "#F9F8F6";
-  const cardBrd  = isDark ? "#2E2922"                  : "#EAEAEC";
-  const txtPri   = isDark ? "#F2EDE8"                  : "#171717";
-  const txtSoft  = isDark ? "rgba(242,237,232,0.65)"   : "#525252";
-  const txtMuted = isDark ? "rgba(242,237,232,0.35)"   : "#9CA3AF";
-  const brand    = isDark ? "#C4A882"                  : "#A38A70";
-  const brandDim = isDark ? "rgba(196,168,130,0.12)"   : "rgba(163,138,112,0.09)";
-  const brandBrd = isDark ? "rgba(196,168,130,0.28)"   : "rgba(163,138,112,0.22)";
+  // Same neutral family and orange as the landing tokens (globals.css, .landing).
+  const win      = isDark ? "#12151A"                  : "#FFFFFF";
+  const winBrd   = isDark ? "#262A31"                  : "#E3E6EA";
+  const hdrBg    = isDark ? "#171A20"                  : "#F4F6F8";
+  const sideBg   = isDark ? "#14171C"                  : "#F7F8FA";
+  const cardBg   = isDark ? "#181B21"                  : "#F9FAFB";
+  const cardBrd  = isDark ? "#262A31"                  : "#E3E6EA";
+  const txtPri   = isDark ? "#EEF0F3"                  : "#111419";
+  const txtSoft  = isDark ? "rgba(238,240,243,0.68)"   : "#4A4F57";
+  const txtMuted = isDark ? "rgba(238,240,243,0.42)"   : "#7A808A";
+  const brand    = isDark ? "#FFAA6E"                  : "#FB7111";
+  const onBrand  = isDark ? "#0C0E12"                  : "#111419";
+  const brandDim = isDark ? "rgba(255,170,110,0.12)"   : "rgba(251,113,17,0.10)";
+  const brandBrd = isDark ? "rgba(255,170,110,0.30)"   : "rgba(251,113,17,0.30)";
   const green    = "#7A8B76";
   const trackBg  = isDark ? "rgba(255,255,255,0.06)"   : "rgba(0,0,0,0.06)";
-  const navAct   = isDark ? "rgba(196,168,130,0.14)"   : "rgba(163,138,112,0.1)";
+  const navAct   = isDark ? "rgba(255,170,110,0.14)"   : "rgba(251,113,17,0.12)";
 
   const filteredTrends = activeSource === 0
     ? TRENDS
@@ -184,7 +187,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
 
   return (
     <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 52, scale: 0.95 }}
+      initial={{ opacity: 0, y: 52, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 1.1, delay: 0.45, ease: EASE }}
       className="relative w-full"
@@ -194,32 +197,14 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
         mouseY.set((e.clientY - rect.top)  / rect.height);
       }}
     >
-      {/* Ambient glow that tracks mouse */}
       <motion.div
-        className="absolute -inset-8 rounded-3xl pointer-events-none"
-        style={{
-          background: isDark
-            ? "radial-gradient(ellipse at 50% 55%, rgba(196,168,130,0.09) 0%, transparent 60%)"
-            : "radial-gradient(ellipse at 50% 55%, rgba(163,138,112,0.07) 0%, transparent 60%)",
-        }}
-      />
-
-      <motion.div
-        className="relative rounded-2xl overflow-hidden select-none"
-        style={{
-          border: `1px solid ${winBrd}`,
-          background: win,
-          boxShadow: isDark
-            ? "0 32px 72px rgba(0,0,0,0.5), 0 4px 20px rgba(0,0,0,0.35)"
-            : "0 32px 72px rgba(0,0,0,0.1), 0 4px 20px rgba(0,0,0,0.06)",
-        }}
-        whileHover={{ scale: 1.005 }}
-        transition={{ duration: 0.3 }}
+        className="l-window-frame relative overflow-hidden select-none"
+        style={{ background: win }}
       >
-        {/* Inner glow follows cursor */}
+        {/* Inner light follows the cursor across the window */}
         <div
           ref={innerGlowRef}
-          className="absolute inset-0 z-0 pointer-events-none rounded-2xl"
+          className="absolute inset-0 z-0 pointer-events-none"
         />
 
         {/* ── Title bar ── */}
@@ -263,7 +248,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
             <div className="flex items-center justify-center py-3" style={{ borderBottom: `1px solid ${winBrd}` }}>
               <motion.div
                 className="w-7 h-7 rounded-lg flex items-center justify-center text-[9px] font-black tracking-tight"
-                style={{ background: `linear-gradient(135deg, ${brand}, ${green})`, color: isDark ? "#0C0B09" : "white" }}
+                style={{ background: `linear-gradient(135deg, ${brand}, ${green})`, color: onBrand }}
                 whileHover={{ scale: 1.1, rotate: 5 }}
                 transition={{ duration: 0.2 }}
               >IT</motion.div>
@@ -312,7 +297,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                     key={i}
                     className="relative w-7 h-7 rounded-full flex items-center justify-center text-[8px] font-bold cursor-pointer"
                     style={{
-                      background: acc.connected ? acc.color : isDark ? "#2E2922" : "#E5E7EB",
+                      background: acc.connected ? acc.color : isDark ? "#262A31" : "#E3E6EA",
                       color: acc.connected ? "white" : txtMuted,
                       opacity: acc.connected ? 1 : 0.45,
                     }}
@@ -331,7 +316,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                     ) : (
                       <span
                         className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full flex items-center justify-center text-[7px] font-bold"
-                        style={{ background: isDark ? "#3D3730" : "#D1D5DB", color: txtMuted, border: `1.5px solid ${win}` }}
+                        style={{ background: isDark ? "#353A42" : "#D3D7DD", color: txtMuted, border: `1.5px solid ${win}` }}
                       >+</span>
                     )}
                   </motion.div>
@@ -417,7 +402,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                                 onMouseLeave={() => setHoveredDay(null)}
                               >
                                 <span className="text-[9px] font-medium"
-                                  style={{ color: isToday ? (isDark ? "#0C0B09" : "white") : txtSoft }}>{num}</span>
+                                  style={{ color: isToday ? onBrand : txtSoft }}>{num}</span>
                                 {posts && (
                                   <div className="flex gap-[2px] mt-0.5">
                                     {posts.slice(0,2).map((p,pi) => (
@@ -486,7 +471,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                         ))}
                         <motion.button
                           className="ml-1 px-2.5 py-1 rounded-lg text-[8.5px] font-bold flex items-center gap-1"
-                          style={{ background: brand, color: isDark ? "#0C0B09" : "white" }}
+                          style={{ background: brand, color: onBrand }}
                           whileHover={{ scale: 1.06, y: -1 }} whileTap={{ scale: 0.95 }}
                           onClick={handleRepurpose}
                         >
@@ -594,7 +579,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                             className="px-1.5 py-0.5 rounded-full text-[7.5px] font-semibold"
                             style={{
                               background: activeSource === i ? brand : "transparent",
-                              color: activeSource === i ? (isDark ? "#0C0B09" : "white") : txtMuted,
+                              color: activeSource === i ? onBrand : txtMuted,
                               border: `1px solid ${activeSource === i ? brand : cardBrd}`,
                             }}
                             whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.94 }}
@@ -658,7 +643,7 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
                       style={{ background: brandDim, border: `1px solid ${brandBrd}` }}>
                       <span style={{ color: brand }} className="text-[10px]">✦</span>
                       <span className="text-[9px]" style={{ color: txtSoft }}>
-                        <span style={{ color: brand }} className="font-semibold">#AITools</span> peaking —{" "}
+                        <span style={{ color: brand }} className="font-semibold">#AITools</span> peaking -{" "}
                         create now for <span style={{ color: txtPri }} className="font-semibold">3.2× avg reach</span>
                       </span>
                     </motion.div>
@@ -676,143 +661,71 @@ function DashboardMockup({ isDark }: { isDark: boolean }) {
 
 /* ─── Hero ────────────────────────────────────────────────────────────────── */
 export default function Hero() {
-  const shouldReduceMotion = useReducedMotion();
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const typed  = useTypewriter(WORDS);
+  const root   = useRef<HTMLElement>(null);
 
-  const heroText     = isDark ? "#F2EDE8"                   : "#171717";
-  const descColor    = isDark ? "rgba(242,237,232,0.5)"     : "#737373";
-  const secBtnColor  = isDark ? "rgba(242,237,232,0.6)"     : "#525252";
-  const secBtnBorder = isDark ? "#2E2922"                   : "#EAEAEC";
-  const secBtnHover  = isDark ? "#2E2922"                   : "#D4D4D4";
-  const secBtnHoverBg= isDark ? "#1C1916"                   : "#F5F5F4";
-  const avatarBorder = isDark ? "#141210"                   : "#F9F8F6";
-  const socialCount  = isDark ? "#F2EDE8"                   : "#525252";
-  const socialMuted  = isDark ? "rgba(242,237,232,0.4)"     : "#a3a3a3";
-  const ctaBg        = isDark ? "linear-gradient(135deg, #C4A882 0%, #A38A70 100%)" : "#0F172A";
-  const ctaColor     = isDark ? "#0C0B09"                   : "white";
+  useLandingScene(root, ({ isDesktop }) => {
+    // Intro: the static headline line rises out of its mask once.
+    const title = root.current?.querySelector("[data-hero-static]");
+    if (title) {
+      const split = SplitText.create(title, { type: "lines", mask: "lines", linesClass: "l-split-line" });
+      gsap.from(split.lines, { yPercent: 105, duration: 1.2, ease: "expo.out", stagger: 0.08, delay: 0.1 });
+    }
+    gsap.from("[data-hero-fade]", { opacity: 0, y: 24, duration: 1, ease: "expo.out", stagger: 0.08, delay: 0.35 });
+
+    // Scroll: copy drifts up and dissolves while the window rises and opens to full width.
+    gsap.timeline({
+      scrollTrigger: { trigger: root.current, start: "top top", end: "bottom 35%", scrub: true },
+    })
+      .to("[data-hero-copy]", { yPercent: -28, opacity: 0, ease: "none" }, 0)
+      .fromTo(
+        "[data-hero-window]",
+        { scale: isDesktop ? 0.84 : 0.94, y: isDesktop ? 80 : 24 },
+        { scale: 1, y: isDesktop ? -60 : -16, ease: "none" },
+        0,
+      );
+  });
 
   return (
-    <section
-      className="relative min-h-screen flex items-center pt-20 pb-16 overflow-hidden"
-      style={{ background: isDark ? "#0C0B09" : "#F9F8F6" }}
-    >
-      <motion.div
-        className="absolute top-[-10%] left-[-5%] w-[700px] h-[700px] rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(163,138,112,0.22) 0%, transparent 65%)" }}
-        animate={{ x: [0, 40, -20, 0], y: [0, -40, 24, 0] }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute bottom-[-5%] right-[-5%] w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(122,139,118,0.18) 0%, transparent 65%)" }}
-        animate={{ x: [0, -30, 15, 0], y: [0, 30, -20, 0] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-      />
+    <section ref={root} className="relative z-[1] pt-[calc(64px+28px)] pb-12 md:pt-[calc(64px+6vh)] md:pb-[9vh]">
+      <div data-hero-copy className="l-shell">
+        <div data-hero-fade className="flex items-start justify-between gap-6">
+          <p className="t-xs">
+            <span className="t-accent">[●]</span> Early access open
+          </p>
+        </div>
 
+        <h1 className="t-xl mt-10 md:mt-[7vh]">
+          <span className="sr-only">AI that masters content strategy, every post, your audience and your growth</span>
+          <span data-hero-static aria-hidden="true" className="block">AI that masters</span>
+          <span aria-hidden="true" className="block t-accent min-h-[0.84em] whitespace-nowrap max-sm:text-[12.4vw]">
+            {typed}
+            <span className="cursor-blink" aria-hidden="true">_</span>
+          </span>
+        </h1>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 w-full">
-        <div className="grid lg:grid-cols-[1fr_1.25fr] gap-10 items-center">
-
-          {/* ── Left: copy ── */}
-          <div>
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="flex items-center gap-2.5 mb-7"
-            >
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full"
-                style={{ background: "rgba(163,138,112,0.08)", border: "1px solid rgba(163,138,112,0.2)" }}>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#A38A70] live-dot animate-pulse" />
-                <span className="text-[11px] font-semibold tracking-wider uppercase" style={{ color: "#8B6F52" }}>
-                  Early Access Open
-                </span>
-              </div>
-            </motion.div>
-
-            <motion.h1
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08, ease: EASE }}
-              className="text-[32px] sm:text-[46px] lg:text-[62px] font-bold tracking-[-0.035em] leading-[1.05] mb-2"
-              style={{ color: heroText }}
-            >AI that masters</motion.h1>
-
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.14, ease: EASE }}
-              className="text-[32px] sm:text-[46px] lg:text-[62px] font-bold tracking-[-0.035em] leading-[1.05] mb-7"
-              style={{ minHeight: "1.1em", color: isDark ? "#C4A882" : "#8B6F52" }}
-            >
-              {typed}
-              <span className="cursor-blink" style={{ color: isDark ? "#C4A882" : "#A38A70" }}>|</span>
-            </motion.div>
-
-            <motion.p
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.22, ease: EASE }}
-              className="text-[15px] sm:text-[17px] leading-[1.78] max-w-full sm:max-w-[460px] mb-9"
-              style={{ color: descColor }}
-            >
-              Iterra is the AI content strategy engine that analyzes your audience, predicts trending topics, and fills your calendar so you can focus on creating.
-            </motion.p>
-
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.3, ease: EASE }}
-              className="flex flex-col sm:flex-row gap-3 mb-10"
-            >
-              <motion.a href="#waitlist"
-                className="btn-glow inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg text-[14.5px] font-semibold"
-                style={{ background: ctaBg, color: ctaColor }}
-                whileHover={{ y: -2, scale: 1.02 }} whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.18 }}
-              >
-                Join the Waitlist
-                <motion.span animate={{ x: [0, 3, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}>
-                  <ArrowRight className="w-4 h-4" />
-                </motion.span>
-              </motion.a>
-              <a href="/demo"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-[14.5px] font-medium transition-all duration-200"
-                style={{ color: secBtnColor, border: `1px solid ${secBtnBorder}` }}
-                onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = secBtnHover; (e.currentTarget as HTMLAnchorElement).style.background = secBtnHoverBg; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = secBtnBorder; (e.currentTarget as HTMLAnchorElement).style.background = "rgba(0,0,0,0)"; }}
-              >Explore the demo</a>
-            </motion.div>
-
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.45 }}
-              className="flex items-center gap-3"
-            >
-              <div className="flex -space-x-2">
-                {["AM","PK","JL","SR","MO"].map((init,i) => (
-                  <motion.div key={i}
-                    className="w-7 h-7 rounded-full border-2 flex items-center justify-center text-[9px] font-bold text-white"
-                    style={{ borderColor: avatarBorder, background: i%2===0 ? "linear-gradient(135deg,#0F172A,#A38A70)" : "linear-gradient(135deg,#7A8B76,#0F172A)" }}
-                    whileHover={{ scale: 1.15, zIndex: 10 }}
-                    transition={{ duration: 0.15 }}
-                  >{init}</motion.div>
-                ))}
-              </div>
-              <p className="text-[12px]" style={{ color: socialMuted }}>
-                <span className="font-medium" style={{ color: socialCount }}>Founding creators</span> joining the waitlist now
-              </p>
-            </motion.div>
+        <div className="l-grid mt-8 md:mt-[6vh] items-end gap-y-6">
+          <p data-hero-fade className="t-s t-measure col-span-12 md:col-span-4">
+            <strong>Ittera</strong> reads your audience, spots trends early and fills your calendar. You focus on creating.
+          </p>
+          <div data-hero-fade className="col-span-12 md:col-start-7 md:col-span-6 flex flex-wrap gap-3 md:justify-end">
+            <a href="#waitlist" className="l-btn l-btn--solid">
+              Join the waitlist <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a href="/demo" className="l-btn">Explore the demo</a>
           </div>
+        </div>
+        <p data-hero-fade className="t-xs mt-6 t-faint">Founding creators are joining the waitlist now</p>
+      </div>
 
-          {/* ── Right: dashboard ── */}
-          <div className="relative">
+      <div className="l-shell mt-10 md:mt-[7vh]">
+        <div data-hero-window className="origin-top will-change-transform">
+          {/* Same markup on server and client; framer skips transforms for reduced-motion users. */}
+          <MotionConfig reducedMotion="user">
             <DashboardMockup isDark={isDark} />
-          </div>
-
+          </MotionConfig>
         </div>
       </div>
     </section>

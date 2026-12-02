@@ -1,5 +1,5 @@
 /**
- * useStorage hook — manages storage state and operations.
+ * useStorage hook - manages storage state and operations.
  *
  * Provides:
  * - Storage connection status

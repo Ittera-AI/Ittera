@@ -24,7 +24,7 @@ _ENV_FILES = (
 
 
 class Settings(BaseSettings):
-    # Database — defaults to SQLite so it works locally with zero setup
+    # Database - defaults to SQLite so it works locally with zero setup
     # Switch to postgresql://user:pass@host/db for production
     DATABASE_URL: str = "sqlite:///./iterra.db"
 
@@ -74,7 +74,7 @@ class Settings(BaseSettings):
     INSTAGRAM_APP_ID: str = ""
     INSTAGRAM_APP_SECRET: str = ""
     INSTAGRAM_REDIRECT_URI: str = "http://localhost:8000/api/v1/connect/instagram/callback"
-    # Admin access — comma-separated list of emails that can use /admin/ endpoints
+    # Admin access - comma-separated list of emails that can use /admin/ endpoints
     ADMIN_EMAILS: str = ""
     FRONTEND_URL: str = "http://localhost:3000"
     WAITLIST_TOTAL_SEATS: int = 100
@@ -86,7 +86,7 @@ class Settings(BaseSettings):
     MAIL_FROM: str = ""
     REPLY_TO_EMAIL: str = ""
 
-    # Supabase — used by the backend to verify Supabase-issued JWTs
+    # Supabase - used by the backend to verify Supabase-issued JWTs
     # Find this in: Supabase Dashboard → Project Settings → API → JWT Settings → JWT Secret
     SUPABASE_JWT_SECRET: str = ""
     SUPABASE_URL: str = ""
@@ -114,16 +114,16 @@ class Settings(BaseSettings):
     # Self-learning content loop (orchestrator gating + post-publish pull cadence).
     # Disabled by default in dev; enabled in prod via env. The pull delays are the
     # fixed positive post-publish windows (seconds) at which metrics are pulled and
-    # the post is auto-analyzed — defaults to 1h / 24h / 72h.
+    # the post is auto-analyzed - defaults to 1h / 24h / 72h.
     ENABLE_LEARNING_LOOP: bool = False
     LEARNING_LOOP_PULL_DELAYS: List[int] = [3600, 86400, 259200]
 
     # App
     ENVIRONMENT: str = "development"
-    # Include 127.0.0.1 — browsers treat it as a different origin than localhost.
+    # Include 127.0.0.1 - browsers treat it as a different origin than localhost.
     ALLOWED_ORIGINS: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
-    # Rate limiting — Redis-backed sliding window enforced per client IP per tier.
+    # Rate limiting - Redis-backed sliding window enforced per client IP per tier.
     # Limits hold across processes/replicas because the window lives in Redis
     # (REDIS_URL). Authentication routes get a stricter limit than general routes
     # so credentials cannot be brute-forced. All values are configurable via env.
@@ -136,6 +136,11 @@ class Settings(BaseSettings):
     RATE_LIMIT_AUTH_WINDOW_SECONDS: int = 60
     # Requests whose path starts with this prefix are limited by the auth tier.
     RATE_LIMIT_AUTH_PATH_PREFIX: str = "/api/v1/auth"
+    # Public waitlist sign-ups (POST only): each one can send an email, so keep a
+    # tight per-IP budget to stop the form being used to mail-bomb strangers.
+    RATE_LIMIT_WAITLIST_JOIN_MAX_REQUESTS: int = 5
+    RATE_LIMIT_WAITLIST_JOIN_WINDOW_SECONDS: int = 600
+    RATE_LIMIT_WAITLIST_JOIN_PATH: str = "/api/v1/waitlist"
 
     model_config = SettingsConfigDict(
         env_file=tuple(str(p) for p in _ENV_FILES),

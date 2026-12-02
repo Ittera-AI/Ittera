@@ -1,9 +1,9 @@
-# Iterra — AI Content Strategy Engine
+# Iterra - AI Content Strategy Engine
 
 > Stop guessing. Start strategizing.
 
 Iterra is an AI-powered content strategy platform that guides the full content
-lifecycle — from trend detection and planning through creation, performance
+lifecycle - from trend detection and planning through creation, performance
 analysis, and iterative improvement. It is not another AI writing tool. It is
 an intelligent system that acts as a content strategist.
 
@@ -16,7 +16,7 @@ entirely unsolved. Creators regularly struggle with the same questions:
 
 - What should I post next?
 - When should I post, and on which platform?
-- Why did that post perform well — or poorly?
+- Why did that post perform well - or poorly?
 - How do I spot a trend before it's saturated?
 
 The result is inconsistent growth, wasted creative effort, and burnout. Iterra
@@ -45,9 +45,9 @@ a creator's niche, audience, platform behavior, and historical engagement. Tells
 you what to post, where to post it, when, and why.
 
 ### Content Repurposing Engine
-Converts one core idea into multiple platform-optimised versions — LinkedIn
+Converts one core idea into multiple platform-optimised versions - LinkedIn
 thought leadership, Twitter threads, Instagram carousel outlines, short-form
-video scripts — without manual rewriting.
+video scripts - without manual rewriting.
 
 ### AI Engagement Coach
 Analyzes posts at a deeper level than metrics: hook strength, emotional tone,
@@ -77,7 +77,7 @@ engage with trends early.
 
 ## Repository Structure
 
-This is a **monorepo** — all services live in one repository, separated by
+This is a **monorepo** - all services live in one repository, separated by
 top-level folder. One `git clone`, one `docker-compose up`, one PR queue.
 
 ```
@@ -88,7 +88,7 @@ iterra/
 │   └── api/                  # FastAPI backend
 │
 ├── packages/
-│   ├── ai-engine/            # Core AI modules — importable as iterra_ai
+│   ├── ai-engine/            # Core AI modules - importable as iterra_ai
 │   └── shared-types/         # Auto-generated TypeScript types from OpenAPI
 │
 ├── workers/
@@ -116,7 +116,7 @@ iterra/
 │   └── gen_types.sh          # Regenerate shared-types from OpenAPI
 │
 ├── .env.example              # Environment variable template
-├── docker-compose.yml        # Local dev — all services together
+├── docker-compose.yml        # Local dev - all services together
 ├── Makefile                  # Common commands
 └── CLAUDE.md                 # AI coding assistant context and agent personas
 ```
@@ -235,7 +235,7 @@ Key variables:
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string |
 | `REDIS_URL` | Redis connection string |
-| `SECRET_KEY` | JWT signing secret — generate a strong random string |
+| `SECRET_KEY` | JWT signing secret - generate a strong random string |
 | `OPENAI_API_KEY` | OpenAI API key for all AI modules |
 | `ENVIRONMENT` | `development`, `staging`, or `production` |
 | `ALLOWED_ORIGINS` | Comma-separated list of allowed CORS origins |
@@ -266,14 +266,14 @@ This means zero network overhead between the API and the AI layer during
 development, no second service to manage, and a clean module interface enforced
 by Python imports rather than HTTP contracts. When usage grows and the AI
 workload needs dedicated infrastructure, it can be extracted into a standalone
-service — but that is a scaling problem for later.
+service - but that is a scaling problem for later.
 
 ### Why `shared-types/`?
 
 The backend's Pydantic schemas are the single source of truth for the API
 contract. Running `make types` exports the FastAPI OpenAPI spec and generates
 TypeScript types into `packages/shared-types/`. The frontend imports all API
-types from there. This eliminates the entire class of type drift bugs — where
+types from there. This eliminates the entire class of type drift bugs - where
 the backend returns one shape and the frontend expects another.
 
 ---
@@ -331,7 +331,7 @@ Router  →  Service  →  AI Engine / Database
 ### PR Rules
 
 - Every PR must reference a GitHub Issue.
-- CI must be green before merge — no exceptions.
+- CI must be green before merge - no exceptions.
 - Keep PRs under 400 lines changed where possible.
 - All merges to `develop` are squash merges for a clean linear history.
 - `CODEOWNERS` automatically assigns the right reviewer for each folder.
@@ -385,4 +385,4 @@ ADR in `docs/adr/` before writing code, and get agreement from the team first.
 
 ## License
 
-Private — all rights reserved. Not open source.
+Private - all rights reserved. Not open source.

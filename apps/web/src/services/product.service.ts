@@ -62,7 +62,7 @@ export interface SocialConnectionStatus {
   posting_ready?: boolean;
   read_sync_ready?: boolean;
   reconnect_required?: boolean;
-  // Legacy aliases (deprecated) — kept for back-compat with older API builds.
+  // Legacy aliases (deprecated) - kept for back-compat with older API builds.
   username?: string | null;
   last_synced?: string | null;
 }

@@ -4,9 +4,13 @@ Routes: /api/v1/social/*
 All logic delegated to social_service. Routers are thin HTTP handlers only.
 """
 
+import hashlib
+import logging
+import re
+import secrets
 from typing import TYPE_CHECKING
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 from starlette.responses import RedirectResponse
@@ -32,11 +36,38 @@ from app.schemas.social import (
     TwitterTierUpdateResponse,
 )
 from app.services import social_service
+from app.services.connect_state_store import (
+    ConnectStateStoreError,
+    bind_drive_state,
+    take_matching_drive_state,
+)
 
 if TYPE_CHECKING:
     from app.models.social_connection import SocialConnection
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+
+_DRIVE_NONCE_COOKIE = "ittera_drive_oauth_nonce"
+_DRIVE_CALLBACK_PATH = "/api/v1/social/callback/google-drive"
+_DRIVE_STATE_PATTERN = re.compile(r"^[A-Za-z0-9_-]{43}$")
+_DRIVE_COOKIE_MAX_AGE = 600
+
+
+def _drive_redirect(reason: str | None = None) -> RedirectResponse:
+    suffix = "drive=connected" if reason is None else f"drive=error&reason={reason}"
+    response = RedirectResponse(
+        url=f"{settings.FRONTEND_URL.rstrip('/')}/dashboard?{suffix}",
+        status_code=302,
+    )
+    response.delete_cookie(
+        _DRIVE_NONCE_COOKIE,
+        path=_DRIVE_CALLBACK_PATH,
+        httponly=True,
+        secure=settings.ENVIRONMENT in {"staging", "production"},
+        samesite="lax",
+    )
+    return response
 
 
 # ── LinkedIn OAuth (connect for posting / publishing) ────────────────────────
@@ -60,22 +91,69 @@ async def linkedin_callback(
 # ── Google Drive OAuth ───────────────────────────────────────────────────────
 
 @router.get("/connect/google-drive", response_model=OAuthConnectResponse)
-async def connect_google_drive(current_user: User = Depends(get_current_user)):
-    url = social_service.build_google_drive_oauth_url(user_id=str(current_user.id))
+async def connect_google_drive(
+    response: Response,
+    current_user: User = Depends(get_current_user),
+):
+    state = secrets.token_urlsafe(32)
+    nonce = secrets.token_urlsafe(32)
+    nonce_digest = hashlib.sha256(nonce.encode("ascii")).hexdigest()
+    try:
+        bind_drive_state(state, str(current_user.id), nonce_digest)
+    except ConnectStateStoreError as exc:
+        logger.warning("Drive OAuth state store unavailable during start")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Connection state is temporarily unavailable. Please try again.",
+        ) from exc
+
+    response.set_cookie(
+        _DRIVE_NONCE_COOKIE,
+        nonce,
+        max_age=_DRIVE_COOKIE_MAX_AGE,
+        httponly=True,
+        secure=settings.ENVIRONMENT in {"staging", "production"},
+        samesite="lax",
+        path=_DRIVE_CALLBACK_PATH,
+    )
+    url = social_service.build_google_drive_oauth_url(state=state)
     return OAuthConnectResponse(authorization_url=url)
 
 
 @router.get("/callback/google-drive")
 async def google_drive_callback(
-    code: str = Query(...),
-    state: str = Query(...),  # user_id passed as state
+    code: str | None = Query(None),
+    state: str | None = Query(None),
+    browser_nonce: str | None = Cookie(None, alias=_DRIVE_NONCE_COOKIE),
     db: Session = Depends(get_db),
 ):
-    await social_service.handle_google_drive_callback(db, code=code, user_id=state)
-    return RedirectResponse(
-        url=f"{settings.FRONTEND_URL}/dashboard?drive=connected",
-        status_code=302,
-    )
+    if not isinstance(code, str) or not code.strip() or len(code) > 4096:
+        return _drive_redirect("invalid_request")
+    if (
+        not isinstance(state, str)
+        or _DRIVE_STATE_PATTERN.fullmatch(state) is None
+        or not isinstance(browser_nonce, str)
+        or _DRIVE_STATE_PATTERN.fullmatch(browser_nonce) is None
+    ):
+        return _drive_redirect("invalid_state")
+
+    nonce_digest = hashlib.sha256(browser_nonce.encode("ascii")).hexdigest()
+    try:
+        user_id = take_matching_drive_state(state, nonce_digest)
+    except ConnectStateStoreError:
+        logger.warning("Drive OAuth state store unavailable during callback")
+        return _drive_redirect("state_store_unavailable")
+    if not user_id:
+        return _drive_redirect("invalid_state")
+
+    try:
+        await social_service.handle_google_drive_callback(
+            db, code=code, user_id=user_id
+        )
+    except Exception as exc:
+        logger.warning("Drive OAuth provider completion failed: %s", type(exc).__name__)
+        return _drive_redirect("provider_failed")
+    return _drive_redirect()
 
 
 # ── LinkedIn credentials (for scraper) ───────────────────────────────────────

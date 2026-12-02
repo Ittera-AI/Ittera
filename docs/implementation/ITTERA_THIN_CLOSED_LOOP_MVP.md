@@ -9,6 +9,8 @@
 **MVP objective:** Prove one safe, real-data, evidence-backed content-improvement loop  
 **Release restriction:** Customer-account publishing and a public pilot remain disabled until an independent review covers tenancy, migrations, OAuth, Temporal, and publishing reliability.
 
+**Execution companion:** `ITTERA_SINGLE_OWNER_EXECUTION_PLAN.md` is the repository's only active execution-governance plan. This document remains the architecture source of truth; the companion sequences one active package, one migration reservation, contract freezes, and independent reviewer gates.
+
 ## Problem Statement
 
 Ittera should reduce the time creators and organizations spend determining why content underperforms. It must connect verified identity and brand context, real signals, content creation, approval, reliable publication, immutable measurement, evidence-backed learning, and improved later recommendations.

@@ -1,3 +1,19 @@
+from datetime import datetime, timedelta, timezone
+from unittest.mock import AsyncMock
+
+import pytest
+from jose import jwt
+
+from app.config import settings
+from app.core.token_claims import (
+    ACCESS_TOKEN_AUDIENCE,
+    ACCESS_TOKEN_TYPE,
+    issue_access_token,
+    issue_connect_state,
+    issue_login_state,
+)
+
+
 def test_health_check(client):
     response = client.get("/health")
     assert response.status_code == 200
@@ -93,3 +109,111 @@ def test_complete_onboarding(client):
     assert response.status_code == 200
     assert response.json()["onboarding_complete"] is True
     assert response.json()["niche"] == "AI operations"
+
+
+def test_login_access_token_has_exact_class_claims(client):
+    client.post(
+        "/api/v1/auth/register",
+        json={"email": "claims@example.com", "password": "secret", "name": "Claims"},
+    )
+    token = client.post(
+        "/api/v1/auth/login",
+        json={"email": "claims@example.com", "password": "secret"},
+    ).json()["access_token"]
+
+    payload = jwt.decode(
+        token,
+        settings.SECRET_KEY,
+        algorithms=[settings.ALGORITHM],
+        audience=ACCESS_TOKEN_AUDIENCE,
+    )
+    assert payload["aud"] == ACCESS_TOKEN_AUDIENCE
+    assert payload["typ"] == ACCESS_TOKEN_TYPE
+    assert payload["sub"]
+    assert isinstance(payload["iat"], int)
+
+
+@pytest.mark.parametrize(
+    "token_kind",
+    [
+        "untyped",
+        "wrong-audience",
+        "audience-list",
+        "wrong-type",
+        "expired",
+        "missing-subject",
+        "empty-subject",
+        "login-state",
+        "connect-state",
+    ],
+)
+def test_me_rejects_invalid_or_wrong_class_local_tokens_without_supabase_fallback(
+    client, monkeypatch, token_kind: str
+):
+    registered = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": f"{token_kind}@example.com",
+            "password": "secret",
+            "name": "Token Class",
+        },
+    ).json()
+    user_id = registered["id"]
+    now = datetime.now(timezone.utc)
+    base = {
+        "sub": user_id,
+        "aud": ACCESS_TOKEN_AUDIENCE,
+        "typ": ACCESS_TOKEN_TYPE,
+        "iat": now,
+        "exp": now + timedelta(minutes=10),
+    }
+    if token_kind == "untyped":
+        payload = {"sub": user_id, "exp": now + timedelta(minutes=10)}
+        token = jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    elif token_kind == "wrong-audience":
+        token = jwt.encode(
+            {**base, "aud": "other-api"},
+            settings.SECRET_KEY,
+            algorithm=settings.ALGORITHM,
+        )
+    elif token_kind == "audience-list":
+        token = jwt.encode(
+            {**base, "aud": [ACCESS_TOKEN_AUDIENCE]},
+            settings.SECRET_KEY,
+            algorithm=settings.ALGORITHM,
+        )
+    elif token_kind == "wrong-type":
+        token = jwt.encode(
+            {**base, "typ": "oauth-login-state"},
+            settings.SECRET_KEY,
+            algorithm=settings.ALGORITHM,
+        )
+    elif token_kind == "expired":
+        token = issue_access_token(user_id, now - timedelta(seconds=1))
+    elif token_kind == "missing-subject":
+        payload = dict(base)
+        payload.pop("sub")
+        token = jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    elif token_kind == "empty-subject":
+        token = jwt.encode(
+            {**base, "sub": "  "},
+            settings.SECRET_KEY,
+            algorithm=settings.ALGORITHM,
+        )
+    elif token_kind == "login-state":
+        token = issue_login_state(
+            "google_oauth", "nonce", now + timedelta(minutes=10)
+        )
+    else:
+        token = issue_connect_state(
+            user_id, "linkedin", now + timedelta(minutes=10)
+        )
+
+    fallback = AsyncMock(return_value=None)
+    monkeypatch.setattr("app.dependencies.auth._fetch_supabase_user", fallback)
+    response = client.get(
+        "/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 401
+    fallback.assert_not_awaited()

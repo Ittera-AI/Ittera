@@ -1,5 +1,5 @@
 """
-LinkedIn scrape task — syncs real posts (with mock fallback) and chains to
+LinkedIn scrape task - syncs real posts (with mock fallback) and chains to
 brand profile analysis when enough posts are available.
 
 Flow:
@@ -75,7 +75,7 @@ def scrape_linkedin_posts(self, user_id: str) -> dict:
                 "message": "User not found",
             }
 
-        # sync_real_posts is async — run it via asyncio.run() (Python 3.10+ safe)
+        # sync_real_posts is async - run it via asyncio.run() (Python 3.10+ safe)
         result = asyncio.run(
             linkedin_service.sync_real_posts(db, user)
         )

@@ -1,4 +1,4 @@
-.PHONY: dev stop test migrate types lint seed help
+.PHONY: dev stop test migrate types lint seed email-test help
 
 # Default target
 help:
@@ -9,6 +9,7 @@ help:
 	@echo "  make test     Run all tests (pytest + vitest)"
 	@echo "  make migrate  Run Alembic migrations"
 	@echo "  make types    Regenerate TypeScript types from OpenAPI"
+	@echo "  make email-test TO=you@example.com  Send a test waitlist email"
 	@echo "  make lint     Lint Python (ruff) and TypeScript (eslint)"
 	@echo "  make seed     Seed database with sample data"
 
@@ -30,6 +31,10 @@ test:
 
 migrate:
 	docker-compose exec api alembic upgrade head
+
+email-test:
+	@test -n "$(TO)" || (echo "Usage: make email-test TO=you@example.com" && exit 2)
+	python scripts/send_test_email.py $(TO)
 
 types:
 	bash scripts/gen_types.sh

@@ -31,7 +31,7 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-/** Isolated draft state keyed by profile version — avoids syncing via effects. */
+/** Isolated draft state keyed by profile version - avoids syncing via effects. */
 function BrandProfileSection({
   initialProfile,
   isConfirmed,
@@ -65,7 +65,7 @@ function BrandProfileSection({
           />
           <p className="text-xs font-medium text-foreground">{isConfirmed ? "Voice confirmed" : "Profile not confirmed"}</p>
           {confidence > 0 ? (
-            <span className="text-[11px] text-muted-foreground">— AI confidence: {confidence}%</span>
+            <span className="text-[11px] text-muted-foreground">- AI confidence: {confidence}%</span>
           ) : null}
         </div>
         <button
@@ -305,10 +305,10 @@ export default function SettingsPage() {
         <Section title="Account Details" description="Your personal information and active plan.">
           <div className="space-y-4">
             <FieldRow label="Name">
-              <p className="text-sm font-medium text-foreground">{user?.name ?? "—"}</p>
+              <p className="text-sm font-medium text-foreground">{user?.name ?? "-"}</p>
             </FieldRow>
             <FieldRow label="Email">
-              <p className="text-sm text-muted-foreground">{user?.email ?? "—"}</p>
+              <p className="text-sm text-muted-foreground">{user?.email ?? "-"}</p>
             </FieldRow>
             <FieldRow label="Plan">
               <span

@@ -86,7 +86,7 @@ def synthesize_user_insights(
     """
     records = _build_records(db, user, platform, period_days)
     if len(records) < MIN_POSTS_FOR_SYNTHESIS:
-        # Not enough signal yet — leave any prior insight untouched.
+        # Not enough signal yet - leave any prior insight untouched.
         return None
 
     prior = get_active_insight(db, user, platform)

@@ -1,4 +1,4 @@
-# Iterra (Ittera) — Deep Forensic Analysis
+# Iterra (Ittera) - Deep Forensic Analysis
 
 > Verified against source on 2026-06-24. Where docs and code disagree, **code is the source of truth**; drift is flagged inline.
 > Legend: **[CONFIRMED]** = verified in code · **[DOCS-ONLY]** = stated in docs, not matched by code · **[UNVERIFIED]** = could not confirm.
@@ -9,15 +9,15 @@
 
 Iterra is an AI content-strategy platform that runs a closed lifecycle: **trend detection → planning → creation → performance analysis → strategy improvement**. The newest feature (`self-learning-content-loop`) closes that loop: published posts are pulled back, analyzed, synthesized into durable per-creator memory, and proven facts are promoted into the context used for the next generation.
 
-### Four core modules — current maturity
+### Four core modules - current maturity
 
 | Module | Engine | Real LLM path | Fallback | Maturity (code-verified) |
 |--------|--------|---------------|----------|--------------------------|
-| Smart Content Calendar | `CalendarEngine` | Yes (gated `USE_ITERRA_AI_CALENDAR`) | **None** — raises `EngineError`/`ParseError` | Demo: deterministic mock unless flag on |
+| Smart Content Calendar | `CalendarEngine` | Yes (gated `USE_ITERRA_AI_CALENDAR`) | **None** - raises `EngineError`/`ParseError` | Demo: deterministic mock unless flag on |
 | Content Repurposing | `RepurposeEngine` | Yes | Mock (`_mock_repurpose`) on no-key/parse-fail | Functional with mock fallback |
-| AI Engagement Coach | `EngagementCoach` | Yes | Heuristic (`_heuristic_analyze`) | Strong — full heuristic parity |
+| AI Engagement Coach | `EngagementCoach` | Yes | Heuristic (`_heuristic_analyze`) | Strong - full heuristic parity |
 | Trend Radar | `TrendRadar` | Yes | Synthetic (`_synthetic_scan`) | Functional; synthetic trends by default |
-| (loop) Insight synthesis | `InsightSynthesisEngine` | Yes | Heuristic (`_heuristic_synthesize`) | Strong — deterministic fallback |
+| (loop) Insight synthesis | `InsightSynthesisEngine` | Yes | Heuristic (`_heuristic_synthesize`) | Strong - deterministic fallback |
 
 Citations: `packages/ai-engine/iterra_ai/{calendar,repurpose,coach,radar,insight}/engine.py`; flag at `apps/api/config.py:104`.
 
@@ -30,7 +30,7 @@ Citations: `packages/ai-engine/iterra_ai/{calendar,repurpose,coach,radar,insight
 ```
 apps/api/          FastAPI backend (settings at apps/api/config.py, re-exported via app/config.py)
 apps/web/          Next.js 14 App Router, Zustand, Tailwind
-packages/ai-engine/    `iterra_ai` package — imported directly, never via HTTP
+packages/ai-engine/    `iterra_ai` package - imported directly, never via HTTP
 packages/shared-types/ generated TS types from OpenAPI
 workers/celery/    Celery + Redis jobs (app.py, beat_schedule.py, tasks/)
 infra/, docker-compose.yml, Makefile, scripts/
@@ -43,7 +43,7 @@ supabase/          Supabase auth config
 - **AI-as-package, not service [CONFIRMED]:** backend imports engines directly, e.g. `from iterra_ai import ...` (`packages/ai-engine/iterra_ai/__init__.py:3-17`). No internal HTTP between `apps/api` and `packages/ai-engine` was found.
 - **Routers → services → engine [CONFIRMED, mostly]:** routers delegate to `app/services/*`; services instantiate engines. Minor leakage noted in §10.
 
-### Request lifecycle — post analysis (representative) [CONFIRMED]
+### Request lifecycle - post analysis (representative) [CONFIRMED]
 
 ```
 POST /api/v1/analytics/analyze/{post_id}
@@ -62,7 +62,7 @@ POST /api/v1/analytics/analyze/{post_id}
 
 ---
 
-## 3. Tech stack & LLM provider — drift RESOLVED
+## 3. Tech stack & LLM provider - drift RESOLVED
 
 **The product actually runs on an OpenAI-compatible "AIML" gateway, not Anthropic.** [CONFIRMED]
 
@@ -76,11 +76,11 @@ POST /api/v1/analytics/analyze/{post_id}
                   )
   ```
 - Default model: `os.getenv("AIML_MODEL", "gpt-4o-mini")` (`base_engine.py:103-104`).
-- `core/client.py` exposes only `get_anthropic_client()` and **no engine imports it — it is dead code** (`packages/ai-engine/iterra_ai/core/client.py:6-15`).
+- `core/client.py` exposes only `get_anthropic_client()` and **no engine imports it - it is dead code** (`packages/ai-engine/iterra_ai/core/client.py:6-15`).
 - `ANTHROPIC_MODEL` (config default `claude-sonnet-4-5`, `config.py:101`) is **never referenced** in the engine package.
 - Competitive + all prediction engines construct their own `OpenAI(...)` against AIML (e.g. `competitive/engine.py:303-307`).
 
-**Drift to fix:** docstrings claim Anthropic Claude (`coach/engine.py:7,42`; `brand_profile/engine.py:1`), `ContentDraft.generation_model` defaults to `"claude-sonnet-4-5"` (`apps/api/app/models/content_draft.py`), and README/architecture docs assert Anthropic. **Reality: AIML gateway + `gpt-4o-mini`.** The Anthropic branch in `BaseEngine` (`messages.create`, lines 58-68) is latent and only activates if a non-`.chat` client is injected — not done anywhere in-repo.
+**Drift to fix:** docstrings claim Anthropic Claude (`coach/engine.py:7,42`; `brand_profile/engine.py:1`), `ContentDraft.generation_model` defaults to `"claude-sonnet-4-5"` (`apps/api/app/models/content_draft.py`), and README/architecture docs assert Anthropic. **Reality: AIML gateway + `gpt-4o-mini`.** The Anthropic branch in `BaseEngine` (`messages.create`, lines 58-68) is latent and only activates if a non-`.chat` client is injected - not done anywhere in-repo.
 
 Stack (verified from imports/config): Python 3.11+, FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2 / pydantic-settings; SQLite default / Postgres prod; Redis + Celery; Next.js 14 + TS + Tailwind + Zustand; Supabase auth.
 
@@ -101,14 +101,14 @@ Stack (verified from imports/config): Python 3.11+, FastAPI, SQLAlchemy 2.0, Ale
 | `user_contexts` | user_context.py | append-only versioned; `version`, `change_source`, `is_active` (indexed), `platform_facts` JSON |
 | `brand_profiles` | brand_profile.py | `user_id` **unique** (1:1); `profile` JSON; `drive_analysis_file_id` |
 | `content_plans` | content_plan.py | `niche` indexed; `platforms`/`slots` JSON |
-| `social_connections` | social_connection.py | tokens (encrypted conditionally — see §10); `scopes` JSON; `connection_metadata` JSON |
+| `social_connections` | social_connection.py | tokens (encrypted conditionally - see §10); `scopes` JSON; `connection_metadata` JSON |
 | `trend_snapshots` | trend_snapshot.py | **UniqueConstraint(niche)** |
 | `waitlist` | waitlist.py | email unique; `access_approved`/`approved_at`/`approved_by` |
 | `daily_analytics_snapshots`, `analytics_events` | analytics_snapshot.py | `created_at` **timezone-aware**; unique `(user_id, snapshot_date)` lives in migration, not model |
 | `persona_profiles/sources/documents/insights` | persona.py | scrape→analyze chain; naive timestamps |
 | `organizations/workspaces/competitors/approvals/predictions` (+members) | organization.py | all **timezone-aware** DateTime |
 
-**ER essentials:** User 1—* Post 1—1 PostAnalysis; User 1—* ContentDraft *—1 Post (publish bridge); User 1—* LearnedInsight (one per platform); User 1—* UserContext (one active); User 1—1 BrandProfile.
+**ER essentials:** User 1-* Post 1-1 PostAnalysis; User 1-* ContentDraft *-1 Post (publish bridge); User 1-* LearnedInsight (one per platform); User 1-* UserContext (one active); User 1-1 BrandProfile.
 
 Migration `010_self_learning_loop.py` [CONFIRMED] creates `learned_insights`, adds `content_drafts.post_id`, adds `posts.source`, with working `upgrade()` (`:21-68`) and `downgrade()` (`:71-85`).
 
@@ -118,7 +118,7 @@ Migration `010_self_learning_loop.py` [CONFIRMED] creates `learned_insights`, ad
 
 **25 routers, all mounted** in `apps/api/main.py:48-72` [CONFIRMED] (corrects an earlier audit claiming 8 unmounted): auth, onboarding, context, linkedin, brand-profile, trends, content, analytics, waitlist, users, calendar, repurpose, coach, radar, social, sync, connect (social_oauth), persona, storage, organizations, workspaces, predictions, competitors, reports, approvals.
 
-- Auth enforcement is **per-route** via `Depends(get_current_user)` (no global auth middleware — see §6).
+- Auth enforcement is **per-route** via `Depends(get_current_user)` (no global auth middleware - see §6).
 - Public routes: `/health`, `GET/POST /api/v1/waitlist`, auth register/login/logout + OAuth callbacks, OAuth `connect/*/start|callback`.
 - Admin gating only in waitlist router via `require_admin` against `ADMIN_EMAILS` (`apps/api/app/routers/waitlist.py:24-31`, endpoints `:130/:144/:162`).
 
@@ -128,9 +128,9 @@ Migration `010_self_learning_loop.py` [CONFIRMED] creates `learned_insights`, ad
 
 Dual-JWT in `apps/api/app/dependencies/auth.py`:
 
-1. **Supabase JWT** — HS256 with `SUPABASE_JWT_SECRET`, audience `"authenticated"` (`:29-43`); auto-creates a local `User` reusing the Supabase UUID (`_get_or_create_user_from_supabase`, `:54-94`).
-2. **Legacy Iterra JWT** — HS256 with `SECRET_KEY`/`ALGORITHM` (`:46-51`); issued by `/auth/login|register`, also accepted via `ittera_token` cookie.
-3. **Fallback** `_fetch_supabase_user` — calls Supabase `/auth/v1/user` when local decode fails (`:97-126`).
+1. **Supabase JWT** - HS256 with `SUPABASE_JWT_SECRET`, audience `"authenticated"` (`:29-43`); auto-creates a local `User` reusing the Supabase UUID (`_get_or_create_user_from_supabase`, `:54-94`).
+2. **Legacy Iterra JWT** - HS256 with `SECRET_KEY`/`ALGORITHM` (`:46-51`); issued by `/auth/login|register`, also accepted via `ittera_token` cookie.
+3. **Fallback** `_fetch_supabase_user` - calls Supabase `/auth/v1/user` when local decode fails (`:97-126`).
 
 `get_current_user` order: Bearer-or-cookie → Supabase decode → Supabase REST → legacy decode → 401 (`:129-169`). `AuthMiddleware` exists but is a **no-op and not registered** (`app/middleware/auth.py:11-14`; only CORS is added in `main.py:39-45`).
 
@@ -152,13 +152,13 @@ Registered in `workers/celery/app.py:11-20`: radar_scan, performance_sync, weekl
 | analytics-cleanup-monthly | compute_analytics.delete_old_snapshots | 1st 04:00 | ENABLE_ANALYTICS_TASKS | on |
 | schedule-optimization-daily | smart_scheduler.daily_schedule_optimization | 06:00 | ENABLE_SCHEDULER_TASKS | **on** |
 | insight-cycle-daily | learning_loop.run_insight_cycle_all_users | 05:00 | ENABLE_LEARNING_LOOP | off |
-| publishing-queue-every-five-minutes | publisher.process_publishing_queue | */5 min | **none (always on)** | — |
+| publishing-queue-every-five-minutes | publisher.process_publishing_queue | */5 min | **none (always on)** | - |
 
-**Registration gaps [CONFIRMED]:** `compute_analytics`, `smart_scheduler`, `data_cleanup`, `storage_sync` are **not in the Celery `include` list** yet are referenced by beat (`compute_analytics`, `smart_scheduler`) — these beat entries will fail to dispatch unless imported elsewhere. `smart_scheduler.daily_schedule_optimization` uses `@shared_task` rather than the app task decorator. `data_cleanup`/`storage_sync` have no beat entries despite docstrings.
+**Registration gaps [CONFIRMED]:** `compute_analytics`, `smart_scheduler`, `data_cleanup`, `storage_sync` are **not in the Celery `include` list** yet are referenced by beat (`compute_analytics`, `smart_scheduler`) - these beat entries will fail to dispatch unless imported elsewhere. `smart_scheduler.daily_schedule_optimization` uses `@shared_task` rather than the app task decorator. `data_cleanup`/`storage_sync` have no beat entries despite docstrings.
 
 ---
 
-## 8. The self-learning-content-loop — end-to-end
+## 8. The self-learning-content-loop - end-to-end
 
 ### Flow [CONFIRMED]
 ```
@@ -175,7 +175,7 @@ publish (content_service.publish_now OR publisher.process_publishing_queue)
 Both publish paths use `_bridge_and_enqueue_learning_loop` with retry-and-retain (`content_service.py:445-515`, `publisher.py:36-91,182-186`).
 
 ### `compute_engagement_rate` [CONFIRMED] (`workers/celery/tasks/performance_sync.py:196-222`)
-Clamps negative interactions to 0; zero/empty denominator → `0.0`; rounds to 4 dp; rejects NaN/±inf. **Finite & non-negative for any denominator** — verified. **Gap:** design P8 also asserts `≤ 1.0`; the code does **not** cap at 1.0 and the test does not assert it.
+Clamps negative interactions to 0; zero/empty denominator → `0.0`; rounds to 4 dp; rejects NaN/±inf. **Finite & non-negative for any denominator** - verified. **Gap:** design P8 also asserts `≤ 1.0`; the code does **not** cap at 1.0 and the test does not assert it.
 
 ### Correctness properties P1–P8 → tests
 
@@ -216,9 +216,9 @@ Other notable env: `DATABASE_URL` (default `sqlite:///./iterra.db`), `SECRET_KEY
 
 | # | Issue | Where | Impact | Recommended fix |
 |---|-------|-------|--------|-----------------|
-| R1 | **Test isolation** — 16/16 loop tests pass per-module but fail together with `no such table: users` | `apps/api/tests/conftest.py:23-36` (session-scoped `create_all` on shared on-disk `test.db`, function-scoped sessions, no per-test transaction) | Full suite unreliable; CI flakiness | Use in-memory SQLite + `StaticPool` (shared conn) **or** wrap each test in a transaction with rollback **or** scope table create/drop per-module; delete stray `test.db` |
+| R1 | **Test isolation** - 16/16 loop tests pass per-module but fail together with `no such table: users` | `apps/api/tests/conftest.py:23-36` (session-scoped `create_all` on shared on-disk `test.db`, function-scoped sessions, no per-test transaction) | Full suite unreliable; CI flakiness | Use in-memory SQLite + `StaticPool` (shared conn) **or** wrap each test in a transaction with rollback **or** scope table create/drop per-module; delete stray `test.db` |
 | R2 | **Full suite hangs** (>5 min, no output) | network-touching tests lacking mocks: `test_mock_mvp_flow.py`, `test_publishing_hardening.py`, `test_platform_preferences.py` (httpx/requests refs) | `pytest tests/` never finishes locally | Add `pytest-timeout` (e.g. `--timeout=30`), block sockets in tests (`pytest-socket`), mock all outbound HTTP |
-| R3 | **LLM provider drift** — docs/docstrings say Anthropic Claude; code uses AIML + `gpt-4o-mini`; `get_anthropic_client` dead | `core/client.py`, `coach/engine.py:7,42`, `content_draft.generation_model` default, README/ARCHITECTURE | Misleading ops/cost assumptions | Update docs + docstrings; remove dead Anthropic client or wire it behind `LLM_PROVIDER` |
+| R3 | **LLM provider drift** - docs/docstrings say Anthropic Claude; code uses AIML + `gpt-4o-mini`; `get_anthropic_client` dead | `core/client.py`, `coach/engine.py:7,42`, `content_draft.generation_model` default, README/ARCHITECTURE | Misleading ops/cost assumptions | Update docs + docstrings; remove dead Anthropic client or wire it behind `LLM_PROVIDER` |
 | R4 | **Naive datetime class-of-bug** | `PostAnalysis.created_at` and most naive `DateTime` columns; fix applied only in `analytics_service.analyze_post` (`:88-95`) | TypeError on aware−naive subtraction wherever else these are compared | Standardize on `DateTime(timezone=True)` + a migration, or centralize normalization helper used at all comparison sites |
 | R5 | **Plaintext OAuth tokens** for refresh-tokenless flows | `social_oauth._upsert_connection:128-139` (LinkedIn/Instagram stored unencrypted) | Tokens readable if DB leaks | Encrypt all tokens; make read sites decrypt uniformly |
 | R6 | **Supabase JWT passed as URL query param** to `connect/*/start?token=` | `social_oauth.py:188-238` | Access token leaks to server logs/referrer/history | Use short-lived one-time `state` exchange or POST; never put bearer tokens in query strings |

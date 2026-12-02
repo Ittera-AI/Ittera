@@ -31,6 +31,8 @@ class WaitlistResponse(BaseModel):
     message: str
     position: int
     already_joined: bool
+    # True when a confirmation email was queued for this join (new member and mail configured).
+    confirmation_email: bool = False
     total_joined: int
     total_seats: int
     remaining_seats: int

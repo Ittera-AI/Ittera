@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Geist } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
@@ -12,6 +13,26 @@ const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+/* Landing page faces, bundled locally (Archivo is SIL OFL 1.1; see fonts/Archivo-OFL.txt). */
+const display = localFont({
+  src: "./fonts/ArchivoVF.woff2",
+  variable: "--font-display",
+  weight: "100 900",
+  display: "swap",
+});
+const geistLocal = localFont({
+  src: "./fonts/GeistVF.woff",
+  variable: "--font-geist-local",
+  weight: "100 900",
+  display: "swap",
+});
+const monoLocal = localFont({
+  src: "./fonts/GeistMonoVF.woff",
+  variable: "--font-mono-local",
+  weight: "100 900",
   display: "swap",
 });
 
@@ -39,7 +60,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("scroll-smooth", "font-sans", geist.variable)} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={cn("scroll-smooth", "font-sans", geist.variable, display.variable, geistLocal.variable, monoLocal.variable)}
+      suppressHydrationWarning
+    >
       <head>
         {/* Prevent flash of wrong theme - runs before React hydration */}
         <Script id="theme-init" strategy="beforeInteractive">

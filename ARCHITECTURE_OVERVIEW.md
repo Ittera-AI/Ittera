@@ -142,7 +142,7 @@ Ittera/
 │       │   ├── hooks/        # Custom React hooks (useAuth, useProduct)
 │       │   ├── lib/          # Utilities (api.ts, supabase.ts, utils.ts, animations.ts, constants.ts)
 │       │   ├── services/     # API service layer (api.ts fetch wrapper, product.service.ts)
-│       │   └── stores/       # Zustand state (product.store.ts — single consolidated store)
+│       │   └── stores/       # Zustand state (product.store.ts - single consolidated store)
 │       └── package.json
 │
 ├── packages/
@@ -836,7 +836,7 @@ src/app/
 The frontend uses a **single consolidated Zustand store** (`stores/product.store.ts`) that manages all product state:
 
 ```typescript
-// stores/product.store.ts — single store for all product state
+// stores/product.store.ts - single store for all product state
 type ProductState = {
   linkedin: LinkedInStatus | null;
   brandProfile: BrandProfile | null;
@@ -865,10 +865,10 @@ Auth state is managed separately via `context/AuthContext.tsx` (React Context + 
 The frontend uses a **dual-layer API client**:
 
 ```typescript
-// services/api.ts — low-level apiFetch wrapper (used by product.service.ts)
+// services/api.ts - low-level apiFetch wrapper (used by product.service.ts)
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T>
 
-// lib/api.ts — fully typed namespace client (used for auth, waitlist, etc.)
+// lib/api.ts - fully typed namespace client (used for auth, waitlist, etc.)
 import { supabase } from "@/lib/supabase";
 
 async function request<T>(method, path, body?) {
@@ -958,20 +958,20 @@ components/
 ### Context Providers
 
 ```typescript
-// context/AuthContext.tsx — wraps Supabase auth state
+// context/AuthContext.tsx - wraps Supabase auth state
 export function AuthProvider({ children }) { ... }
 
-// context/ThemeContext.tsx — light/dark theme toggle
+// context/ThemeContext.tsx - light/dark theme toggle
 export function ThemeProvider({ children }) { ... }
 ```
 
 ### Custom Hooks
 
 ```typescript
-// hooks/useAuth.ts — reads from AuthContext
+// hooks/useAuth.ts - reads from AuthContext
 export function useAuth() { return useContext(AuthContext); }
 
-// hooks/useProduct.ts — thin wrapper around useProductStore
+// hooks/useProduct.ts - thin wrapper around useProductStore
 export function useProduct() { return useProductStore(); }
 ```
 
@@ -1503,7 +1503,7 @@ npm run dev
 # Runs on http://localhost:3000
 ```
 
-4. **Celery Worker** (optional — for background tasks):
+4. **Celery Worker** (optional - for background tasks):
 ```bash
 cd workers/celery
 celery -A app worker --loglevel=info
@@ -1513,7 +1513,7 @@ celery -A app beat --loglevel=info
 
 ### Environment Variables
 
-**Backend** (`apps/api/.env` — loaded by `config.py` at api/ root):
+**Backend** (`apps/api/.env` - loaded by `config.py` at api/ root):
 ```bash
 # Database (defaults to SQLite locally)
 DATABASE_URL=postgresql://user:pass@localhost:5432/iterra

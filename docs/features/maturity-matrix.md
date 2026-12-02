@@ -13,7 +13,7 @@ Snapshot of what is **stable enough for demo**, **in progress**, or **scaffoldin
 | Analytics + coach-on-post | Demo-ready | Heuristic / mock scoring depending on path. |
 | Radar UI + API | Demo-ready | AI package radar engine still **experimental** (synthetic trends). |
 | `/api/v1/calendar/generate` | Demo-ready | Deterministic mock by default; opt-in LLM via `USE_ITERRA_AI_CALENDAR` + Anthropic (`iterra_ai.CalendarEngine`). |
-| `/api/v1/repurpose/` | Demo-ready | Uses **`iterra_ai.RepurposeEngine`** template path — not a production LLM stack yet (documented in OpenAPI). |
+| `/api/v1/repurpose/` | Demo-ready | Uses **`iterra_ai.RepurposeEngine`** template path - not a production LLM stack yet (documented in OpenAPI). |
 | LinkedIn mock connect/sync | Demo-ready | Mock posting path; not production LinkedIn API. |
 | Social + Google Drive OAuth | In progress | Routers mounted; run staging checklist in `docs/runbooks/local-dev.md`. Drive token refresh enforced in `StorageService`. |
 | Celery beat schedules | Off by default | Set `ENABLE_PLACEHOLDER_TASKS=true` only to run scheduled tasks during demos. |

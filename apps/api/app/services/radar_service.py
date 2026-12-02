@@ -41,7 +41,7 @@ _NICHE_TRENDS: dict[str, list[dict]] = {
         {"topic": "Vertical AI SaaS", "score": 0.96, "summary": "AI products built for one industry vertical (legal, healthcare, construction) are closing Series A rounds in 9 months. Specificity is the moat."},
         {"topic": "Revenue-first GTM strategies", "score": 0.88, "summary": "Seed-stage companies skipping the 'build audience first' phase. Direct sales and micro-conversions from Day 1."},
         {"topic": "AI-native operations (no ops team)", "score": 0.83, "summary": "Founders running $2M ARR businesses with 2-3 people using AI for support, finance, and growth. Leverage is the new headcount."},
-        {"topic": "Consumption-based pricing models", "score": 0.77, "summary": "Per-seat SaaS is being disrupted by usage-based pricing — better aligns value, reduces churn risk, increases enterprise adoption."},
+        {"topic": "Consumption-based pricing models", "score": 0.77, "summary": "Per-seat SaaS is being disrupted by usage-based pricing - better aligns value, reduces churn risk, increases enterprise adoption."},
         {"topic": "Open-source as distribution", "score": 0.72, "summary": "OSS repo → GitHub stars → community trust → enterprise contract. Open-core is the fastest B2B brand-building strategy."},
     ],
 }
@@ -49,7 +49,7 @@ _NICHE_TRENDS: dict[str, list[dict]] = {
 _DEFAULT_TRENDS = [
     {"topic": "AI productivity tools", "score": 0.90, "summary": "Productivity tooling augmented by AI is the fastest growing SaaS category across every vertical."},
     {"topic": "Cross-platform distribution", "score": 0.84, "summary": "Single-platform strategies are risky. Multi-platform presence with adapted content is the new baseline."},
-    {"topic": "Systems thinking in creative work", "score": 0.78, "summary": "The most successful creators and companies treat their output as systems — repeatable, measurable, improvable."},
+    {"topic": "Systems thinking in creative work", "score": 0.78, "summary": "The most successful creators and companies treat their output as systems - repeatable, measurable, improvable."},
     {"topic": "Human-first brand voice", "score": 0.73, "summary": "In an AI-saturated landscape, authentic and opinionated human voice is a differentiation signal, not a nice-to-have."},
     {"topic": "Community as competitive moat", "score": 0.68, "summary": "Communities slow churn, accelerate referrals, and provide qualitative feedback loops products cannot buy."},
 ]

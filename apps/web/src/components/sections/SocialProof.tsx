@@ -17,7 +17,7 @@ const TESTIMONIALS = [
   },
   {
     quote:
-      "The Trend Radar is genuinely spooky-accurate. I posted about AI productivity tools 48 hours before it exploded — 4.2× my average engagement that week.",
+      "The Trend Radar is genuinely spooky-accurate. I posted about AI productivity tools 48 hours before it exploded - 4.2× my average engagement that week.",
     name: "James Okonkwo",
     role: "Founder · Building in public",
     initials: "JO",
@@ -37,7 +37,7 @@ const TESTIMONIALS = [
   },
   {
     quote:
-      "I was skeptical about AI coaching. Then it told me my Thursday 8AM posts outperform Friday posts by 3.1×. Checked my analytics — dead right. Mind blown.",
+      "I was skeptical about AI coaching. Then it told me my Thursday 8AM posts outperform Friday posts by 3.1×. Checked my analytics - dead right. Mind blown.",
     name: "Raj Verma",
     role: "Developer Advocate · 120K on LinkedIn",
     initials: "RV",

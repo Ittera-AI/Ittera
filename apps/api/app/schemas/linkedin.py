@@ -24,14 +24,14 @@ class LinkedInConnectResponse(BaseModel):
 
 
 class LinkedInSyncResponse(BaseModel):
-    """Legacy mock sync response — used by POST /sync."""
+    """Legacy mock sync response - used by POST /sync."""
     synced_posts: int
     last_synced_at: datetime
     message: str
 
 
 class LinkedInRealSyncResponse(BaseModel):
-    """Response from POST /sync/real — includes path info and analysis readiness."""
+    """Response from POST /sync/real - includes path info and analysis readiness."""
     synced_posts: int
     total_posts: int
     last_synced_at: datetime

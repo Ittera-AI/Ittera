@@ -183,7 +183,7 @@ export interface paths {
         };
         /**
          * Get assembled context
-         * @description Returns all three context layers — Permanent (identity + platform facts), Persona (AI-derived writing style), and Report (engagement insights) — merged into an AssembledContext with the ready-to-use system_prompt.
+         * @description Returns all three context layers - Permanent (identity + platform facts), Persona (AI-derived writing style), and Report (engagement insights) - merged into an AssembledContext with the ready-to-use system_prompt.
          */
         get: operations["get_context_api_v1_context__get"];
         put?: never;
@@ -269,7 +269,7 @@ export interface paths {
         put?: never;
         /**
          * Sync Mock
-         * @description Legacy mock sync — inserts deterministic fake posts.
+         * @description Legacy mock sync - inserts deterministic fake posts.
          *     Kept for dev/testing. Use /sync/real for production.
          */
         post: operations["sync_mock_api_v1_linkedin_sync_post"];
@@ -647,6 +647,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/contents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Contents */
+        get: operations["list_contents_api_v1_workspaces__workspace_id__contents_get"];
+        put?: never;
+        /** Create Content */
+        post: operations["create_content_api_v1_workspaces__workspace_id__contents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Content */
+        get: operations["read_content_api_v1_workspaces__workspace_id__contents__content_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Revisions */
+        get: operations["list_revisions_api_v1_workspaces__workspace_id__contents__content_id__revisions_get"];
+        put?: never;
+        /** Append Revision */
+        post: operations["append_revision_api_v1_workspaces__workspace_id__contents__content_id__revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}/revisions/{revision_number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Revision */
+        get: operations["read_revision_api_v1_workspaces__workspace_id__contents__content_id__revisions__revision_number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}/revisions/{revision_number}/renderings/{channel}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Render Revision */
+        post: operations["render_revision_api_v1_workspaces__workspace_id__contents__content_id__revisions__revision_number__renderings__channel__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/contents/{content_id}/revisions/{revision_number}/renderings/{channel}/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Snapshot */
+        get: operations["get_snapshot_api_v1_workspaces__workspace_id__contents__content_id__revisions__revision_number__renderings__channel__snapshot_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/summary": {
         parameters: {
             query?: never;
@@ -1000,7 +1104,7 @@ export interface paths {
         put?: never;
         /**
          * Repurpose content for other platforms
-         * @description Maps one idea to multiple platform shaped drafts using `iterra_ai.RepurposeEngine` (EXPERIMENTAL template path in the AI package — not a production LLM repurposing pipeline yet).
+         * @description Maps one idea to multiple platform shaped drafts using `iterra_ai.RepurposeEngine` (EXPERIMENTAL template path in the AI package - not a production LLM repurposing pipeline yet).
          */
         post: operations["repurpose_content_api_v1_repurpose__post"];
         delete?: never;
@@ -1789,7 +1893,7 @@ export interface paths {
         };
         /**
          * Export Data
-         * @description Lists all Iterra files in user's Drive. Files are in Drive — user downloads directly.
+         * @description Lists all Iterra files in user's Drive. Files are in Drive - user downloads directly.
          */
         get: operations["export_data_api_v1_storage_export_get"];
         put?: never;
@@ -3049,6 +3153,13 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** AppendContentRevisionRequest */
+        AppendContentRevisionRequest: {
+            /** Body */
+            body: string;
+            /** Expected Revision */
+            expected_revision: number;
+        };
         /** ApprovalDecisionRequest */
         ApprovalDecisionRequest: {
             /** Expected Step */
@@ -3151,7 +3262,7 @@ export interface components {
             platform: string;
             /**
              * Missing Layers
-             * @description Layers that were absent / low-confidence — for UI warnings
+             * @description Layers that were absent / low-confidence - for UI warnings
              */
             missing_layers?: string[];
         };
@@ -3391,6 +3502,67 @@ export interface components {
             /** Content Plan */
             content_plan: components["schemas"]["ContentSlot"][];
         };
+        /** ChannelRenderingErrorResponseV1 */
+        ChannelRenderingErrorResponseV1: {
+            error: components["schemas"]["ChannelRenderingErrorV1"];
+        };
+        /** ChannelRenderingErrorV1 */
+        ChannelRenderingErrorV1: {
+            /**
+             * Code
+             * @default channel_limit_exceeded
+             * @constant
+             */
+            code: "channel_limit_exceeded";
+            /** Message */
+            message: string;
+            /** Correlation Id */
+            correlation_id?: string | null;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "x" | "linkedin";
+            /** Renderer Version */
+            renderer_version: string;
+            /** Limit */
+            limit: number;
+            /** Actual */
+            actual: number;
+        };
+        /** ChannelRenderingV1 */
+        ChannelRenderingV1: {
+            /**
+             * Schema Version
+             * @default channel-rendering.v1
+             * @constant
+             */
+            schema_version: "channel-rendering.v1";
+            /** Id */
+            id: string;
+            /** Workspace Id */
+            workspace_id: string;
+            /** Content Id */
+            content_id: string;
+            /** Revision Number */
+            revision_number: number;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "x" | "linkedin";
+            /** Renderer Version */
+            renderer_version: string;
+            /** Rendered Text */
+            rendered_text: string;
+            /** Character Count */
+            character_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** CoachInput */
         CoachInput: {
             /** Content */
@@ -3532,6 +3704,17 @@ export interface components {
             /** Connect Token */
             connect_token: string;
         };
+        /** ContentDetailV1 */
+        ContentDetailV1: {
+            /**
+             * Schema Version
+             * @default content-detail.v1
+             * @constant
+             */
+            schema_version: "content-detail.v1";
+            content: components["schemas"]["ContentV1"];
+            revision: components["schemas"]["ContentRevisionV1"];
+        };
         /** ContentGapRequest */
         ContentGapRequest: {
             /** Competitor Ids */
@@ -3584,6 +3767,68 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** ContentListV1 */
+        ContentListV1: {
+            /**
+             * Schema Version
+             * @default content-list.v1
+             * @constant
+             */
+            schema_version: "content-list.v1";
+            /** Items */
+            items: components["schemas"]["ContentSummaryV1"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** ContentRevisionListV1 */
+        ContentRevisionListV1: {
+            /**
+             * Schema Version
+             * @default content-revision-list.v1
+             * @constant
+             */
+            schema_version: "content-revision-list.v1";
+            /** Items */
+            items: components["schemas"]["ContentRevisionV1"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** ContentRevisionV1 */
+        ContentRevisionV1: {
+            /**
+             * Schema Version
+             * @default content-revision.v1
+             * @constant
+             */
+            schema_version: "content-revision.v1";
+            /** Id */
+            id: string;
+            /** Workspace Id */
+            workspace_id: string;
+            /** Content Id */
+            content_id: string;
+            /** Revision Number */
+            revision_number: number;
+            /** Base Revision Number */
+            base_revision_number: number | null;
+            /** Body */
+            body: string;
+            /** Body Character Count */
+            body_character_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** ContentSlot */
         ContentSlot: {
             /** Date */
@@ -3596,6 +3841,47 @@ export interface components {
             topic: string;
             /** Goal */
             goal: string;
+        };
+        /** ContentSnapshotV1 */
+        ContentSnapshotV1: {
+            /**
+             * Schema Version
+             * @constant
+             */
+            schema_version: "content-snapshot.v1";
+            /** Workspace Id */
+            workspace_id: string;
+            /** Content Id */
+            content_id: string;
+            /** Revision Id */
+            revision_id: string;
+            /** Revision Number */
+            revision_number: number;
+            /** Revision Body */
+            revision_body: string;
+            /**
+             * Revision Created At
+             * Format: date-time
+             */
+            revision_created_at: string;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "x" | "linkedin";
+            /** Rendering Id */
+            rendering_id: string;
+            /** Renderer Version */
+            renderer_version: string;
+            /** Rendered Text */
+            rendered_text: string;
+            /** Rendering Character Count */
+            rendering_character_count: number;
+            /**
+             * Rendering Created At
+             * Format: date-time
+             */
+            rendering_created_at: string;
         };
         /** ContentSuggestion */
         ContentSuggestion: {
@@ -3610,6 +3896,33 @@ export interface components {
             /** Why It Works */
             why_it_works: string;
         };
+        /** ContentSummaryV1 */
+        ContentSummaryV1: {
+            /**
+             * Schema Version
+             * @default content-summary.v1
+             * @constant
+             */
+            schema_version: "content-summary.v1";
+            /** Id */
+            id: string;
+            /** Workspace Id */
+            workspace_id: string;
+            /** Current Revision Number */
+            current_revision_number: number;
+            /** Current Body Excerpt */
+            current_body_excerpt: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /**
          * ContentTypePerformance
          * @description Performance metrics for a content type.
@@ -3621,6 +3934,36 @@ export interface components {
             post_count: number;
             /** Avg Engagement Rate */
             avg_engagement_rate: number;
+        };
+        /** ContentV1 */
+        ContentV1: {
+            /**
+             * Schema Version
+             * @default content.v1
+             * @constant
+             */
+            schema_version: "content.v1";
+            /** Id */
+            id: string;
+            /** Workspace Id */
+            workspace_id: string;
+            /** Current Revision Number */
+            current_revision_number: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CreateContentRequest */
+        CreateContentRequest: {
+            /** Body */
+            body: string;
         };
         /**
          * CrossPlatformComparisonResponse
@@ -3943,7 +4286,7 @@ export interface components {
         };
         /**
          * LinkedInRealSyncResponse
-         * @description Response from POST /sync/real — includes path info and analysis readiness.
+         * @description Response from POST /sync/real - includes path info and analysis readiness.
          */
         LinkedInRealSyncResponse: {
             /** Synced Posts */
@@ -4010,7 +4353,7 @@ export interface components {
         };
         /**
          * LinkedInSyncResponse
-         * @description Legacy mock sync response — used by POST /sync.
+         * @description Legacy mock sync response - used by POST /sync.
          */
         LinkedInSyncResponse: {
             /** Synced Posts */
@@ -4235,7 +4578,7 @@ export interface components {
         };
         /**
          * PermanentContext
-         * @description Layer 1 — never volatile. Set at onboarding, only updated when the user
+         * @description Layer 1 - never volatile. Set at onboarding, only updated when the user
          *     confirms a change (manual edit) or approves a learning-loop fact promotion.
          */
         PermanentContext: {
@@ -4269,7 +4612,7 @@ export interface components {
         };
         /**
          * PersonaContext
-         * @description Layer 2 — AI-derived from post analysis. Updated whenever new posts are
+         * @description Layer 2 - AI-derived from post analysis. Updated whenever new posts are
          *     scraped and analysed. Represents *how* the user writes, not *who* they are.
          */
         PersonaContext: {
@@ -4818,7 +5161,7 @@ export interface components {
         };
         /**
          * ReportContext
-         * @description Layer 3 — current cycle insights. Volatile; refreshed after every analytics
+         * @description Layer 3 - current cycle insights. Volatile; refreshed after every analytics
          *     sync. Represents *what's working right now* for this user's content.
          */
         ReportContext: {
@@ -4950,6 +5293,27 @@ export interface components {
             /** Change Notes */
             change_notes?: string | null;
         };
+        /** RevisionConflictErrorV1 */
+        RevisionConflictErrorV1: {
+            /**
+             * Code
+             * @default revision_conflict
+             * @constant
+             */
+            code: "revision_conflict";
+            /** Message */
+            message: string;
+            /** Correlation Id */
+            correlation_id?: string | null;
+            /** Expected Revision */
+            expected_revision: number;
+            /** Current Revision */
+            current_revision: number;
+        };
+        /** RevisionConflictResponseV1 */
+        RevisionConflictResponseV1: {
+            error: components["schemas"]["RevisionConflictErrorV1"];
+        };
         /** ScheduleRequest */
         ScheduleRequest: {
             /** Draft Id */
@@ -5080,7 +5444,7 @@ export interface components {
         };
         /**
          * SettingsPlatformsResponse
-         * @description Response for GET /platforms — all connected platform statuses.
+         * @description Response for GET /platforms - all connected platform statuses.
          */
         SettingsPlatformsResponse: {
             /** Platforms */
@@ -5707,6 +6071,11 @@ export interface components {
             position: number;
             /** Already Joined */
             already_joined: boolean;
+            /**
+             * Confirmation Email
+             * @default false
+             */
+            confirmation_email: boolean;
             /** Total Joined */
             total_joined: number;
             /** Total Seats */
@@ -7327,6 +7696,320 @@ export interface operations {
             };
         };
     };
+    list_contents_api_v1_workspaces__workspace_id__contents_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: {
+                "X-Workspace-ID"?: string | null;
+            };
+            path: {
+                workspace_id: string;
+            };
+            cookie?: {
+                ittera_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentListV1"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_content_api_v1_workspaces__workspace_id__contents_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-ID"?: string | null;
+            };
+            path: {
+                workspace_id: string;
+            };
+            cookie?: {
+                ittera_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateContentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentDetailV1"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_content_api_v1_workspaces__workspace_id__contents__content_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-ID"?: string | null;
+            };
+            path: {
+                workspace_id: string;
+                content_id: string;
+            };
+            cookie?: {
+                ittera_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentDetailV1"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_revisions_api_v1_workspaces__workspace_id__contents__content_id__revisions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: {
+                "X-Workspace-ID"?: string | null;
+            };
+            path: {
+                workspace_id: string;
+                content_id: string;
+            };
+            cookie?: {
+                ittera_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentRevisionListV1"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    append_revision_api_v1_workspaces__workspace_id__contents__content_id__revisions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-ID"?: string | null;
+            };
+            path: {
+                workspace_id: string;
+                content_id: string;
+            };
+            cookie?: {
+                ittera_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppendContentRevisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentDetailV1"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionConflictResponseV1"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_revision_api_v1_workspaces__workspace_id__contents__content_id__revisions__revision_number__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-ID"?: string | null;
+            };
+            path: {
+                workspace_id: string;
+                content_id: string;
+                revision_number: number;
+            };
+            cookie?: {
+                ittera_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentRevisionV1"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    render_revision_api_v1_workspaces__workspace_id__contents__content_id__revisions__revision_number__renderings__channel__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-ID"?: string | null;
+            };
+            path: {
+                workspace_id: string;
+                content_id: string;
+                revision_number: number;
+                channel: "x" | "linkedin";
+            };
+            cookie?: {
+                ittera_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelRenderingV1"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelRenderingErrorResponseV1"];
+                };
+            };
+        };
+    };
+    get_snapshot_api_v1_workspaces__workspace_id__contents__content_id__revisions__revision_number__renderings__channel__snapshot_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Workspace-ID"?: string | null;
+            };
+            path: {
+                workspace_id: string;
+                content_id: string;
+                revision_number: number;
+                channel: "x" | "linkedin";
+            };
+            cookie?: {
+                ittera_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentSnapshotV1"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     summary_api_v1_analytics_summary_get: {
         parameters: {
             query?: {
@@ -8079,13 +8762,15 @@ export interface operations {
     };
     google_drive_callback_api_v1_social_callback_google_drive_get: {
         parameters: {
-            query: {
-                code: string;
-                state: string;
+            query?: {
+                code?: string | null;
+                state?: string | null;
             };
             header?: never;
             path?: never;
-            cookie?: never;
+            cookie?: {
+                ittera_drive_oauth_nonce?: string | null;
+            };
         };
         requestBody?: never;
         responses: {

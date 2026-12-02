@@ -1,5 +1,5 @@
 """
-LinkedInClient — production-grade wrapper around LinkedIn API calls.
+LinkedInClient - production-grade wrapper around LinkedIn API calls.
 
 Features:
   - Intelligent retry logic with exponential backoff
@@ -10,8 +10,8 @@ Features:
   - Token refresh handling
 
 Two auth modes supported:
-  1. OAuth access token (preferred) — for API calls
-  2. Cookie-based — delegated to linkedin-api library
+  1. OAuth access token (preferred) - for API calls
+  2. Cookie-based - delegated to linkedin-api library
 
 Usage:
     client = LinkedInClient(access_token="...")

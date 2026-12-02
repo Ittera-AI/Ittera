@@ -1,5 +1,5 @@
 """
-StorageService — wraps all Google Drive operations for Iterra.
+StorageService - wraps all Google Drive operations for Iterra.
 
 Privacy-first design:
   - All content data (posts, analysis, drafts) lives in the user's Google Drive
@@ -17,7 +17,7 @@ Drive folder structure created on OAuth connection:
       {draft-uuid}.json
       ...
 
-The user owns all files. Iterra uses scope drive.file — we can only access
+The user owns all files. Iterra uses scope drive.file - we can only access
 files we created. If the user revokes access, we cannot read their data.
 """
 
@@ -599,7 +599,7 @@ class StorageService:
     def list_all_iterra_files(self, folder_id: str) -> list[dict]:
         """Lists all files directly inside the Iterra/ folder."""
         if not folder_id or not str(folder_id).strip():
-            raise StorageError("Missing Iterra folder id — reconnect Google Drive.")
+            raise StorageError("Missing Iterra folder id - reconnect Google Drive.")
         self._ensure_fresh_credentials()
         results: list[dict] = []
         page_token = None

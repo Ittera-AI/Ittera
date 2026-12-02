@@ -1,11 +1,11 @@
 """Add Drive pipeline fields to support privacy-first storage.
 
 Adds:
-  - social_connections.metadata (JSON) — Drive folder IDs + encrypted LinkedIn creds
-  - brand_profiles.drive_analysis_file_id (String) — Drive file ID for full AI analysis
-  - content_drafts.drive_file_id (String) — Drive file ID for draft content
-  - content_drafts.content nullable=True — Drive-backed drafts don't store inline text
-  - users.storage_preference (String) — "google_drive" | "local" | "iterra"
+  - social_connections.metadata (JSON) - Drive folder IDs + encrypted LinkedIn creds
+  - brand_profiles.drive_analysis_file_id (String) - Drive file ID for full AI analysis
+  - content_drafts.drive_file_id (String) - Drive file ID for draft content
+  - content_drafts.content nullable=True - Drive-backed drafts don't store inline text
+  - users.storage_preference (String) - "google_drive" | "local" | "iterra"
 
 Revision ID: 002_add_drive_pipeline_fields
 Revises: 001_initial_product_foundation

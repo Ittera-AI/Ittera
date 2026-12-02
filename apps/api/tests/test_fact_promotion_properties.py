@@ -145,7 +145,7 @@ def test_property5_only_confident_facts_promoted(db, platform, facts):
 
         # The target platform started empty, so every key present (other than the
         # service's bookkeeping "confirmed_at") must originate from a confident
-        # fact — no fact with confidence < 0.7 is ever newly added (Req 5.1).
+        # fact - no fact with confidence < 0.7 is ever newly added (Req 5.1).
         for key in platform_facts:
             if key == "confirmed_at":
                 continue

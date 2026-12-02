@@ -5,7 +5,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from app.db.base import Base
-import app.models  # noqa: F401 — import all models so Alembic detects them
+import app.models  # noqa: F401 - import all models so Alembic detects them
 from app.config import settings
 
 config = context.config

@@ -2,11 +2,11 @@
 LinkedIn API router.
 
 Endpoints:
-  GET  /status          — connection status + post count
-  POST /connect/mock    — dev-only mock connection
-  POST /sync            — legacy mock sync (dev/testing)
-  POST /sync/real       — trigger real sync (OAuth API or cookie fallback)
-  POST /sync/trigger    — enqueue real sync as a background Celery task
+  GET  /status          - connection status + post count
+  POST /connect/mock    - dev-only mock connection
+  POST /sync            - legacy mock sync (dev/testing)
+  POST /sync/real       - trigger real sync (OAuth API or cookie fallback)
+  POST /sync/trigger    - enqueue real sync as a background Celery task
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status as http_status
@@ -49,7 +49,7 @@ async def connect_mock(current_user: User = Depends(get_current_user), db: Sessi
 @router.post("/sync", response_model=LinkedInSyncResponse)
 async def sync_mock(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """
-    Legacy mock sync — inserts deterministic fake posts.
+    Legacy mock sync - inserts deterministic fake posts.
     Kept for dev/testing. Use /sync/real for production.
     """
     from app.services.linkedin_service import _sync_mock_posts_fallback

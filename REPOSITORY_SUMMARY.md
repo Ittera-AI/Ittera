@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-**Ittera** is an AI-powered content strategy platform that helps creators and marketers plan, create, optimize, and analyze content across multiple social platforms. It's NOT just a content generator—it's an intelligent system that guides the full content lifecycle.
+**Ittera** is an AI-powered content strategy platform that helps creators and marketers plan, create, optimize, and analyze content across multiple social platforms. It's NOT just a content generator-it's an intelligent system that guides the full content lifecycle.
 
 **Status**: Phase 1 (Foundation) - Core features implemented with mock/AI hybrid approach
 
@@ -168,7 +168,7 @@ Ittera/
 - `GET /api/v1/auth/linkedin/start` - Initiate LinkedIn OAuth (OpenID)
 - `GET /api/v1/auth/linkedin/callback` - Handle LinkedIn OAuth callback
 
-> **Note**: There is no standalone `/api/v1/onboarding` router — onboarding lives under `/api/v1/auth/onboarding`.
+> **Note**: There is no standalone `/api/v1/onboarding` router - onboarding lives under `/api/v1/auth/onboarding`.
 
 ### Brand Profile
 - `GET /api/v1/brand-profile` - Get user's brand profile
@@ -389,12 +389,12 @@ function RadarPage() {
   return <RadarView result={radarResult} loading={isLoading} onScan={scanRadar} />;
 }
 
-// useProduct() — thin wrapper around single Zustand store
+// useProduct() - thin wrapper around single Zustand store
 export function useProduct() {
   return useProductStore();
 }
 
-// product.store.ts — single store for ALL product state
+// product.store.ts - single store for ALL product state
 export const useProductStore = create<ProductState>((set, get) => ({
   radarResult: null,
   isLoading: false,
@@ -407,7 +407,7 @@ export const useProductStore = create<ProductState>((set, get) => ({
   // ... all other state & actions
 }));
 
-// product.service.ts — typed API calls via apiFetch
+// product.service.ts - typed API calls via apiFetch
 export const productService = {
   radarScan: (niche, platforms, limit) =>
     apiFetch<RadarResult>("/api/v1/radar/scan", {
@@ -416,7 +416,7 @@ export const productService = {
     }),
 };
 
-// services/api.ts — base fetch wrapper with Supabase auth
+// services/api.ts - base fetch wrapper with Supabase auth
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T>
 ```
 
@@ -430,9 +430,9 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 ### API Client
 
 Two-layer client pattern:
-- **`services/api.ts`** — `apiFetch<T>()` wrapper with Supabase JWT injection and same-origin proxy support
-- **`lib/api.ts`** — Fully typed namespace client (`api.auth`, `api.waitlist`, `api.content`, etc.) used directly for auth/waitlist flows
-- **`services/product.service.ts`** — Product-level calls via `apiFetch`, types imported from `@iterra/shared-types`
+- **`services/api.ts`** - `apiFetch<T>()` wrapper with Supabase JWT injection and same-origin proxy support
+- **`lib/api.ts`** - Fully typed namespace client (`api.auth`, `api.waitlist`, `api.content`, etc.) used directly for auth/waitlist flows
+- **`services/product.service.ts`** - Product-level calls via `apiFetch`, types imported from `@iterra/shared-types`
 
 **Proxy**: `next.config.mjs` rewrites `/api/v1/*` → FastAPI (`http://127.0.0.1:8000` in dev), so `NEXT_PUBLIC_API_URL` can be left unset during local development.
 
@@ -617,7 +617,7 @@ Route handler receives current_user
 ### Local Development Setup
 
 ```bash
-# 1. Start infrastructure (optional — backend uses SQLite by default)
+# 1. Start infrastructure (optional - backend uses SQLite by default)
 docker-compose up -d  # PostgreSQL, Redis, Nginx
 
 # 2. Backend
@@ -633,7 +633,7 @@ npm install
 npm run dev  # http://localhost:3000
 # Note: /api/v1/* requests are proxied to FastAPI via next.config.mjs rewrites
 
-# 4. Celery Worker (optional — needed for background tasks)
+# 4. Celery Worker (optional - needed for background tasks)
 cd workers/celery
 celery -A app worker --loglevel=info
 # For scheduled/periodic tasks:
@@ -676,7 +676,7 @@ USE_ITERRA_AI_CALENDAR=false        # Set true to use real Claude AI for calenda
 
 **Frontend** (`apps/web/.env.local`):
 ```bash
-# Leave NEXT_PUBLIC_API_URL unset in dev — next.config.mjs proxies /api/v1/* to FastAPI
+# Leave NEXT_PUBLIC_API_URL unset in dev - next.config.mjs proxies /api/v1/* to FastAPI
 # NEXT_PUBLIC_API_URL=          ← unset = same-origin proxy mode (recommended for local dev)
 NEXT_PUBLIC_API_URL=http://localhost:8000  # Set for production or cross-host dev
 NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
@@ -868,7 +868,7 @@ pip install -e .
 1. Check `SUPABASE_URL` and `SUPABASE_JWT_SECRET` in `.env` (backend uses JWT secret, not anon key)
 2. Check `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`
 3. Verify token in browser localStorage / Supabase session
-4. Check token expiry (default: **24 hours** — `ACCESS_TOKEN_EXPIRE_MINUTES=1440`)
+4. Check token expiry (default: **24 hours** - `ACCESS_TOKEN_EXPIRE_MINUTES=1440`)
 
 ### Celery Tasks Not Running
 1. Check Redis: `redis-cli ping`

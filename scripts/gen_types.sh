@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GENERATED FILE — do not edit manually. Run: make types
+# GENERATED FILE - do not edit manually. Run: make types
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

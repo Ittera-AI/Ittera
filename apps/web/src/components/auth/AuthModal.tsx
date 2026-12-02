@@ -151,7 +151,7 @@ export default function AuthModal() {
           setAuthMode("signin");
           setLoading(false);
         } else {
-          // Session created immediately — hard navigate to dashboard.
+          // Session created immediately - hard navigate to dashboard.
           window.location.replace("/dashboard");
         }
       }
@@ -183,9 +183,9 @@ export default function AuthModal() {
   const forgotColor   = isDark ? "rgba(242,237,232,0.3)" : "#A3A3A3";
   const legalColor    = isDark ? "rgba(242,237,232,0.25)" : "#A3A3A3";
   const legalLinkColor= isDark ? "rgba(242,237,232,0.45)" : "#737373";
-  const submitBg      = isDark ? "linear-gradient(135deg, #C4A882 0%, #A38A70 100%)" : "#0F172A";
+  const submitBg      = isDark ? "linear-gradient(135deg, #FFAA6E 0%, #A38A70 100%)" : "#0F172A";
   const submitColor   = isDark ? "#0C0B09" : "white";
-  const logoStop1     = isDark ? "#C4A882" : "#0F172A";
+  const logoStop1     = isDark ? "#FFAA6E" : "#0F172A";
 
   return (
     <AnimatePresence>
@@ -422,7 +422,7 @@ export default function AuthModal() {
                           }
                         }}
                       >
-                        {resetSent ? "Reset email sent — check your inbox" : "Forgot password?"}
+                        {resetSent ? "Reset email sent - check your inbox" : "Forgot password?"}
                       </button>
                     </div>
                   )}

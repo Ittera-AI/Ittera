@@ -44,7 +44,7 @@ function buildEmail(record: WaitlistRecord, position: number): string {
     : `<div style="display:inline-block;background:#F5F5F4;color:#525252;font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;margin-bottom:24px;">Position #${position}</div>`;
 
   const bodyMessage = isInside
-    ? `You're inside the first ${TOTAL_SEATS}. That means you're in the beta cohort — early access in Q2 2026, input on what we build, and early pricing locked in.<br><br>We'll reach out directly when it's time. No marketing blasts, no fluff.`
+    ? `You're inside the first ${TOTAL_SEATS}. That means you're in the beta cohort - early access in Q2 2026, input on what we build, and early pricing locked in.<br><br>We'll reach out directly when it's time. No marketing blasts, no fluff.`
     : `You're on the list. There are ${position - TOTAL_SEATS} people ahead of you for the initial beta, but we're growing the cohort and you'll hear from us when your spot opens up.<br><br>We'll keep you posted. No noise.`;
 
   return `<!DOCTYPE html>
@@ -105,7 +105,7 @@ function buildEmail(record: WaitlistRecord, position: number): string {
               <table cellpadding="0" cellspacing="0" width="100%">
                 ${[
                   ["Smart Content Calendar", "AI-planned posting schedule built around your niche"],
-                  ["Engagement Coach", "Post analysis — hook, tone, CTA, platform fit"],
+                  ["Engagement Coach", "Post analysis - hook, tone, CTA, platform fit"],
                   ["Content Repurposing", "One idea expanded to LinkedIn, Twitter, Instagram, more"],
                   ["Trend Radar", "Early signals from Reddit, YouTube, Google Trends"],
                 ]

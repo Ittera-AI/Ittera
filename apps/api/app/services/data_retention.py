@@ -1,5 +1,5 @@
 """
-Data Retention Service — manages automatic data cleanup based on user preferences.
+Data Retention Service - manages automatic data cleanup based on user preferences.
 
 Implements data retention policies for:
 - Content drafts

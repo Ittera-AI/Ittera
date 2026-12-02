@@ -1,4 +1,4 @@
-"""iterra_ai — AI engines for the Iterra Content Strategy Platform."""
+"""iterra_ai - AI engines for the Iterra Content Strategy Platform."""
 
 from iterra_ai.brand_profile.engine import BrandProfileEngine
 from iterra_ai.calendar.engine import CalendarEngine

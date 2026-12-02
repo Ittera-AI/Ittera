@@ -63,7 +63,7 @@ export default function CoachPage() {
           <p className="eyebrow">Engagement Coach</p>
           <h1 className="mt-1.5 text-3xl font-semibold tracking-[-0.04em]">Make your content earn its place</h1>
           <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
-            Paste any content draft. Coach scores it on hook strength, structure, and platform fit — then tells you exactly how to improve it.
+            Paste any content draft. Coach scores it on hook strength, structure, and platform fit - then tells you exactly how to improve it.
           </p>
         </div>
 

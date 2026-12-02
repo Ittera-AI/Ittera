@@ -1,11 +1,11 @@
 """
-TwitterSyncService — fetches and persists a user's Twitter/X posts.
+TwitterSyncService - fetches and persists a user's Twitter/X posts.
 
 Implements the ContentSyncProvider protocol for Twitter/X using API v2.
 Mirrors the linkedin_service.py structure: OAuth API → unavailable fallback.
 
 Sync path:
-  OAuth API — Uses the access_token stored during Twitter OAuth 2.0 + PKCE flow.
+  OAuth API - Uses the access_token stored during Twitter OAuth 2.0 + PKCE flow.
               Fetches tweets via GET /2/users/:id/tweets with public_metrics.
               Handles pagination via next_token for up to MAX_RESULTS tweets.
 
@@ -82,7 +82,7 @@ def get_twitter_sync_task_result(task_id: str):
     return _get_celery_client().AsyncResult(task_id)
 
 
-# ── TwitterSyncService — ContentSyncProvider implementation ───────────────────
+# ── TwitterSyncService - ContentSyncProvider implementation ───────────────────
 
 
 class TwitterSyncService:
@@ -471,7 +471,7 @@ def _map_tweet(tweet: dict) -> dict | None:
         if referenced_tweets:
             ref_types = [ref.get("type") for ref in referenced_tweets]
             if "replied_to" in ref_types:
-                # Could be part of a thread — will be updated by detect_threads
+                # Could be part of a thread - will be updated by detect_threads
                 content_type = "text"
 
         return {
@@ -526,7 +526,7 @@ def _detect_threads(tweets: list[dict]) -> dict[str, list[str]]:
         starter_user_id: str | None = None
         for t in conv_tweets:
             if t.get("id") == conv_id:
-                # This is the root tweet — the author is the thread owner
+                # This is the root tweet - the author is the thread owner
                 starter_user_id = "self"
                 break
 
