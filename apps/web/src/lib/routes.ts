@@ -6,6 +6,9 @@ export const ROUTES = {
   login: "/login",
   authCallback: "/auth/callback",
   demo: "/demo",
+  terms: "/terms",
+  /** Public policy. `/privacy` is the signed-in privacy dashboard. */
+  privacyPolicy: "/privacy-policy",
 } as const;
 
 /** Public marketing routes signed-in users should never stay on. Demo is allowed while waitlisted. */

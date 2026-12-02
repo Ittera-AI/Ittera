@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { ROUTES } from "@/lib/routes";
 
 export type AuthMode = "signin" | "signup";
 
@@ -131,7 +133,7 @@ export default function AuthPanel({
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18 }}
           >
-            <h2 id={headingId} className="t-l mt-3">
+            <h2 id={headingId} className="t-l l-auth-title mt-3 pr-8">
               {isSignIn ? "Welcome back" : "Join the waitlist"}
             </h2>
             <p className="t-s mt-3">
@@ -147,7 +149,7 @@ export default function AuthPanel({
           </motion.div>
         </AnimatePresence>
 
-        <div className="mt-6 grid grid-cols-2 gap-2">
+        <div className="l-auth-gap grid grid-cols-2 gap-2">
           <button type="button" onClick={signInWithGoogle} disabled={loading} className="l-btn l-btn--sm w-full">
             <GoogleIcon /> Google
           </button>
@@ -156,7 +158,7 @@ export default function AuthPanel({
           </button>
         </div>
 
-        <div className="my-5 flex items-center gap-3" aria-hidden="true">
+        <div className="my-4 flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-[var(--l-rule-soft)]" />
           <span className="t-xs t-faint">or email</span>
           <span className="h-px flex-1 bg-[var(--l-rule-soft)]" />
@@ -258,7 +260,11 @@ export default function AuthPanel({
           </button>
         </form>
 
-        <p className="t-xs t-faint mt-5">No spam, ever.</p>
+        <p className="t-xs t-faint mt-5">
+          By continuing you agree to our{" "}
+          <Link href={ROUTES.terms} target="_blank" className="l-legal-link">Terms</Link> and{" "}
+          <Link href={ROUTES.privacyPolicy} target="_blank" className="l-legal-link">Privacy Policy</Link>. No spam, ever.
+        </p>
       </div>
     </MotionConfig>
   );

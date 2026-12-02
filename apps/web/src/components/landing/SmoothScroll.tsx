@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { ScrollTrigger, canAnimate, gsap } from "@/lib/landing-motion";
+import { registerSmoothScroll } from "@/lib/scroll-lock";
 
 /**
  * Lenis smooth scrolling driven by GSAP's ticker so every ScrollTrigger scrub
@@ -23,6 +24,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     });
 
     lenis.on("scroll", ScrollTrigger.update);
+    // Dialogs (the sign-in popup) stop it while they're open.
+    registerSmoothScroll(lenis);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
@@ -32,6 +35,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
     return () => {
       gsap.ticker.remove(tick);
+      registerSmoothScroll(null);
       lenis.destroy();
     };
   }, []);

@@ -509,6 +509,45 @@ html.lenis { scroll-behavior: auto !important; }
 .l-gate-bar { animation: l-gate-slide 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
 @media (prefers-reduced-motion: reduce) { .l-gate-bar { animation: none; width: 100%; } }
 
+/* Sign-in / create-account dialog. Fits the viewport and scrolls inside itself;
+   tightens on short screens (laptops at 125-150% zoom are ~620-700px tall). */
+.l-auth {
+  --auth-pad: 32px;
+  --auth-field: 52px;
+  --auth-gap: 24px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+}
+.l-auth__body { padding: var(--auth-pad); }
+.l-auth .l-field { height: var(--auth-field); }
+.l-auth-gap { margin-top: var(--auth-gap, 24px); }
+@media (max-height: 760px) {
+  .l-auth { --auth-pad: 24px; --auth-field: 44px; --auth-gap: 16px; }
+}
+@media (max-width: 639px) {
+  .l-auth { --auth-pad: 20px; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
+}
+/* The panel heading is t-l held near its smallest size, so it fits a 440px box. */
+.t-l.l-auth-title { font-size: clamp(34px, 5.4vh, 52px); line-height: 0.9; }
+
+/* Legal pages (/terms, /privacy-policy): long-form reading text on the t-s step. */
+.l-legal { max-width: 68ch; }
+.l-legal > * + * { margin-top: 12px; }
+.l-legal ul { display: grid; gap: 8px; }
+.l-legal li { position: relative; padding-left: 18px; }
+.l-legal li::before {
+  content: ""; position: absolute; left: 0; top: 0.62em;
+  width: 6px; height: 6px; background: var(--l-accent-fill);
+}
+.l-legal a, .l-legal-link {
+  color: var(--l-ink); text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: var(--l-accent-fill);
+}
+.l-legal a:hover, .l-legal-link:hover { color: var(--l-accent); }
+.l-legal-toc a { display: flex; gap: 12px; padding-block: 7px; color: var(--l-soft); }
+.l-legal-toc a:hover { color: var(--l-ink); }
+.l-legal-sec { scroll-margin-top: 88px; }
+
 /* ── nav ──────────────────────────────────────────────────────────── */
 .l-nav {
   position: fixed; inset: 0 0 auto 0; z-index: 50;
