@@ -1,93 +1,152 @@
 # Deploy the API on Render (free plan)
 
 The site (www.ittera.in) is on Vercel. The FastAPI backend in `apps/api` runs on
-Render, using the existing Supabase Postgres database. Vercel forwards
-`/api/v1/*` to it, so the browser never talks to Render directly.
+Render and uses the existing Supabase Postgres database. Vercel forwards
+`/api/v1/*` to Render, so the browser only ever talks to www.ittera.in.
 
 ```
 browser -> www.ittera.in (Vercel) --/api/v1/*--> ittera-api.onrender.com (Render) -> Supabase Postgres
 ```
 
-Everything Render needs is in the repo: `render.yaml` (the service),
-`infra/docker/Dockerfile.api` (the image) and `infra/docker/api-start.sh`
-(runs migrations, then starts the server on Render's `PORT`).
+Files involved: `render.yaml` (the service), `infra/docker/Dockerfile.api` (the
+image), `infra/docker/api-start.sh` (runs migrations, then starts the server on
+Render's `PORT`), `scripts/db_preflight.py` (read-only database check).
 
-## 0. Put the code on GitHub
+Total time: about 30 minutes, most of it waiting for the first build.
 
-Render builds from GitHub. Push the branch that contains `render.yaml`
-(or merge it into `main`) before step 2.
+## 0. Push the code
 
-## 1. Get the database address from Supabase
+Render builds from GitHub. In the repo folder:
 
-1. Supabase dashboard -> your project -> **Connect** -> **Session pooler**.
-   Copy the URI. It looks like
-   `postgresql://postgres.<project-ref>:[YOUR-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres`.
-   Use the session pooler, not the `db.<ref>.supabase.co` direct address: the
-   direct address is IPv6-only on the free plan and Render can't reach it.
-2. Replace `[YOUR-PASSWORD]` with the database password. If nobody knows it:
-   Project Settings -> Database -> **Reset database password**.
-3. Optional, recommended: check the database from your machine first. Nothing is changed.
+```
+git push origin Kshitij
+```
+
+The repo lives in the `Ittera-AI` GitHub organization. Giving Render access to
+an organization repo needs an organization owner; if you are not one, ask the
+owner to approve Render's request when it appears.
+
+## 1. Supabase: the database address
+
+1. Open supabase.com/dashboard and the project (`qtomkkgnwhpptmlrdjli`).
+2. Click **Connect** at the top of the project page. In the panel, choose
+   **Session pooler** and copy the URI with the copy button. It looks like:
+   `postgresql://postgres.qtomkkgnwhpptmlrdjli:[YOUR-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres`
+   - Not the **Direct connection** (`db.<ref>.supabase.co`): it is IPv6-only on
+     the free plan and Render can't reach it.
+   - Not the **Transaction pooler** (port 6543): migrations and the API's
+     connection pool expect session mode.
+3. Replace `[YOUR-PASSWORD]`, brackets included, with the **database** password
+   (not your Supabase login). If nobody knows it: Project Settings -> Database ->
+   **Reset database password**. Use letters and digits only; symbols such as
+   `@ : / ? # % +` must otherwise be URL-encoded (`@` becomes `%40`).
+4. Treat the finished URI like a password: paste it only into Render and your
+   own terminal.
+5. Optional check from your machine (needs the API's Python packages,
+   `pip install -r apps/api/requirements.txt`). PowerShell, in the repo folder:
    ```powershell
-   $env:DATABASE_URL = "<the URI from step 1>"
+   $env:DATABASE_URL = "<the URI with the password filled in>"
    python scripts/db_preflight.py
+   Remove-Item Env:DATABASE_URL
    ```
-   It shows whether the old `waitlist` table and its sign-ups are there. The
-   first deploy keeps that table and its rows, and adds what the API needs.
+   Look for `waitlist: N rows` and `this login can read and write the table`.
+   `Tenant or user not found` means the host or user is wrong (copy the URI
+   again); `password authentication failed` means the password is wrong.
+6. Note two public values for sign-in features: the project URL
+   `https://qtomkkgnwhpptmlrdjli.supabase.co` and the anon / publishable key
+   (Project Settings -> API Keys; the same value as Vercel's
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
 
-## 2. Create the service on Render
+## 2. Render: create the service
 
-1. Sign in at render.com with GitHub.
-2. **New** -> **Blueprint** -> pick `Ittera-AI/Ittera` and the branch from step 0.
-3. Render reads `render.yaml` and asks for the values marked `sync: false`:
+1. Go to render.com and sign in with GitHub (the free plan needs no card).
+2. **New** (top right) -> **Blueprint**.
+3. If `Ittera-AI/Ittera` isn't listed, click **Configure account** /
+   **Connect GitHub**, pick the `Ittera-AI` organization and allow the
+   `Ittera` repository.
+4. Select the repo, set the branch to `Kshitij` (or `main` once merged),
+   keep the file path `render.yaml`, and name the Blueprint `ittera`.
+5. Render lists what it will create (one free Docker web service, `ittera-api`)
+   and asks for the values marked `sync: false` in `render.yaml`:
 
-   | Variable | Value |
+   | Variable | What to enter |
    |---|---|
-   | `DATABASE_URL` | The URI from step 1 (required) |
-   | `ADMIN_EMAILS` | Comma-separated emails allowed to approve waitlist members |
-   | `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
-   | `SUPABASE_JWT_SECRET` | Supabase -> Project Settings -> API -> JWT secret (for signed-in features) |
-   | `SMTP_*`, `MAIL_FROM`, `REPLY_TO_EMAIL` | Optional now; see "Email" below |
+   | `DATABASE_URL` | The session pooler URI from step 1 (required) |
+   | `SUPABASE_URL` | `https://qtomkkgnwhpptmlrdjli.supabase.co` |
+   | `SUPABASE_ANON_KEY` | The anon / publishable key from step 1.6 |
+   | `ADMIN_EMAILS` | Your email(s), comma-separated, for approving waitlist members |
+   | `SUPABASE_JWT_SECRET` | Optional. Leave empty |
+   | `SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`, `REPLY_TO_EMAIL` | Leave empty until email is set up (step 6) |
 
-   `SECRET_KEY` and `TOKEN_ENCRYPTION_KEY` are generated by Render.
-4. **Apply**. The first build takes several minutes. When it's live, open
-   `https://ittera-api.onrender.com/health/live` (the name may differ if
-   `ittera-api` was taken). It should return `"status": "ok"`.
+   `SECRET_KEY` and `TOKEN_ENCRYPTION_KEY` are generated by Render; leave them.
+   These prompts only appear on this first creation. Later changes are made in
+   the service's **Environment** tab.
+6. Click **Deploy Blueprint** (or **Apply**). The first build takes several
+   minutes. In the service's **Logs** you should see, in order:
+   `Running database migrations...`, a list of `Running upgrade ...` lines
+   ending at `013_pre_a2_reconciliation`, then `Application startup complete`.
+   The status turns **Live**.
+7. The address is at the top of the service page, normally
+   `https://ittera-api.onrender.com` (Render adds a suffix if the name is
+   taken). Check:
+   - `https://ittera-api.onrender.com/health/live` returns `"status": "ok"`.
+   - `https://ittera-api.onrender.com/api/v1/waitlist` returns
+     `total_joined` equal to the sign-ups already in Supabase.
 
-## 3. Point the site at it (Vercel)
+If the deploy fails, open **Logs**: a password or "tenant" error means fix
+`DATABASE_URL` in **Environment** and save (it redeploys); anything about an
+existing table other than `waitlist` means stop and send the log lines.
 
-1. Vercel -> project `ittera` -> Settings -> Environment Variables -> **Create New**:
-   `API_PROXY_TARGET` = `https://ittera-api.onrender.com` (Production and Preview).
-2. Deployments -> latest -> **Redeploy**. The forwarding rule is read at build
-   time, so the variable does nothing until the site is rebuilt.
-3. Open www.ittera.in: the waitlist should show the live seat count.
+## 3. Vercel: point the site at the API
 
-## 4. Keep it awake (free plan)
+1. Vercel -> project `ittera` -> **Settings** -> **Environment Variables** ->
+   **Create New**: key `API_PROXY_TARGET`, value `https://ittera-api.onrender.com`
+   (no trailing slash, no `/api`), environments Production and Preview. Save.
+2. **Deployments** -> the latest Production deployment -> **...** ->
+   **Redeploy**. The forwarding rule is read when the site is built, so this
+   step is required.
+3. Check `https://www.ittera.in/api/v1/waitlist` shows the same numbers as
+   Render, and the waitlist section on the homepage shows the seat count.
+
+## 4. Keep it awake
 
 Free Render services sleep after 15 minutes without traffic and take about a
-minute to wake, which makes the waitlist look broken to whoever arrives first.
-Add a free uptime monitor (UptimeRobot, cron-job.org or similar) that requests
-`https://ittera-api.onrender.com/health/live` every 5 minutes. One service
-running all month fits in Render's 750 free hours.
+minute to wake. Create a free UptimeRobot (or cron-job.org) account -> **Add New
+Monitor** -> type **HTTP(s)**, URL `https://ittera-api.onrender.com/health/live`,
+interval **5 minutes**. One service running all month fits in Render's 750 free
+hours.
 
-## Email
+## 5. Test the waitlist
 
-Add the mail settings in Render -> the service -> Environment, then save (it
-redeploys). Values and providers are in the "Email" block of `.env.example`.
-To test from your machine with the same values in your local `.env`:
-`make email-test TO=you@example.com`.
+Join from www.ittera.in with an email that isn't on the list: you should see
+"You're #N on the list." In Supabase -> **Table Editor** -> `waitlist`, the new
+row is there. Joining again with the same email shows "You're already #N".
+
+## 6. Email (Resend)
+
+1. resend.com -> sign up -> **Domains** -> **Add Domain** -> `ittera.in`.
+   Add the DNS records it shows where the domain's DNS is managed (your
+   registrar, or Vercel -> Domains if Vercel manages it), then **Verify**.
+2. **API Keys** -> **Create API Key** with sending access; copy it (shown once).
+3. Render -> `ittera-api` -> **Environment**: `SMTP_HOST=smtp.resend.com`,
+   `SMTP_PORT=587`, `SMTP_USERNAME=resend`, `SMTP_PASSWORD=<the key>`,
+   `MAIL_FROM=Ittera <hello@ittera.in>`, `REPLY_TO_EMAIL=<an inbox you read>`.
+   Save (it redeploys).
+4. Join the waitlist with a new address of yours: the confirmation should
+   arrive within a minute (check spam the first time). Free plan: 100 emails a day.
+
+## 7. Clean up the old direct-to-Supabase path
+
+- Supabase -> **Table Editor** -> `waitlist` -> its RLS policies: delete any
+  policy that lets `anon` insert or read. Keep RLS on. The API connects as the
+  database owner, so it is unaffected.
+- Supabase -> **Edge Functions**: if `waitlist-welcome` is deployed, delete it,
+  and delete the database webhook that calls it (Database -> Webhooks).
+  Otherwise new members get two emails once step 6 is done.
 
 ## What the free setup leaves out
 
-- **Redis / Celery**: `REDIS_URL` is empty, so background jobs (scheduled
-  publishing, LinkedIn sync, weekly reports) don't run. The waitlist, sign-in
-  and the API itself work. Add a Redis URL and a worker later to turn them on.
-- **Uploaded files** are stored on the container's disk and disappear on each
-  deploy. Fine for now; move to Supabase Storage before relying on uploads.
+- **Redis / Celery**: background jobs (scheduled publishing, LinkedIn sync,
+  weekly reports) don't run. The waitlist, sign-in and the API work.
+- **Uploaded files** live on the container disk and are wiped on each deploy.
 - **512 MB of memory** and a shared CPU.
-
-## After the switch
-
-The old site wrote to the `waitlist` table directly with the public anon key.
-Once the API is live, remove any Supabase policies that let `anon` insert into
-or read `waitlist`, so sign-ups only come in through the API (which rate-limits
-them).

@@ -32,7 +32,12 @@ services:
         value: ""
       - key: ADMIN_EMAILS
         sync: false
+      # Sign-in checks: the API asks Supabase to confirm a user's token, using the
+      # project URL and the public anon key (same value as Vercel's
+      # NEXT_PUBLIC_SUPABASE_ANON_KEY). The legacy JWT secret is optional.
       - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
         sync: false
       - key: SUPABASE_JWT_SECRET
         sync: false
