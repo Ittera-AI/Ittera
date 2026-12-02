@@ -1,29 +1,23 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FC, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { api, PersonaProfile } from "@/lib/api";
 import { connectWithOAuthPopup } from "@/lib/oauth-popup";
 import { PersonaResults } from "@/components/persona/PersonaResults";
 import { supabase } from "@/lib/supabase";
-import {
-  ArrowRight,
-  Sparkles,
-  Users,
-  MessageSquare,
-  ChevronLeft,
-  Loader2,
-  AlertCircle,
-  ExternalLink,
-  Target,
-  CheckCircle2,
-} from "lucide-react";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import GridLines from "@/components/landing/GridLines";
+import GrainOverlay from "@/components/ui/GrainOverlay";
+import { AlertCircle, ArrowLeft, ArrowRight, Check, ExternalLink, Loader2 } from "lucide-react";
 
 // ─── Platform brand icons ─────────────────────────────────────────────────────
 
 function XIcon({ size = 20, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
@@ -31,7 +25,7 @@ function XIcon({ size = 20, className }: { size?: number; className?: string }) 
 
 function LinkedInIcon({ size = 20, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
     </svg>
   );
@@ -39,7 +33,7 @@ function LinkedInIcon({ size = 20, className }: { size?: number; className?: str
 
 function InstagramIcon({ size = 20, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
       <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
     </svg>
   );
@@ -52,10 +46,7 @@ type PlatformId = "twitter" | "linkedin" | "instagram";
 const PLATFORMS: {
   id: PlatformId;
   name: string;
-  icon: React.FC<{ size?: number; className?: string }>;
-  iconColor: string;
-  bg: string;
-  gradient: string;
+  icon: FC<{ size?: number; className?: string }>;
   tagline: string;
   perks: string[];
   recommended?: boolean;
@@ -64,9 +55,6 @@ const PLATFORMS: {
     id: "twitter",
     name: "X / Twitter",
     icon: XIcon,
-    iconColor: "#ffffff",
-    bg: "#000000",
-    gradient: "linear-gradient(135deg, #1a1a1a, #000000)",
     tagline: "Your voice at its rawest",
     perks: ["Tone & language style", "Topic patterns", "Engagement signals"],
     recommended: true,
@@ -75,9 +63,6 @@ const PLATFORMS: {
     id: "linkedin",
     name: "LinkedIn",
     icon: LinkedInIcon,
-    iconColor: "#ffffff",
-    bg: "#0A66C2",
-    gradient: "linear-gradient(135deg, #0A66C2, #004182)",
     tagline: "Your professional narrative",
     perks: ["Career positioning", "B2B audience fit", "Authority signals"],
   },
@@ -85,13 +70,13 @@ const PLATFORMS: {
     id: "instagram",
     name: "Instagram",
     icon: InstagramIcon,
-    iconColor: "#ffffff",
-    bg: "linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)",
-    gradient: "linear-gradient(135deg, #f09433, #bc1888)",
     tagline: "Your visual identity",
     perks: ["Aesthetic & vibe", "Community style", "Content pacing"],
   },
 ];
+
+// What the persona engine reads (welcome step).
+const SIGNALS = ["Tone", "Pillars", "Audience"] as const;
 
 // ─── Loading phrases ──────────────────────────────────────────────────────────
 
@@ -238,307 +223,375 @@ export default function PersonaOnboardingPage() {
 
   // ── Results ──
   if (step === "results" && persona) {
-    return <PersonaResults persona={persona} onConfirm={() => router.push("/dashboard")} />;
+    return (
+      <OnboardingShell step={2} view="results">
+        <div className="mt-4 md:mt-8">
+          <PersonaResults persona={persona} onConfirm={() => router.push("/dashboard")} />
+        </div>
+      </OnboardingShell>
+    );
   }
 
   // ── Loading ──
   if (step === "loading") {
+    const phraseIndex = Math.max(0, LOADING_PHRASES.indexOf(loadingPhrase));
     return (
-      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden"
-        style={{ background: "#050505" }}>
-        
-        {/* Dynamic ambient background */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full blur-[150px] opacity-20 animate-pulse duration-3000"
-          style={{ background: "var(--bronze)" }} />
-        
-        <div className="relative z-10 flex flex-col items-center w-full max-w-2xl text-center px-6">
-          <div className="relative flex h-48 w-48 items-center justify-center mb-12">
-            {/* Expanding outer rings */}
-            <div className="absolute inset-0 rounded-full border border-white/5 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite]" />
-            <div className="absolute inset-4 rounded-full border border-[var(--bronze)]/20 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite_500ms]" />
-            
-            {/* Core spinner */}
-            <div className="absolute inset-8 rounded-full border-2 border-white/5" />
-            <div className="absolute inset-8 rounded-full animate-spin"
-              style={{ border: "2px solid transparent", borderTopColor: "var(--bronze)", borderRightColor: "var(--bronze)", animationDuration: "1s" }} />
-            
-            {/* Center icon */}
-            <div className="absolute inset-14 rounded-full bg-black/50 border border-white/10 backdrop-blur-xl flex items-center justify-center shadow-[0_0_30px_var(--bronze)]">
-              <Sparkles size={32} className="text-[var(--bronze)] animate-pulse" />
-            </div>
-          </div>
-
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6">
-            Synthesizing Intelligence
-          </h2>
-          
-          <div className="h-8 mb-12 w-full">
-            <p className="text-lg text-white/60 font-medium animate-in slide-in-from-bottom-2 fade-in duration-500" key={loadingPhrase}>
+      <OnboardingShell step={2} view="loading">
+        <div className="l-grid mt-10 gap-y-10 md:mt-16">
+          <div className="col-span-12 lg:col-span-5">
+            <h1 className="t-l">Building your persona</h1>
+            <p className="t-s t-measure mt-6">Keep this tab open while Ittera reads your content.</p>
+            <p className="sr-only" aria-live="polite">
               {loadingPhrase}
             </p>
           </div>
 
-          {/* Wide Progress Bar */}
-          <div className="w-full max-w-md bg-white/5 h-2 rounded-full overflow-hidden border border-white/10 backdrop-blur-sm relative mx-auto">
-            <div className="absolute top-0 bottom-0 left-0 transition-all duration-1000 ease-out rounded-full shadow-[0_0_20px_var(--bronze)]"
-              style={{ width: `${loadingProgress}%`, background: "linear-gradient(90deg, #8B6040, var(--bronze))" }} />
+          <div className="col-span-12 lg:col-start-7 lg:col-span-6">
+            <div className="l-stage">
+              <div className="l-stage__bar t-xs justify-between">
+                <span className="flex items-center gap-3">
+                  <WindowDots />
+                  <span className="t-faint">Ittera Persona Engine</span>
+                </span>
+                <span className="tabular-nums">{loadingProgress}% complete</span>
+              </div>
+              <div className="p-4 md:p-5">
+                <div
+                  role="progressbar"
+                  aria-label="Persona progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={loadingProgress}
+                  className="h-[3px] w-full bg-[var(--l-rule-soft)]"
+                >
+                  <div
+                    className="h-full bg-[var(--l-accent-fill)] transition-[width] duration-700 ease-out"
+                    style={{ width: `${loadingProgress}%` }}
+                  />
+                </div>
+                <ol className="mt-4">
+                  {LOADING_PHRASES.map((phrase, i) => {
+                    const done = i < phraseIndex;
+                    const active = i === phraseIndex;
+                    return (
+                      <li
+                        key={phrase}
+                        className="l-rule-t flex items-center gap-3 py-3"
+                        style={{ color: active ? "var(--l-ink)" : done ? "var(--l-soft)" : "var(--l-faint)" }}
+                      >
+                        <span className={`l-demo-check shrink-0 ${done ? "is-done" : ""}`} aria-hidden="true">
+                          {done ? (
+                            <Check className="h-2.5 w-2.5" />
+                          ) : active ? (
+                            <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                          ) : null}
+                        </span>
+                        <span className={`t-s ${active ? "t-s-strong" : ""}`} style={{ color: "inherit" }}>
+                          {phrase}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </div>
           </div>
-          <p className="mt-4 text-sm font-bold tracking-widest text-[var(--bronze)]">{loadingProgress}% COMPLETE</p>
         </div>
-      </div>
+      </OnboardingShell>
     );
   }
 
   // ── Welcome ──
   if (step === "welcome") {
     return (
-      <div className="relative min-h-screen flex items-center justify-center overflow-hidden" style={{ background: "var(--background)" }}>
-        {/* Ambient background */}
-        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(circle at 70% 50%, rgba(163,138,112,0.15), transparent 60%)" }} />
-        <div className="absolute -top-[40%] -right-[20%] w-[80%] h-[80%] rounded-full blur-[120px] opacity-20" style={{ background: "var(--bronze)" }} />
-        
-        <div className="relative z-10 w-full max-w-[1400px] px-8 py-16 grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-          
-          {/* Left Side: Typography */}
-          <div className="flex flex-col items-start space-y-8 max-w-xl mx-auto lg:mx-0 animate-in fade-in slide-in-from-left-8 duration-1000">
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md">
-              <Sparkles size={16} className="text-[var(--bronze)]" />
-              <span className="text-xs font-semibold text-foreground uppercase tracking-widest">Ittera Persona Engine</span>
-            </div>
-            
-            <h1 className="text-5xl lg:text-7xl font-bold tracking-tighter text-foreground leading-[1.1]">
-              Clone your <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--bronze)] to-[#C0A080]">Digital Voice</span>
-            </h1>
-            
-            <p className="text-lg lg:text-xl text-muted-foreground leading-relaxed">
-              Log in with the platforms where you create. Ittera&apos;s AI Engine analyzes your actual content to build a highly accurate persona that powers your entire content strategy.
+      <OnboardingShell step={1} view="welcome">
+        <div className="l-grid mt-10 items-center gap-y-12 md:mt-16">
+          <div className="col-span-12 lg:col-span-6">
+            <h1 className="t-l">Clone your Digital Voice</h1>
+            <p className="t-s t-measure mt-6">
+              Connect the platforms where you create. Ittera reads your real posts and builds the persona behind
+              your whole content strategy.
             </p>
-            
-            <button
-              onClick={() => setStep("connect")}
-              className="group relative overflow-hidden rounded-full px-10 py-5 text-lg font-semibold text-white shadow-[0_0_40px_-10px_var(--bronze)] hover:shadow-[0_0_60px_-15px_var(--bronze)] transition-all duration-500 hover:scale-[1.02] active:scale-[0.98]"
-              style={{ background: "linear-gradient(135deg, var(--bronze), #8B6040)" }}>
-              <span className="relative z-10 flex items-center gap-3">
-                Ignite the Engine
-                <ArrowRight size={20} className="transition-transform group-hover:translate-x-1" />
-              </span>
-              <div className="absolute inset-0 -translate-x-full animate-[shimmer_2.5s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+            <button type="button" onClick={() => setStep("connect")} className="l-btn l-btn--solid mt-8">
+              Choose your sources
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            
           </div>
 
-          {/* Right Side: Visual Element */}
-          <div className="hidden lg:flex relative h-[600px] w-full items-center justify-center animate-in fade-in zoom-in duration-1000 delay-300">
-            <div className="absolute inset-0 rounded-[3rem] border border-white/5 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-3xl shadow-2xl overflow-hidden flex items-center justify-center">
-              {/* Decorative nodes */}
-              <div className="relative w-full h-full flex items-center justify-center">
-                <div className="absolute w-[400px] h-[400px] rounded-full border border-white/10 animate-[spin_60s_linear_infinite]" />
-                <div className="absolute w-[300px] h-[300px] rounded-full border border-dashed border-white/10 animate-[spin_40s_linear_infinite_reverse]" />
-                
-                {/* Center Node */}
-                <div className="relative z-10 w-24 h-24 rounded-2xl bg-black/50 border border-white/10 backdrop-blur-xl flex items-center justify-center shadow-[0_0_50px_-10px_var(--bronze)]">
-                  <div className="text-[var(--bronze)] animate-pulse">
-                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path d="M12 2a10 10 0 100 20 10 10 0 000-20zM12 6v6l4 2" />
-                    </svg>
-                  </div>
-                </div>
-
-                {/* Floating Elements */}
-                {[
-                  { icon: MessageSquare, label: "Tone", angle: 0 },
-                  { icon: Target, label: "Pillars", angle: 120 },
-                  { icon: Users, label: "Audience", angle: 240 }
-                ].map((item) => {
-                  const rad = (item.angle * Math.PI) / 180;
-                  const x = Number((Math.cos(rad) * 150).toFixed(3));
-                  const y = Number((Math.sin(rad) * 150).toFixed(3));
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.label} className="absolute flex flex-col items-center gap-2 transition-transform duration-1000 hover:scale-110"
-                      style={{ transform: `translate(${x}px, ${y}px)` }}>
-                      <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md flex items-center justify-center">
-                        <Icon size={20} className="text-white/70" />
-                      </div>
-                      <span className="text-xs font-medium text-white/60 tracking-wider uppercase">{item.label}</span>
-                    </div>
-                  );
-                })}
+          <div className="col-span-12 lg:col-start-8 lg:col-span-5">
+            <div className="l-stage">
+              <div className="l-stage__bar t-xs justify-between">
+                <span className="flex items-center gap-3">
+                  <WindowDots />
+                  <span className="t-faint">Ittera Persona Engine</span>
+                </span>
               </div>
+              <ul className="l-demo-cells !border-0">
+                {SIGNALS.map((label, i) => (
+                  <li key={label} className="l-demo-cell flex items-center gap-4">
+                    <span className="t-xs t-faint">{pad(i + 1)}</span>
+                    <span className="t-s t-s-strong w-20 shrink-0">{label}</span>
+                    <span aria-hidden="true" className="l-hatch h-6 flex-1 border border-[var(--l-rule-soft)]" />
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-          
         </div>
-        <style>{`
-          @keyframes shimmer { 100% { transform: translateX(100%); } }
-        `}</style>
-      </div>
+      </OnboardingShell>
     );
   }
 
   // ── Connect step ──
   if (step === "connect") {
     return (
-      <div className="min-h-screen px-6 py-16 md:py-24 flex flex-col items-center justify-center" style={{ background: "var(--background)" }}>
-        {/* Ambient background */}
-        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse at top, rgba(163,138,112,0.1), transparent 70%)" }} />
-        
-        <div className="relative z-10 w-full max-w-[1200px] animate-in slide-in-from-bottom-8 fade-in duration-700">
-          
-          <div className="text-center mb-16 space-y-4">
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-              Select your sources
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Connect the platforms where you&apos;re most active. Our engine will analyze your best-performing content to reverse-engineer your unique voice.
+      <OnboardingShell step={1} view="connect">
+        <div className="mt-10 md:mt-16">
+          <div className="l-grid items-end gap-y-6">
+            <h1 className="t-l col-span-12 lg:col-span-7">Select your sources</h1>
+            <p className="t-s t-measure col-span-12 lg:col-start-9 lg:col-span-4">
+              Connect the platforms where you&apos;re most active. Ittera studies your best posts to learn your voice.
             </p>
           </div>
 
           {/* Error */}
           {connectError && (
-            <div className="mb-8 max-w-xl mx-auto flex items-center justify-center gap-3 rounded-2xl border px-6 py-4 text-sm font-medium backdrop-blur-md"
-              style={{ background: "rgba(239,68,68,0.1)", borderColor: "rgba(239,68,68,0.2)", color: "#ef4444" }}>
-              <AlertCircle size={18} className="flex-shrink-0 animate-pulse" />
-              {connectError}
+            <div
+              role="alert"
+              className="mt-8 flex items-start gap-3 border-l-[3px] p-4"
+              style={{ background: "var(--l-raised)", borderLeftColor: "var(--l-accent-fill)" }}
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 t-accent" aria-hidden="true" />
+              <p className="t-s t-s-strong">{connectError}</p>
             </div>
           )}
 
-          {/* Platform cards grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          {/* Platform cells */}
+          <ul className="l-demo-cells mt-10 md:grid-cols-3">
             {PLATFORMS.map((platform) => {
               const Icon = platform.icon;
               const isConnected = !!connected[platform.id];
               const isConnecting = connecting === platform.id;
 
               return (
-                <div key={platform.id} className="group relative flex flex-col rounded-[2rem] border border-white/5 overflow-hidden transition-all duration-700 hover:-translate-y-2 hover:shadow-[0_20px_60px_-15px_rgba(163,138,112,0.2)]"
+                <li
+                  key={platform.id}
+                  className="l-demo-cell flex flex-col border-t-[3px]"
                   style={{
-                    background: isConnected ? "rgba(163,138,112,0.05)" : "rgba(20,20,20,0.4)",
-                    backdropFilter: "blur(20px)",
-                    borderColor: isConnected ? "var(--bronze)" : "rgba(255,255,255,0.08)",
-                  }}>
-                  
-                  {/* Premium Hover Glow */}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-white/5 to-transparent" />
-                  
-                  {/* Premium gradient header */}
-                  <div className="h-40 w-full relative overflow-hidden flex items-center justify-center transition-transform duration-700 group-hover:scale-105" style={{ background: platform.gradient }}>
-                    <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
-                    {/* Glowing background behind icon */}
-                    <div className="absolute w-32 h-32 bg-white/20 blur-[40px] rounded-full" />
-                    
-                    <div className="relative z-10 h-20 w-20 rounded-3xl flex items-center justify-center shadow-2xl border border-white/20 backdrop-blur-xl transition-all duration-500 group-hover:scale-110 group-hover:rotate-3"
-                      style={{ background: platform.bg }}>
-                      <Icon size={36} />
-                    </div>
+                    background: isConnected ? "var(--l-raised)" : undefined,
+                    borderTopColor: isConnected ? "var(--l-accent-fill)" : "transparent",
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <span
+                      className="grid h-11 w-11 place-items-center border border-[var(--l-rule-soft)]"
+                      style={{ color: "var(--l-ink)" }}
+                    >
+                      <Icon size={18} />
+                    </span>
+                    {platform.recommended && (
+                      <span className="t-xs border border-[var(--l-rule-soft)] px-2 py-1">Recommended</span>
+                    )}
                   </div>
 
-                  <div className="relative flex-1 p-8 flex flex-col z-10">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-2xl font-bold text-white tracking-tight">{platform.name}</h3>
-                      {platform.recommended && (
-                        <span className="text-[10px] font-bold tracking-widest uppercase px-3 py-1.5 rounded-full border border-[var(--bronze)]/30 shadow-[0_0_15px_rgba(163,138,112,0.15)]"
-                          style={{ background: "rgba(163,138,112,0.1)", color: "var(--bronze)" }}>
-                          Primary
-                        </span>
-                      )}
-                    </div>
-                    
-                    <p className="text-base text-white/60 mb-8 leading-relaxed font-medium">{platform.tagline}</p>
-                    
-                    <div className="flex flex-wrap gap-2 mb-10">
-                      {platform.perks.map((perk) => (
-                        <span key={perk} className="text-xs font-semibold px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-white/70 shadow-sm">
-                          {perk}
-                        </span>
-                      ))}
-                    </div>
+                  <h2 className="t-s t-s-strong mt-6">{platform.name}</h2>
+                  <p className="t-s mt-1">{platform.tagline}</p>
 
-                    <div className="mt-auto pt-6 border-t border-white/10">
-                      {isConnected ? (
-                        <div className="flex items-center justify-between bg-black/40 rounded-2xl p-4 border border-[var(--olive)]/30 shadow-[0_0_20px_-5px_rgba(122,139,118,0.2)] animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-500">
-                          <div className="flex items-center gap-3">
-                            <div className="bg-[var(--olive)]/20 p-1.5 rounded-full shadow-[0_0_15px_var(--olive)]">
-                              <CheckCircle2 size={16} style={{ color: "var(--olive)" }} className="animate-[pulse_2s_ease-in-out_infinite]" />
-                            </div>
-                            <span className="text-sm font-bold text-white truncate max-w-[120px]">
-                              @{connected[platform.id]}
-                            </span>
-                          </div>
-                          <button
-                            onClick={() => handleDisconnect(platform.id)}
-                            className="text-[11px] font-bold text-white/40 hover:text-red-400 transition-colors uppercase tracking-wider bg-white/5 hover:bg-red-400/10 px-3 py-1.5 rounded-full">
-                            Remove
-                          </button>
-                        </div>
-                      ) : (
+                  <ul className="mt-5">
+                    {platform.perks.map((perk) => (
+                      <li key={perk} className="l-rule-t t-xs t-faint py-2.5">
+                        {perk}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-auto pt-6">
+                    {isConnected ? (
+                      <div className="l-rule-t flex items-center justify-between gap-3 pt-4">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="l-demo-check is-done shrink-0" aria-hidden="true">
+                            <Check className="h-2.5 w-2.5" />
+                          </span>
+                          <span className="t-s t-s-strong truncate">@{connected[platform.id]}</span>
+                        </span>
                         <button
-                          onClick={() => handleConnect(platform.id)}
-                          disabled={isConnecting}
-                          className="group/btn relative w-full flex items-center justify-center gap-3 rounded-2xl py-4 text-sm font-bold text-white overflow-hidden transition-all duration-300 hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:scale-100 shadow-xl"
-                          style={{ background: platform.gradient }}>
-                          <div className="absolute inset-0 bg-white/0 group-hover/btn:bg-white/10 transition-colors" />
-                          {isConnecting ? (
-                            <>
-                              <Loader2 size={18} className="animate-spin relative z-10" />
-                              <span className="relative z-10">Connecting...</span>
-                            </>
-                          ) : (
-                            <>
-                              <ExternalLink size={18} className="relative z-10 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
-                              <span className="relative z-10 tracking-wide">Connect {platform.name}</span>
-                            </>
-                          )}
+                          type="button"
+                          onClick={() => handleDisconnect(platform.id)}
+                          className="l-btn l-btn--sm shrink-0"
+                        >
+                          Remove
                         </button>
-                      )}
-                    </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleConnect(platform.id)}
+                        disabled={isConnecting}
+                        className="l-btn w-full"
+                      >
+                        {isConnecting ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            Connecting...
+                          </>
+                        ) : (
+                          <>
+                            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                            Connect {platform.name}
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
 
-          <div className="mt-16 flex items-center justify-between border-t border-white/5 pt-8">
-            <button onClick={() => setStep("welcome")}
-              className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-all hover:-translate-x-1">
-              <ChevronLeft size={18} />
+          {/* Actions */}
+          <div className="l-rule-t mt-10 flex flex-col gap-6 pt-6 md:flex-row md:items-start md:justify-between">
+            <button type="button" onClick={() => setStep("welcome")} className="l-btn self-start">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back
             </button>
-            <div className="flex items-center gap-6">
-              {connectedCount > 0 ? (
-                <span className="text-sm font-semibold animate-in fade-in" style={{ color: "var(--olive)" }}>
-                  {connectedCount} source{connectedCount > 1 ? "s" : ""} secured
-                </span>
-              ) : (
+            <div className="flex flex-col gap-3 md:items-end">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:justify-end">
+                {connectedCount > 0 ? (
+                  <p className="t-xs flex items-center gap-2">
+                    <span className="inline-block h-2.5 w-2.5 bg-[var(--l-accent-fill)]" aria-hidden="true" />
+                    {connectedCount} source{connectedCount > 1 ? "s" : ""} connected
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sessionStorage.setItem("skipped_onboarding", "true");
+                      router.push("/dashboard");
+                    }}
+                    className="t-xs py-2 underline underline-offset-4 transition-colors hover:text-[color:var(--l-ink)]"
+                  >
+                    Skip for now
+                  </button>
+                )}
                 <button
-                  onClick={() => {
-                    sessionStorage.setItem("skipped_onboarding", "true");
-                    router.push("/dashboard");
-                  }}
-                  className="text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
-                  Skip for now
-                </button>
-              )}
-              <div className="flex flex-col items-end gap-3">
-                <button
+                  type="button"
                   onClick={handleBuild}
                   disabled={connectedCount === 0}
-                  className="group flex items-center gap-2 rounded-full px-8 py-4 text-sm font-bold text-white transition-all hover:scale-105 active:scale-[0.98] disabled:opacity-30 disabled:scale-100 disabled:cursor-not-allowed shadow-[0_0_30px_-10px_var(--bronze)] hover:shadow-[0_0_40px_-10px_var(--bronze)]"
-                  style={{ background: "linear-gradient(135deg, var(--bronze), #7A6040)" }}>
+                  className="l-btn l-btn--solid"
+                  style={connectedCount === 0 ? { cursor: "not-allowed" } : undefined}
+                >
                   Extract Persona
-                  <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <p className="text-xs text-muted-foreground max-w-[280px] text-right leading-relaxed">
-                  By continuing, you authorize AI analysis of your public content to train your private voice model.
-                </p>
               </div>
+              <p className="t-xs t-faint max-w-[340px] md:text-right">
+                By continuing, you authorize AI analysis of your public content to train your private voice model.
+              </p>
             </div>
           </div>
         </div>
-      </div>
+      </OnboardingShell>
     );
   }
 
   return null;
+}
+
+// ─── Page shell (landing design system) ───────────────────────────────────────
+
+const ONBOARDING_STEPS = ["Foundation", "Sources", "Persona"] as const;
+const EASE = [0.23, 1, 0.32, 1] as const;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function WindowDots() {
+  return (
+    <span className="flex gap-1.5" aria-hidden="true">
+      <span className="h-2 w-2 border border-[var(--l-rule)]" />
+      <span className="h-2 w-2 border border-[var(--l-rule)]" />
+      <span className="h-2 w-2 bg-[var(--l-accent-fill)]" />
+    </span>
+  );
+}
+
+function OnboardingShell({ step, view, children }: { step: number; view: string; children: ReactNode }) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="landing min-h-screen overflow-x-clip">
+        <GridLines />
+        <GrainOverlay />
+
+        <header className="l-nav" data-scrolled="true">
+          <div className="l-shell flex h-16 items-center justify-between gap-4">
+            <Link href="/" className="flex items-center" aria-label="Ittera home">
+              <span
+                className="uppercase leading-none text-[22px]"
+                style={{
+                  fontFamily: "var(--font-display), 'Arial Narrow', sans-serif",
+                  fontVariationSettings: '"wdth" 62, "wght" 800',
+                  letterSpacing: "-0.02em",
+                  color: "var(--l-ink)",
+                }}
+              >
+                Ittera
+              </span>
+            </Link>
+            <p className="t-xs max-md:hidden">
+              <span className="t-accent" aria-hidden="true">●</span> Onboarding
+            </p>
+            <ThemeToggle />
+          </div>
+        </header>
+
+        <main className="l-shell relative z-[1] pb-16 pt-[calc(64px+24px)] md:pb-24 md:pt-[calc(64px+5vh)]">
+          <StepRail current={step} />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={view}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: EASE }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
+    </MotionConfig>
+  );
+}
+
+function StepRail({ current }: { current: number }) {
+  return (
+    <ol
+      aria-label="Onboarding progress"
+      className="grid grid-cols-3 gap-px border border-[var(--l-rule-soft)] bg-[var(--l-rule-soft)]"
+    >
+      {ONBOARDING_STEPS.map((label, i) => {
+        const isCurrent = i === current;
+        const isDone = i < current;
+        return (
+          <li
+            key={label}
+            aria-current={isCurrent ? "step" : undefined}
+            className="flex flex-col gap-1.5 border-b-[3px] px-3 py-3 sm:flex-row sm:items-center sm:gap-3 md:px-4"
+            style={{
+              background: isCurrent ? "var(--l-bg)" : "var(--l-raised)",
+              borderBottomColor: isCurrent ? "var(--l-accent-fill)" : "transparent",
+              color: isCurrent ? "var(--l-ink)" : isDone ? "var(--l-soft)" : "var(--l-faint)",
+            }}
+          >
+            <span className="t-xs t-accent">{pad(i + 1)}</span>
+            <span className="t-xs flex-1" style={{ color: "inherit" }}>
+              {label}
+            </span>
+            <span className={`l-demo-check max-sm:!hidden ${isDone ? "is-done" : ""}`} aria-hidden="true">
+              {isDone && <Check className="h-2.5 w-2.5" />}
+            </span>
+            {isDone && <span className="sr-only">(done)</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
 }

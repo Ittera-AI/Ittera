@@ -124,6 +124,10 @@ export default function AdminDashboard() {
 
   if (!isAdmin) return null;
 
+  // Admin data is protected by the API (require_admin); also never render the
+  // admin screen for anyone else while the redirect happens.
+  if (sessionLoading || !isAdmin) return null;
+
   return (
     <div className="mx-auto max-w-6xl pb-16">
       <Link

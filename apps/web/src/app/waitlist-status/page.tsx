@@ -2,7 +2,7 @@
 
 import { useEffect, useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import { ROUTES } from "@/lib/routes";
 import { api } from "@/lib/api";
@@ -14,6 +14,26 @@ import WaitlistStatusView, {
 } from "@/components/waitlist/WaitlistStatusView";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const SLIDE_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
+
+/* Thin indeterminate line in the landing style; holds still when motion is reduced. */
+function ProgressLine() {
+  const reduce = useReducedMotion();
+  return (
+    <div aria-hidden="true" className="relative h-[2px] w-full overflow-hidden bg-[var(--l-rule-soft)]">
+      <motion.span
+        className="absolute inset-y-0 left-0 block w-1/3 bg-[var(--l-accent-fill)]"
+        initial={{ x: "-100%" }}
+        animate={{ x: reduce ? "100%" : "300%" }}
+        transition={
+          reduce
+            ? { duration: 0 }
+            : { duration: 1.4, ease: SLIDE_EASE, repeat: Infinity }
+        }
+      />
+    </div>
+  );
+}
 
 export default function WaitlistStatusPage() {
   const router = useRouter();
@@ -155,13 +175,13 @@ export default function WaitlistStatusPage() {
         return;
       }
       if (!status?.position) {
-        setRefreshError("Could not load queue position. Make sure the API is running and try again.");
+        setRefreshError("We couldn't refresh your spot. Try again in a moment.");
       }
       setJustRefreshed(true);
       setTimeout(() => setJustRefreshed(false), 3000);
     } catch {
       if (principalKeyRef.current === refreshPrincipal) {
-        setRefreshError("Could not check status. Make sure the API is running and try again.");
+        setRefreshError("We couldn't check your status. Try again in a moment.");
       }
     } finally {
       if (principalKeyRef.current === refreshPrincipal) setRefreshing(false);
@@ -185,48 +205,44 @@ export default function WaitlistStatusPage() {
   const statusError = refreshError ?? currentPositionError ?? statsError;
 
   return (
-    <AnimatePresence mode="wait">
-      {checking || !user ? (
-        <motion.main
-          key="loading"
-          className="flex min-h-screen items-center justify-center bg-[var(--bg)]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <div className="flex flex-col items-center gap-4">
-            <div
-              className="h-8 w-8 animate-spin rounded-full border-2 border-transparent"
-              style={{
-                borderTopColor: "var(--bronze)",
-                borderRightColor: "rgba(163,138,112,0.15)",
-              }}
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence mode="wait">
+        {checking || !user ? (
+          <motion.main
+            key="loading"
+            className="landing flex min-h-screen items-center justify-center px-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <div className="flex w-full max-w-[280px] flex-col gap-4" role="status">
+              <p className="t-xs">Loading your status…</p>
+              <ProgressLine />
+            </div>
+          </motion.main>
+        ) : (
+          <motion.div
+            key="content"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: EASE }}
+          >
+            <WaitlistStatusView
+              user={user}
+              waitlistPosition={displayPosition}
+              positionLoading={positionLoading}
+              positionError={currentPositionError}
+              stats={stats}
+              refreshing={refreshing}
+              justRefreshed={justRefreshed}
+              refreshError={statusError}
+              onRefresh={() => void handleRefresh()}
+              onSignOut={() => void handleSignOut()}
             />
-            <p className="text-sm text-[var(--text-muted)]">Loading your status…</p>
-          </div>
-        </motion.main>
-      ) : (
-        <motion.div
-          key="content"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.4, ease: EASE }}
-        >
-          <WaitlistStatusView
-            user={user}
-            waitlistPosition={displayPosition}
-            positionLoading={positionLoading}
-            positionError={currentPositionError}
-            stats={stats}
-            refreshing={refreshing}
-            justRefreshed={justRefreshed}
-            refreshError={statusError}
-            onRefresh={() => void handleRefresh()}
-            onSignOut={() => void handleSignOut()}
-          />
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }

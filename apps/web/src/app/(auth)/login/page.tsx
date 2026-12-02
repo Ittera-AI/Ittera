@@ -2,88 +2,56 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FormEvent, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 
-import { useAuth } from "@/hooks/useAuth";
+import AuthPanel, { type AuthMode } from "@/components/auth/AuthPanel";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import GridLines from "@/components/landing/GridLines";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 
-function LoginForm() {
+function LoginContent() {
   const searchParams = useSearchParams();
-  const { signIn } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    try {
-      await signIn(email, password);
-      // Use hard navigation to avoid competing with SessionRouteGuard's soft redirect.
-      // Only allow same-origin paths for `next` to prevent open-redirect attacks.
-      const next = searchParams.get("next");
-      window.location.replace(safeRedirectPath(next, "/dashboard"));
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "An error occurred");
-      setIsLoading(false);
-    }
-  }
+  const [mode, setMode] = useState<AuthMode>("signin");
+  // Only same-origin paths are allowed for `next` (no open redirects).
+  const redirectTo = safeRedirectPath(searchParams.get("next"), "/dashboard");
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-16">
-      <section className="w-full max-w-md rounded-lg border border-[#EAEAEC] bg-white p-8 shadow-sm">
-        <p className="eyebrow">Ittera</p>
-        <h1 className="mt-3 text-3xl font-semibold text-[#171717]">Welcome back</h1>
-        <p className="mt-2 text-sm text-neutral-600">Sign in to plan, analyze, and improve your content loop.</p>
+    <div className="landing min-h-screen overflow-x-clip">
+      <GridLines />
+      <header className="l-nav" data-scrolled="true">
+        <div className="l-shell flex h-16 items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-3" aria-label="Back to the Ittera home page">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span
+              className="uppercase leading-none text-[22px]"
+              style={{
+                fontFamily: "var(--font-display), 'Arial Narrow', sans-serif",
+                fontVariationSettings: '"wdth" 62, "wght" 800',
+                letterSpacing: "-0.02em",
+                color: "var(--l-ink)",
+              }}
+            >
+              Ittera
+            </span>
+          </Link>
+          <ThemeToggle />
+        </div>
+      </header>
 
-        <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-          <label className="block text-sm font-medium text-neutral-800">
-            Email
-            <input
-              className="mt-2 w-full rounded-md border border-[#EAEAEC] px-3 py-2 outline-none focus:border-[#A38A70]"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              type="email"
-              required
-            />
-          </label>
-
-          <label className="block text-sm font-medium text-neutral-800">
-            Password
-            <input
-              className="mt-2 w-full rounded-md border border-[#EAEAEC] px-3 py-2 outline-none focus:border-[#A38A70]"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              type="password"
-              required
-            />
-          </label>
-
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
-
-          <button
-            className="w-full rounded-md bg-[#171717] px-4 py-3 text-sm font-semibold text-white transition hover:bg-black disabled:opacity-60"
-            disabled={isLoading}
-            type="submit"
-          >
-            {isLoading ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-sm text-neutral-600">
-          New here? Join the waitlist from the <Link className="font-medium text-[#8B6F52]" href="/">home page</Link>.
-        </p>
-      </section>
-    </main>
+      <main className="relative z-[1] flex min-h-screen items-center justify-center px-4 pb-12 pt-24">
+        <div className="w-full max-w-[440px] border border-[var(--l-rule)] p-6 sm:p-8" style={{ background: "var(--l-bg)" }}>
+          <AuthPanel mode={mode} onModeChange={setMode} redirectTo={redirectTo} />
+        </div>
+      </main>
+    </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<main className="min-h-screen" />}>
-      <LoginForm />
+    <Suspense fallback={<div className="landing min-h-screen" />}>
+      <LoginContent />
     </Suspense>
   );
 }

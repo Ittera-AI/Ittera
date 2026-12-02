@@ -480,7 +480,10 @@ html.lenis { scroll-behavior: auto !important; }
 .l-btn--solid { background: var(--l-ink); color: var(--l-bg); }
 .l-btn--solid:hover { background: var(--l-accent-fill); border-color: var(--l-accent-fill); color: var(--l-on-fill); }
 .l-btn--sm { height: 36px; padding: 0 14px; font-size: 11px; }
-.l-btn:disabled { opacity: 0.55; cursor: progress; }
+.l-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+/* A disabled button keeps its resting look on hover. */
+.l-btn:disabled:hover { background: transparent; color: var(--l-ink); border-color: var(--l-rule); }
+.l-btn--solid:disabled:hover { background: var(--l-ink); color: var(--l-bg); border-color: var(--l-rule); }
 .landing a:focus-visible, .landing button:focus-visible, .landing input:focus-visible, .landing select:focus-visible {
   outline: 2px solid var(--l-accent-fill); outline-offset: 3px;
 }
@@ -498,6 +501,13 @@ html.lenis { scroll-behavior: auto !important; }
 .l-field:focus { border-color: var(--l-rule); }
 .dark .landing .l-field { background: transparent !important; border-color: var(--l-rule-soft) !important; color: var(--l-ink) !important; }
 .dark .landing .l-field:focus { border-color: var(--l-rule) !important; }
+/* The app-wide dark placeholder rule uses !important; keep landing fields on their own token. */
+.dark .landing .l-field::placeholder { color: var(--l-faint) !important; }
+
+/* Indeterminate progress line (access checks, sign-in callback). */
+@keyframes l-gate-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.l-gate-bar { animation: l-gate-slide 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .l-gate-bar { animation: none; width: 100%; } }
 
 /* ── nav ──────────────────────────────────────────────────────────── */
 .l-nav {
