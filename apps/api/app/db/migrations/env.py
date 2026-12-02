@@ -9,7 +9,11 @@ import app.models  # noqa: F401 - import all models so Alembic detects them
 from app.config import settings
 
 config = context.config
-config.set_main_option("sqlalchemy.url", os.environ.get("DATABASE_URL", settings.DATABASE_URL))
+# Alembic stores this in a ConfigParser, where "%" starts an interpolation. Passwords
+# with symbols are URL-encoded ("@" becomes "%40"), so escape "%" as "%%"; it reads
+# back as the original URL.
+_database_url = os.environ.get("DATABASE_URL", settings.DATABASE_URL)
+config.set_main_option("sqlalchemy.url", _database_url.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
