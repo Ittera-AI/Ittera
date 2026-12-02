@@ -29,6 +29,7 @@ from app.config import settings
 from app.db.base import Base
 from app.dependencies.db import get_db
 from main import app
+from app.dependencies.access import require_product_access
 
 # Belt-and-suspenders: ensure the already-instantiated settings object also has
 # rate limiting disabled, in case it was constructed before the env var was read.
@@ -169,3 +170,17 @@ def client(db):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+def _allow_product_access():
+    return None
+
+
+@pytest.fixture(autouse=True)
+def _product_access_open_by_default():
+    """Most tests exercise product features with a plain test user; the
+    waitlist-approval gate has its own tests (test_product_access.py), which
+    remove this override."""
+    app.dependency_overrides[require_product_access] = _allow_product_access
+    yield
+    app.dependency_overrides.pop(require_product_access, None)

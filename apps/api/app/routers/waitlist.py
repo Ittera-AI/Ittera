@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.db.datetime_helpers import utc_now
+from app.dependencies.access import is_admin
 from app.dependencies.auth import get_current_user
 from app.dependencies.db import get_db
 from app.models.user import User
@@ -22,12 +23,8 @@ from app.services.email import mail_is_configured, send_waitlist_confirmation_em
 router = APIRouter()
 
 
-def _admin_emails() -> set[str]:
-    return {email.strip().lower() for email in settings.ADMIN_EMAILS.split(",") if email.strip()}
-
-
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    if current_user.email.lower() not in _admin_emails():
+    if not is_admin(current_user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
     return current_user
 

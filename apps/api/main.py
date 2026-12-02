@@ -2,7 +2,7 @@ import logging
 import os
 
 import redis
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -12,6 +12,7 @@ import app.models  # noqa: F401
 from app.config import settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
+from app.dependencies.access import require_product_access
 from app.db.session import SessionLocal
 from app.middleware.correlation import CorrelationIdMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
@@ -49,10 +50,16 @@ configure_logging()
 
 logger = logging.getLogger(__name__)
 
+# Interactive docs and the schema list every route; keep them off in production.
+_DOCS_ENABLED = os.getenv("ENVIRONMENT", "development") != "production"
+
 app = FastAPI(
     title="Iterra API",
     version="0.1.0",
     description="AI Content Strategy Platform API",
+    docs_url="/docs" if _DOCS_ENABLED else None,
+    redoc_url="/redoc" if _DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if _DOCS_ENABLED else None,
 )
 
 # Register the global exception/validation/HTTPException handlers so every error
@@ -94,32 +101,38 @@ app.add_middleware(
 app.add_middleware(CorrelationIdMiddleware)
 
 
+# Product routers require an approved waitlist seat (or an admin email), checked on
+# the server so a signed-in but unapproved account can't call them directly.
+# Auth, waitlist and the public OAuth connect routes stay open (see
+# app/dependencies/access.py and app/core/public_routes.py).
+PRODUCT_ACCESS = [Depends(require_product_access)]
+
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
-app.include_router(onboarding.router, prefix="/api/v1/onboarding", tags=["onboarding"])
-app.include_router(context.router, prefix="/api/v1/context", tags=["context"])
-app.include_router(linkedin.router, prefix="/api/v1/linkedin", tags=["linkedin"])
-app.include_router(brand_profile.router, prefix="/api/v1/brand-profile", tags=["brand-profile"])
-app.include_router(trends.router, prefix="/api/v1/trends", tags=["trends"])
-app.include_router(content.router, prefix="/api/v1/content", tags=["content"])
-app.include_router(canonical_content_router)
-app.include_router(analytics.router, prefix="/api/v1/analytics", tags=["analytics"])
+app.include_router(onboarding.router, prefix="/api/v1/onboarding", tags=["onboarding"], dependencies=PRODUCT_ACCESS)
+app.include_router(context.router, prefix="/api/v1/context", tags=["context"], dependencies=PRODUCT_ACCESS)
+app.include_router(linkedin.router, prefix="/api/v1/linkedin", tags=["linkedin"], dependencies=PRODUCT_ACCESS)
+app.include_router(brand_profile.router, prefix="/api/v1/brand-profile", tags=["brand-profile"], dependencies=PRODUCT_ACCESS)
+app.include_router(trends.router, prefix="/api/v1/trends", tags=["trends"], dependencies=PRODUCT_ACCESS)
+app.include_router(content.router, prefix="/api/v1/content", tags=["content"], dependencies=PRODUCT_ACCESS)
+app.include_router(canonical_content_router, dependencies=PRODUCT_ACCESS)
+app.include_router(analytics.router, prefix="/api/v1/analytics", tags=["analytics"], dependencies=PRODUCT_ACCESS)
 app.include_router(waitlist.router, prefix="/api/v1/waitlist", tags=["waitlist"])
-app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
-app.include_router(calendar.router, prefix="/api/v1/calendar", tags=["calendar"])
-app.include_router(repurpose.router, prefix="/api/v1/repurpose", tags=["repurpose"])
-app.include_router(coach.router, prefix="/api/v1/coach", tags=["coach"])
-app.include_router(radar.router, prefix="/api/v1/radar", tags=["radar"])
-app.include_router(social.router, prefix="/api/v1/social", tags=["social"])
-app.include_router(sync.router, prefix="/api/v1/sync", tags=["sync"])
+app.include_router(users.router, prefix="/api/v1/users", tags=["users"], dependencies=PRODUCT_ACCESS)
+app.include_router(calendar.router, prefix="/api/v1/calendar", tags=["calendar"], dependencies=PRODUCT_ACCESS)
+app.include_router(repurpose.router, prefix="/api/v1/repurpose", tags=["repurpose"], dependencies=PRODUCT_ACCESS)
+app.include_router(coach.router, prefix="/api/v1/coach", tags=["coach"], dependencies=PRODUCT_ACCESS)
+app.include_router(radar.router, prefix="/api/v1/radar", tags=["radar"], dependencies=PRODUCT_ACCESS)
+app.include_router(social.router, prefix="/api/v1/social", tags=["social"], dependencies=PRODUCT_ACCESS)
+app.include_router(sync.router, prefix="/api/v1/sync", tags=["sync"], dependencies=PRODUCT_ACCESS)
 app.include_router(social_oauth.router, prefix="/api/v1/connect", tags=["connect"])
-app.include_router(persona.router, prefix="/api/v1/persona", tags=["persona"])
-app.include_router(storage.router, prefix="/api/v1/storage", tags=["storage"])
-app.include_router(organizations.router, prefix="/api/v1/organizations", tags=["organizations"])
-app.include_router(workspaces.router, prefix="/api/v1/workspaces", tags=["workspaces"])
-app.include_router(predictions.router, prefix="/api/v1/predictions", tags=["predictions"])
-app.include_router(competitors.router, prefix="/api/v1/competitors", tags=["competitors"])
-app.include_router(reports.router, prefix="/api/v1/reports", tags=["reports"])
-app.include_router(approvals.router, prefix="/api/v1/approvals", tags=["approvals"])
+app.include_router(persona.router, prefix="/api/v1/persona", tags=["persona"], dependencies=PRODUCT_ACCESS)
+app.include_router(storage.router, prefix="/api/v1/storage", tags=["storage"], dependencies=PRODUCT_ACCESS)
+app.include_router(organizations.router, prefix="/api/v1/organizations", tags=["organizations"], dependencies=PRODUCT_ACCESS)
+app.include_router(workspaces.router, prefix="/api/v1/workspaces", tags=["workspaces"], dependencies=PRODUCT_ACCESS)
+app.include_router(predictions.router, prefix="/api/v1/predictions", tags=["predictions"], dependencies=PRODUCT_ACCESS)
+app.include_router(competitors.router, prefix="/api/v1/competitors", tags=["competitors"], dependencies=PRODUCT_ACCESS)
+app.include_router(reports.router, prefix="/api/v1/reports", tags=["reports"], dependencies=PRODUCT_ACCESS)
+app.include_router(approvals.router, prefix="/api/v1/approvals", tags=["approvals"], dependencies=PRODUCT_ACCESS)
 
 
 def _check_database() -> bool:
