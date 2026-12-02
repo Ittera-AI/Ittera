@@ -93,6 +93,41 @@ owner to approve Render's request when it appears.
    - `https://ittera-api.onrender.com/api/v1/waitlist` returns
      `total_joined` equal to the sign-ups already in Supabase.
 
+### If the Blueprint asks for a card
+
+`render.yaml` already sets `plan: free`, but Render can still ask for a card
+before creating a Blueprint (it uses cards for fraud checks). Creating the same
+service by hand avoids the Blueprint screen:
+
+1. **New** -> **Web Service** -> pick `Ittera-AI/Ittera`, branch `Kshitij`.
+2. Language / runtime **Docker**. Root Directory: empty. Dockerfile Path:
+   `./infra/docker/Dockerfile.api`. Docker Build Context Directory: `.`
+3. Name `ittera-api`. Region: the one nearest your Supabase project (its
+   region is in the pooler host, e.g. `aws-0-ap-south-1` is Mumbai, so pick
+   Singapore). Instance type **Free**.
+4. Environment Variables (add each):
+
+   | Key | Value |
+   |---|---|
+   | `ENVIRONMENT` | `production` |
+   | `DATABASE_URL` | the session pooler URI |
+   | `SECRET_KEY` | a long random string (see below) |
+   | `TOKEN_ENCRYPTION_KEY` | a different long random string |
+   | `ALLOWED_ORIGINS` | `["https://www.ittera.in","https://ittera.in"]` |
+   | `FRONTEND_URL` | `https://www.ittera.in` |
+   | `REDIS_URL` | `none` |
+   | `SUPABASE_URL` | `https://qtomkkgnwhpptmlrdjli.supabase.co` |
+   | `SUPABASE_ANON_KEY` | the anon / publishable key |
+   | `ADMIN_EMAILS` | your email(s) |
+
+   Random strings: `python -c "import secrets; print(secrets.token_hex(32))"`,
+   run twice. Use the **Generate** button instead if the form offers one.
+5. **Advanced** -> Health Check Path `/health/live`. Auto-Deploy on.
+6. **Create Web Service**, then continue from step 2.6 above.
+
+If Render asks for a card on this path too, the free instance still costs
+nothing; the card is only charged if you choose a paid plan.
+
 If the deploy fails, open **Logs**: a password or "tenant" error means fix
 `DATABASE_URL` in **Environment** and save (it redeploys); anything about an
 existing table other than `waitlist` means stop and send the log lines.

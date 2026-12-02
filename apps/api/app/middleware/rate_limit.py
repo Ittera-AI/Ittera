@@ -47,6 +47,14 @@ logger = logging.getLogger(__name__)
 # Sorted-set key namespace. {tier} is "auth", "waitlist" or "general"; {client} is the IP.
 _KEY = "ratelimit:{tier}:{client}"
 
+# REDIS_URL values that mean "run without Redis" (dashboards may not allow an empty value).
+_NO_REDIS = {"", "none", "off", "disabled"}
+
+
+def _redis_disabled() -> bool:
+    return (settings.REDIS_URL or "").strip().lower() in _NO_REDIS
+
+
 # Tier identifiers.
 _TIER_AUTH = "auth"
 _TIER_GENERAL = "general"
@@ -214,7 +222,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         key = _KEY.format(tier=tier.name, client=self._client_id(request))
         now = time()
 
-        if self._client is None and not settings.REDIS_URL:
+        if self._client is None and _redis_disabled():
             # No Redis configured (e.g. a single small instance): per-process window.
             allowed, retry_after = self._evaluate_fallback(key, tier, now)
             if not allowed:

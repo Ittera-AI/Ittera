@@ -269,7 +269,11 @@ def test_waitlist_join_has_its_own_small_rate_limit():
     assert limited.get("/api/v1/waitlist").status_code == 200
 
 
-def test_rate_limit_without_redis_configured_uses_process_memory(monkeypatch):
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("redis_url", ["", "none"])
+def test_rate_limit_without_redis_configured_uses_process_memory(monkeypatch, redis_url):
     from starlette.applications import Starlette
     from starlette.responses import PlainTextResponse
     from starlette.routing import Route
@@ -277,7 +281,7 @@ def test_rate_limit_without_redis_configured_uses_process_memory(monkeypatch):
 
     from app.middleware import rate_limit
 
-    monkeypatch.setattr(rate_limit.settings, "REDIS_URL", "")
+    monkeypatch.setattr(rate_limit.settings, "REDIS_URL", redis_url)
 
     async def ok(_request):
         return PlainTextResponse("ok")

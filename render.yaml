@@ -29,7 +29,7 @@ services:
         value: https://www.ittera.in
       # No Redis on the free setup: rate limits hold per process, Celery jobs are off.
       - key: REDIS_URL
-        value: ""
+        value: none
       - key: ADMIN_EMAILS
         sync: false
       # Sign-in checks: the API asks Supabase to confirm a user's token, using the
