@@ -1,19 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AlertCircle, ArrowRight, Check, Loader2 } from "lucide-react";
 import { api, ApiError, type UpdatePermanentContextRequest } from "@/lib/api";
-import {
-  ArrowRight,
-  Sparkles,
-  Loader2,
-  AlertCircle,
-  Building2,
-  Compass,
-  Users,
-  Target,
-  type LucideIcon,
-} from "lucide-react";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import GridLines from "@/components/landing/GridLines";
+import GrainOverlay from "@/components/ui/GrainOverlay";
 
 type PlatformId = "linkedin" | "twitter" | "instagram";
 
@@ -111,208 +106,319 @@ export default function ContextOnboardingPage() {
 
   if (loading) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--background)" }}
-      >
-        <Loader2 size={32} className="animate-spin text-[var(--bronze)]" />
-      </div>
+      <OnboardingShell step={0} view="loading">
+        <p role="status" className="t-xs mt-12 flex items-center gap-3 md:mt-16">
+          <Loader2 className="h-4 w-4 animate-spin t-accent" aria-hidden="true" />
+          Loading your context
+        </p>
+      </OnboardingShell>
     );
   }
 
-  return (
-    <div
-      className="relative min-h-screen px-6 py-16 md:py-24 flex flex-col items-center"
-      style={{ background: "var(--background)" }}
-    >
-      {/* Ambient background */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: "radial-gradient(ellipse at top, rgba(163,138,112,0.12), transparent 70%)" }}
-      />
+  // Disabled only because the form is incomplete, not because it is busy.
+  const blockedCursor = !canContinue && !saving ? { cursor: "not-allowed" } : undefined;
 
-      <div className="relative z-10 w-full max-w-2xl animate-in slide-in-from-bottom-6 fade-in duration-700">
-        {/* Header */}
-        <div className="mb-10 text-center space-y-4">
-          <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md">
-            <Sparkles size={16} className="text-[var(--bronze)]" />
-            <span className="text-xs font-semibold text-foreground uppercase tracking-widest">
-              Step 1 of 2 · Your Foundation
-            </span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-            Tell us who you are
-          </h1>
-          <p className="text-base md:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            This is your <span className="text-foreground font-medium">permanent context</span> - the
-            identity behind every piece Ittera helps you create. It never changes unless you say so.
+  return (
+    <OnboardingShell step={0} view="form">
+      <div className="l-grid mt-10 gap-y-10 md:mt-16">
+        {/* The one question */}
+        <div className="col-span-12 self-start lg:sticky lg:top-[calc(64px+40px)] lg:col-span-5">
+          <h1 className="t-l">Tell us who you are</h1>
+          <p className="t-s t-measure mt-6">
+            This is your <strong>permanent context</strong> - the identity behind every piece Ittera helps you
+            create. It never changes unless you say so.
           </p>
         </div>
 
-        {/* Error */}
-        {error && (
-          <div
-            className="mb-8 flex items-center gap-3 rounded-2xl border px-5 py-4 text-sm font-medium backdrop-blur-md"
-            style={{ background: "rgba(239,68,68,0.1)", borderColor: "rgba(239,68,68,0.2)", color: "#ef4444" }}
-          >
-            <AlertCircle size={18} className="flex-shrink-0" />
-            {error}
-          </div>
-        )}
+        {/* Form */}
+        <div className="col-span-12 lg:col-start-7 lg:col-span-6">
+          {error && <ErrorNote>{error}</ErrorNote>}
 
-        {/* Form card */}
-        <div
-          className="rounded-[2rem] border border-white/8 p-8 md:p-10 space-y-7 shadow-2xl"
-          style={{ background: "rgba(20,20,20,0.45)", backdropFilter: "blur(20px)" }}
-        >
-          <div className="grid md:grid-cols-2 gap-6">
-            <Field label="Brand or name" icon={Building2} hint="Personal or company brand">
+          <div className="l-demo-cells sm:grid-cols-2">
+            <Field id="ctx-brand" label="Brand or name" hint="Personal or company brand">
               <input
+                id="ctx-brand"
                 type="text"
                 value={form.brand_name}
                 onChange={(e) => update("brand_name", e.target.value)}
                 placeholder="e.g. Jane Doe or Iterra"
-                className={inputClass}
+                aria-describedby="ctx-brand-hint"
+                className="l-field"
               />
             </Field>
 
-            <Field label="Niche" icon={Compass} hint="Your primary topic area">
+            <Field id="ctx-niche" label="Niche" hint="Your primary topic area">
               <input
+                id="ctx-niche"
                 type="text"
                 value={form.niche}
                 onChange={(e) => update("niche", e.target.value)}
                 placeholder="e.g. B2B SaaS growth"
-                className={inputClass}
+                aria-describedby="ctx-niche-hint"
+                className="l-field"
+              />
+            </Field>
+
+            <Field id="ctx-platform" label="Primary platform" hint="Where you publish most" group className="sm:col-span-2">
+              <div
+                role="group"
+                aria-labelledby="ctx-platform-label"
+                aria-describedby="ctx-platform-hint"
+                className="grid grid-cols-1 gap-px border border-[var(--l-rule-soft)] bg-[var(--l-rule-soft)] min-[360px]:grid-cols-3"
+              >
+                {PLATFORMS.map((p) => {
+                  const active = form.primary_platform === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => update("primary_platform", p.id)}
+                      className="l-demo-seg inline-flex w-full items-center justify-center gap-2 whitespace-nowrap max-sm:!px-2"
+                    >
+                      {active && (
+                        <span
+                          className="inline-block h-1.5 w-1.5 bg-[var(--l-accent-fill)] max-sm:hidden"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
+
+            <Field id="ctx-bio" label="Bio" hint="2–4 sentences, in your own words" required className="sm:col-span-2">
+              <textarea
+                id="ctx-bio"
+                value={form.bio}
+                onChange={(e) => update("bio", e.target.value)}
+                rows={3}
+                placeholder="Who you are and what you bring to your audience."
+                aria-required="true"
+                aria-describedby="ctx-bio-hint"
+                className={TEXTAREA}
+              />
+            </Field>
+
+            <Field id="ctx-audience" label="Target audience" hint="Who you create for" required className="sm:col-span-2">
+              <textarea
+                id="ctx-audience"
+                value={form.target_audience}
+                onChange={(e) => update("target_audience", e.target.value)}
+                rows={2}
+                placeholder="e.g. Early-stage founders and product leaders scaling their first GTM motion."
+                aria-required="true"
+                aria-describedby="ctx-audience-hint"
+                className={TEXTAREA}
+              />
+            </Field>
+
+            <Field
+              id="ctx-mission"
+              label="Content mission"
+              hint="Why you create - the change you drive"
+              className="sm:col-span-2"
+            >
+              <textarea
+                id="ctx-mission"
+                value={form.content_mission}
+                onChange={(e) => update("content_mission", e.target.value)}
+                rows={2}
+                placeholder="e.g. Help technical founders communicate value without the jargon."
+                aria-describedby="ctx-mission-hint"
+                className={TEXTAREA}
               />
             </Field>
           </div>
 
-          <Field label="Primary platform" icon={Target} hint="Where you publish most">
-            <div className="flex flex-wrap gap-3">
-              {PLATFORMS.map((p) => {
-                const active = form.primary_platform === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => update("primary_platform", p.id)}
-                    className="px-5 py-2.5 rounded-full text-sm font-semibold border transition-all duration-300"
-                    style={{
-                      background: active ? "rgba(163,138,112,0.15)" : "rgba(255,255,255,0.04)",
-                      borderColor: active ? "var(--bronze)" : "rgba(255,255,255,0.1)",
-                      color: active ? "var(--bronze)" : "rgba(255,255,255,0.6)",
-                    }}
-                  >
-                    {p.label}
-                  </button>
-                );
-              })}
-            </div>
-          </Field>
-
-          <Field label="Bio" icon={Sparkles} hint="2–4 sentences, in your own words" required>
-            <textarea
-              value={form.bio}
-              onChange={(e) => update("bio", e.target.value)}
-              rows={3}
-              placeholder="Who you are and what you bring to your audience."
-              className={textareaClass}
-            />
-          </Field>
-
-          <Field label="Target audience" icon={Users} hint="Who you create for" required>
-            <textarea
-              value={form.target_audience}
-              onChange={(e) => update("target_audience", e.target.value)}
-              rows={2}
-              placeholder="e.g. Early-stage founders and product leaders scaling their first GTM motion."
-              className={textareaClass}
-            />
-          </Field>
-
-          <Field label="Content mission" icon={Compass} hint="Why you create - the change you drive">
-            <textarea
-              value={form.content_mission}
-              onChange={(e) => update("content_mission", e.target.value)}
-              rows={2}
-              placeholder="e.g. Help technical founders communicate value without the jargon."
-              className={textareaClass}
-            />
-          </Field>
-        </div>
-
-        {/* Actions */}
-        <div className="mt-10 flex items-center justify-between gap-6">
-          <button
-            type="button"
-            onClick={() => handleSave("dashboard")}
-            disabled={!canContinue || saving}
-            className="text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40"
-          >
-            Save &amp; finish later
-          </button>
-
-          <div className="flex flex-col items-end gap-2">
+          {/* Actions */}
+          <div className="l-rule-t mt-8 flex flex-col-reverse gap-4 pt-6 sm:flex-row sm:items-start sm:justify-between">
             <button
               type="button"
-              onClick={() => handleSave("persona")}
+              onClick={() => handleSave("dashboard")}
               disabled={!canContinue || saving}
-              className="group flex items-center gap-2 rounded-full px-8 py-4 text-sm font-bold text-white transition-all hover:scale-105 active:scale-[0.98] disabled:opacity-30 disabled:scale-100 disabled:cursor-not-allowed shadow-[0_0_30px_-10px_var(--bronze)] hover:shadow-[0_0_40px_-10px_var(--bronze)]"
-              style={{ background: "linear-gradient(135deg, var(--bronze), #7A6040)" }}
+              className="l-btn"
+              style={blockedCursor}
             >
-              {saving ? (
-                <>
-                  <Loader2 size={18} className="animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  Continue to Persona
-                  <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-                </>
-              )}
+              Save &amp; finish later
             </button>
-            {!canContinue && (
-              <p className="text-xs text-muted-foreground">Bio and target audience are required.</p>
-            )}
+
+            <div className="flex flex-col gap-2 sm:items-end">
+              <button
+                type="button"
+                onClick={() => handleSave("persona")}
+                disabled={!canContinue || saving}
+                className="l-btn l-btn--solid"
+                style={blockedCursor}
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    Continue to Persona
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+              {!canContinue && <p className="t-xs t-faint">Bio and target audience are required.</p>}
+            </div>
           </div>
         </div>
       </div>
+    </OnboardingShell>
+  );
+}
+
+// ─── Page shell (landing design system) ───────────────────────────────────────
+
+const ONBOARDING_STEPS = ["Foundation", "Sources", "Persona"] as const;
+const EASE = [0.23, 1, 0.32, 1] as const;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const TEXTAREA = "l-field !h-auto !py-3 resize-none leading-relaxed";
+
+function OnboardingShell({ step, view, children }: { step: number; view: string; children: ReactNode }) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="landing min-h-screen overflow-x-clip">
+        <GridLines />
+        <GrainOverlay />
+
+        <header className="l-nav" data-scrolled="true">
+          <div className="l-shell flex h-16 items-center justify-between gap-4">
+            <Link href="/" className="flex items-center" aria-label="Ittera home">
+              <span
+                className="uppercase leading-none text-[22px]"
+                style={{
+                  fontFamily: "var(--font-display), 'Arial Narrow', sans-serif",
+                  fontVariationSettings: '"wdth" 62, "wght" 800',
+                  letterSpacing: "-0.02em",
+                  color: "var(--l-ink)",
+                }}
+              >
+                Ittera
+              </span>
+            </Link>
+            <p className="t-xs max-md:hidden">
+              <span className="t-accent" aria-hidden="true">●</span> Onboarding
+            </p>
+            <ThemeToggle />
+          </div>
+        </header>
+
+        <main className="l-shell relative z-[1] pb-16 pt-[calc(64px+24px)] md:pb-24 md:pt-[calc(64px+5vh)]">
+          <StepRail current={step} />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={view}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: EASE }}
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
+    </MotionConfig>
+  );
+}
+
+function StepRail({ current }: { current: number }) {
+  return (
+    <ol
+      aria-label="Onboarding progress"
+      className="grid grid-cols-3 gap-px border border-[var(--l-rule-soft)] bg-[var(--l-rule-soft)]"
+    >
+      {ONBOARDING_STEPS.map((label, i) => {
+        const isCurrent = i === current;
+        const isDone = i < current;
+        return (
+          <li
+            key={label}
+            aria-current={isCurrent ? "step" : undefined}
+            className="flex flex-col gap-1.5 border-b-[3px] px-3 py-3 sm:flex-row sm:items-center sm:gap-3 md:px-4"
+            style={{
+              background: isCurrent ? "var(--l-bg)" : "var(--l-raised)",
+              borderBottomColor: isCurrent ? "var(--l-accent-fill)" : "transparent",
+              color: isCurrent ? "var(--l-ink)" : isDone ? "var(--l-soft)" : "var(--l-faint)",
+            }}
+          >
+            <span className="t-xs t-accent">{pad(i + 1)}</span>
+            <span className="t-xs flex-1" style={{ color: "inherit" }}>
+              {label}
+            </span>
+            <span className={`l-demo-check max-sm:!hidden ${isDone ? "is-done" : ""}`} aria-hidden="true">
+              {isDone && <Check className="h-2.5 w-2.5" />}
+            </span>
+            {isDone && <span className="sr-only">(done)</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ErrorNote({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="alert"
+      className="mb-6 flex items-start gap-3 border-l-[3px] p-4"
+      style={{ background: "var(--l-raised)", borderLeftColor: "var(--l-accent-fill)" }}
+    >
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 t-accent" aria-hidden="true" />
+      <p className="t-s t-s-strong">{children}</p>
     </div>
   );
 }
 
 // ─── Field wrapper ────────────────────────────────────────────────────────────
 
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none transition-colors focus:border-[var(--bronze)] focus:ring-1 focus:ring-[var(--bronze)]/40";
-
-const textareaClass = `${inputClass} resize-none leading-relaxed`;
-
 function Field({
+  id,
   label,
-  icon: Icon,
   hint,
   required,
+  group,
+  className = "",
   children,
 }: {
+  id: string;
   label: string;
-  icon: LucideIcon;
   hint?: string;
   required?: boolean;
-  children: React.ReactNode;
+  /** Labels a group of controls (aria-labelledby) instead of a single input. */
+  group?: boolean;
+  className?: string;
+  children: ReactNode;
 }) {
+  const labelStyle = { color: "var(--l-ink)" };
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <Icon size={15} className="text-[var(--bronze)]" />
-        <label className="text-sm font-semibold text-foreground">
-          {label}
-          {required && <span className="text-[var(--bronze)]"> *</span>}
-        </label>
-        {hint && <span className="text-xs text-muted-foreground">· {hint}</span>}
+    <div className={`l-demo-cell flex flex-col ${className}`}>
+      <div className="flex items-baseline justify-between gap-4">
+        {group ? (
+          <p id={`${id}-label`} className="t-xs" style={labelStyle}>
+            {label}
+          </p>
+        ) : (
+          <label htmlFor={id} className="t-xs" style={labelStyle}>
+            {label}
+          </label>
+        )}
+        {required && <span className="t-xs t-faint">Required</span>}
       </div>
-      {children}
+      {hint && (
+        <p id={`${id}-hint`} className="t-s t-faint mt-1">
+          {hint}
+        </p>
+      )}
+      <div className="mt-3">{children}</div>
     </div>
   );
 }

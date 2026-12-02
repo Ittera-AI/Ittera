@@ -77,3 +77,16 @@ the product: a slim bar, one line of intro, then `DemoWorkspace`, six steps
 (Sync, Score, Plan, Repurpose, Publish, Learn), each with one action and a
 one-line caption. Steps are a keyboard-navigable tab list; finished steps get
 an orange check. Sample data lives in `src/components/demo/demo-data.ts`.
+
+## Sign-in, waitlist and onboarding pages
+
+Same tokens and type ladder, each page wrapped in `.landing`.
+
+- `AuthPanel` is the one sign-in / create-account form, used by `AuthModal`
+  (public pages) and `/login`. Keep both in sync by editing the panel only.
+- `ApprovedAccessGate` wraps every page that needs an approved account (the
+  `(product)` group and onboarding). It renders nothing until the session and
+  waitlist approval are confirmed; signed-out visitors go home, unapproved
+  accounts go to `/waitlist-status`. The real protection is on the API
+  (`require_product_access`); the gate only decides what the browser shows.
+- Unknown addresses render `app/not-found.tsx`.
