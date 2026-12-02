@@ -11,9 +11,12 @@ _FAIL_CLOSED_ENVIRONMENTS = {"staging", "production"}
 
 # Resolve env files by absolute path so they load no matter the working directory
 # (uvicorn is typically launched from apps/api, but the env files live at the repo root).
-# config.py lives at <root>/apps/api/config.py → parents[2] is the repo root.
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-_API_DIR = Path(__file__).resolve().parent
+# In the repo, config.py lives at <root>/apps/api/config.py, so parents[2] is the
+# repo root. In the Docker image it is /app/config.py with no repo above it; fall
+# back to the API directory there (the host injects env vars, no files needed).
+_CONFIG_FILE = Path(__file__).resolve()
+_API_DIR = _CONFIG_FILE.parent
+_REPO_ROOT = _CONFIG_FILE.parents[2] if len(_CONFIG_FILE.parents) > 2 else _API_DIR
 # Later files override earlier ones; the user's real config is the root .env.local.
 _ENV_FILES = (
     _REPO_ROOT / ".env",
