@@ -26,6 +26,16 @@ export default function SessionRouteGuard({ children }: { children: ReactNode })
   const [mounted, setMounted] = useState(false);
   const [likelySession, setLikelySession] = useState(false);
 
+  // Supabase falls back to the site's home page when a sign-in or email link's
+  // return address isn't allowed, leaving the tokens (or an error) in the URL.
+  // Hand those to the callback page, which finishes sign-in and shows errors.
+  useEffect(() => {
+    const { hash, pathname: path } = window.location;
+    if (path !== ROUTES.authCallback && /(?:^#|&)(?:access_token|error_description)=/.test(hash)) {
+      window.location.replace(`${ROUTES.authCallback}${hash}`);
+    }
+  }, []);
+
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       setMounted(true);

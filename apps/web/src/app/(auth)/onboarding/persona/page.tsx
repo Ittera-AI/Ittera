@@ -8,6 +8,7 @@ import { api, PersonaProfile } from "@/lib/api";
 import { connectWithOAuthPopup } from "@/lib/oauth-popup";
 import { PersonaResults } from "@/components/persona/PersonaResults";
 import { supabase } from "@/lib/supabase";
+import { ROUTES } from "@/lib/routes";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import GridLines from "@/components/landing/GridLines";
 import GrainOverlay from "@/components/ui/GrainOverlay";
@@ -225,7 +226,7 @@ export default function PersonaOnboardingPage() {
   if (step === "results" && persona) {
     return (
       <OnboardingShell step={2} view="results">
-        <div className="mt-4 md:mt-8">
+        <div className="mt-10 md:mt-16">
           <PersonaResults persona={persona} onConfirm={() => router.push("/dashboard")} />
         </div>
       </OnboardingShell>
@@ -485,7 +486,11 @@ export default function PersonaOnboardingPage() {
                 </button>
               </div>
               <p className="t-xs t-faint max-w-[340px] md:text-right">
-                By continuing, you authorize AI analysis of your public content to train your private voice model.
+                By continuing, you agree that Ittera&apos;s AI may analyse your posts to build your persona. See our{" "}
+                <Link href={ROUTES.privacyPolicy} target="_blank" className="l-legal-link">
+                  Privacy Policy
+                </Link>
+                .
               </p>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { useLandingScene } from "@/hooks/useLandingScene";
 import { gsap } from "@/lib/landing-motion";
+import { ROUTES } from "@/lib/routes";
 
 /* Only destinations that exist today; placeholder links were removed. */
 const FOOTER_LINKS = [
@@ -51,8 +52,12 @@ export default function Footer() {
       </div>
 
       <div className="l-shell mt-12 md:mt-[7vh] flex flex-wrap justify-between gap-4">
-        <p className="t-xs t-faint">© {new Date().getFullYear()} Ittera, Inc. All rights reserved.</p>
-        <p className="t-xs t-faint">Built for creators who compound.</p>
+        <p className="t-xs t-faint">© {new Date().getFullYear()} Ittera</p>
+        <p className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link href={ROUTES.terms} className="t-xs t-faint hover:text-[var(--l-ink)]">Terms</Link>
+          <Link href={ROUTES.privacyPolicy} className="t-xs t-faint hover:text-[var(--l-ink)]">Privacy</Link>
+          <a href="mailto:admin.ittera@gmail.com" className="t-xs t-faint hover:text-[var(--l-ink)]">Contact</a>
+        </p>
       </div>
 
       <div aria-hidden="true" className="mt-6 overflow-hidden">

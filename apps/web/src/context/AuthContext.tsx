@@ -5,6 +5,7 @@ import type { Session, User as SupabaseUser } from "@supabase/supabase-js";
 import { resetAuthBoundState } from "@/lib/auth-bound-state";
 import { clearStoredSupabaseSessions, supabase } from "@/lib/supabase";
 import { api } from "@/lib/api";
+import { ROUTES } from "@/lib/routes";
 
 export type User = { id: string; email: string; name: string; initials: string };
 export type AuthMode = "signin" | "signup";
@@ -179,8 +180,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       applySession(session);
+      // A password-reset link signs the user in; send them to set a new password
+      // wherever the link landed.
+      if (event === "PASSWORD_RECOVERY" && window.location.pathname !== ROUTES.authCallback) {
+        window.location.replace(`${ROUTES.authCallback}?recovery=1`);
+      }
     });
 
     return () => {
@@ -225,6 +231,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password,
         options: {
           data: { full_name: name.trim(), name: name.trim() },
+          // The confirmation link comes back to the callback page, not the home page.
+          emailRedirectTo: `${window.location.origin}${ROUTES.authCallback}`,
         },
       });
       if (error) throw new Error(error.message);

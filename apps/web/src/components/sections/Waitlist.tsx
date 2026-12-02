@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
@@ -8,6 +9,7 @@ import Stamp from "@/components/landing/Stamp";
 import { useAuth } from "@/context/AuthContext";
 import { useLandingScene } from "@/hooks/useLandingScene";
 import { gsap } from "@/lib/landing-motion";
+import { ROUTES } from "@/lib/routes";
 import {
   ensureWaitlistEntry,
   fetchWaitlistMemberStatus,
@@ -434,7 +436,10 @@ export default function Waitlist() {
                       </>
                     )}
                   </button>
-                  <p className="t-xs t-faint mt-2">No spam · Unsubscribe anytime</p>
+                  <p className="t-xs t-faint mt-2">
+                    No spam · Unsubscribe anytime ·{" "}
+                    <Link href={ROUTES.privacyPolicy} className="l-legal-link">Privacy</Link>
+                  </p>
                 </form>
               )}
             </div>
