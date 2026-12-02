@@ -118,7 +118,7 @@ B3–B6 remain blocked until their named predecessors and contract freezes pass.
 
 **Dependency relation to B1:** A1 may be completed before B1 by publishing only the minimal frozen authorization fixtures required for later compatibility.
 
-### Task A2: Tenancy, unit of work, outbox, audit, and migration — NEXT ACTIVE (NOT STARTED)
+### Task A2: Tenancy, unit of work, outbox, audit, and migration - NEXT ACTIVE (NOT STARTED)
 
 **Objective:** Establish the target tenant foundation, transactions, events, idempotency, feature flags, and repeatable legacy backfill.
 
@@ -204,7 +204,7 @@ B3–B6 remain blocked until their named predecessors and contract freezes pass.
 
 **Dependency relation to A1:** B1 may be completed before A1 by consuming the agreed frozen fixtures.
 
-### Task B2: Workspace web shell and canonical Content — COMPLETE
+### Task B2: Workspace web shell and canonical Content - COMPLETE
 
 **Objective:** Deliver the full approved B2 package as an additive, non-default strangler slice: workspace-authorized canonical Content, immutable revisions, deterministic X/LinkedIn renderings, conflict handling, `ContentSnapshotV1`, generated contracts, shared workspace authorization state, principal/workspace-partitioned client state, accessible workflows, and a deterministic two-workspace mocked journey.
 
@@ -373,7 +373,7 @@ Checkpoint 1 freezes the initial cross-track contracts required to start A2/B2: 
 - Both developers pass Temporal readiness.
 - PostgreSQL and frontend tests run meaningfully in CI.
 
-#### Checkpoint 1 role-swap evidence — 2026-08-23
+#### Checkpoint 1 role-swap evidence - 2026-08-23
 
 | Exercise | Operator evidence | Independent diagnostician evidence | Role swap |
 |---|---|---|---|
@@ -383,7 +383,7 @@ The exercise uses only the in-memory simulator and local Temporal test environme
 
 Migration evidence for this checkpoint is an isolated PostgreSQL upgrade/downgrade/re-upgrade, one coordinated Alembic head, and A1 PostgreSQL integration tests. Blanket `alembic check` metadata parity is not retroactively added to this gate; known legacy model/schema drift remains migration-reservation work for A2 and must not be patched by rewriting shared historical migrations.
 
-#### Checkpoint 1 gate verdict — 2026-08-23
+#### Checkpoint 1 gate verdict - 2026-08-23
 
 **PASS. A2 and B2 are unblocked to start in parallel under the dependency and ownership rules in this plan.** This verdict covers the shared Gate 1 contract/readiness boundary only; no A2/B2 production implementation is included in the Gate diff.
 

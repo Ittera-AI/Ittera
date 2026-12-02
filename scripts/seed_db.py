@@ -21,7 +21,7 @@ Base.metadata.create_all(bind=engine)
 def seed(db: Session) -> None:
     # Check if already seeded
     if db.query(User).first():
-        print("Database already seeded — skipping.")
+        print("Database already seeded - skipping.")
         return
 
     print("Seeding database...")

@@ -1,5 +1,5 @@
 """
-Auth dependency — supports two JWT issuers:
+Auth dependency - supports two JWT issuers:
 
 1. Supabase JWT (preferred): issued by the Supabase project when the user signs in
    via the frontend. Verified using the project JWT secret (HS256). The `sub`
@@ -130,7 +130,7 @@ def _get_or_create_user_from_supabase(db: Session, payload: dict) -> User:
     if user is not None:
         return user
 
-    # First time we're seeing this Supabase user — create a local profile
+    # First time we're seeing this Supabase user - create a local profile
     meta = payload.get("user_metadata") or {}
     if not isinstance(meta, dict):
         meta = {}
@@ -143,7 +143,7 @@ def _get_or_create_user_from_supabase(db: Session, payload: dict) -> User:
     user = User(
         id=supabase_id,  # reuse Supabase UUID so they stay in sync
         email=email,
-        hashed_password=_secrets.token_hex(32),  # unusable random — Supabase owns auth
+        hashed_password=_secrets.token_hex(32),  # unusable random - Supabase owns auth
         name=name,
         full_name=name,
     )
@@ -166,7 +166,7 @@ async def _fetch_supabase_user(token: str) -> dict | None:
     - The returned identity is re-checked: the audience claim must equal
       ``authenticated`` and the email must be verified. An identity that is not
       verified is never trusted.
-    - Errors and non-2xx responses are not swallowed silently — they are logged
+    - Errors and non-2xx responses are not swallowed silently - they are logged
       at the category level (no token or secret values) and result in ``None``.
 
     Requires SUPABASE_URL, a public Supabase key, and a valid Supabase access token.
@@ -226,12 +226,12 @@ async def _fetch_supabase_user(token: str) -> dict | None:
         logger.warning("Supabase REST fallback identity has unexpected audience")
         return None
 
-    # Re-check verified status — never trust an unverified identity (R1.5).
+    # Re-check verified status - never trust an unverified identity (R1.5).
     if not _is_email_verified(data):
         logger.warning("Supabase REST fallback identity is not email-verified")
         return None
 
-    # Supabase returns { id, email, ... } — normalise to { sub, email }
+    # Supabase returns { id, email, ... } - normalise to { sub, email }
     if "id" in data:
         data["sub"] = data["id"]
     return data

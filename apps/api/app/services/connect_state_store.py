@@ -1,4 +1,4 @@
-"""Single-use OAuth connect-state store — binds an OAuth ``state`` to its session.
+"""Single-use OAuth connect-state store - binds an OAuth ``state`` to its session.
 
 The Twitter/X connect flow already gets a single-use, session-bound guarantee for
 free: a PKCE ``code_verifier`` is stored server-side keyed by the OAuth ``state``
@@ -10,7 +10,7 @@ guarantee. This store provides the equivalent: at ``/start`` the server records 
 ``state`` (keyed in Redis, TTL 10m) bound to the initiating user id, and at
 ``/callback`` the server atomically fetches and deletes that record. A ``state``
 that is missing, expired, unbound, or already used therefore resolves to ``None``
-and the callback is rejected — the same single-use/binding semantics as X.
+and the callback is rejected - the same single-use/binding semantics as X.
 
 Reuses ``settings.REDIS_URL``; no new environment variables are introduced.
 """

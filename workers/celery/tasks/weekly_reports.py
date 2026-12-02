@@ -1,9 +1,9 @@
 """
-Weekly learning report (Gap 6) — reimplemented on the Insight Memory Agent.
+Weekly learning report (Gap 6) - reimplemented on the Insight Memory Agent.
 
 For each active user (a user with at least one published platform), this task reads
-the active ``LearnedInsight`` per platform — synthesizing first when the insight is
-missing or stale (older than 7 days) — and emails a digest via
+the active ``LearnedInsight`` per platform - synthesizing first when the insight is
+missing or stale (older than 7 days) - and emails a digest via
 ``app/services/email.py``. It reuses the same active ``LearnedInsight`` version the
 Context Assembler injects, so the weekly email and the prompt-injected learnings stay
 consistent (no second synthesis path).

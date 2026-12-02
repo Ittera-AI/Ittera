@@ -79,7 +79,7 @@ def analyze_brand_profile(self, user_id: str) -> dict:
 
         if not posts:
             logger.warning(
-                "analyze_brand_profile: no posts found — skipping user_id=%s", user_id
+                "analyze_brand_profile: no posts found - skipping user_id=%s", user_id
             )
             return {
                 "status": "skipped",

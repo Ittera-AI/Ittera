@@ -164,7 +164,7 @@ async def analyze_persona(db: Session = Depends(get_db), current_user: User = De
         if extraction.niche and not current_user.niche:
             current_user.niche = extraction.niche
         if not current_user.onboarding_complete:
-            # Mark onboarding complete — persona flow IS the onboarding
+            # Mark onboarding complete - persona flow IS the onboarding
             current_user.onboarding_complete = True
         db.commit()
 

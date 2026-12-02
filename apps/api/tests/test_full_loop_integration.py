@@ -14,7 +14,7 @@ and asserts the two externally observable guarantees the loop exists to provide:
      the active ``UserContext.platform_facts``.
 
   2. Failing-stage isolation (Requirements 8.5, 8.6): when a later stage fails
-     (the synthesis engine raises), prior committed memory is left intact — the
+     (the synthesis engine raises), prior committed memory is left intact - the
      pre-existing ``LearnedInsight`` keeps its version and summary, and the prior
      committed stages (the bridged ``Post`` and its ``PostAnalysis``) still persist.
 

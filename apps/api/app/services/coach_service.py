@@ -9,31 +9,31 @@ logger = logging.getLogger(__name__)
 
 _PLATFORM_TIPS: dict[str, list[str]] = {
     "linkedin": [
-        "Open with a direct claim or observation — LinkedIn rewards specificity in the first line.",
+        "Open with a direct claim or observation - LinkedIn rewards specificity in the first line.",
         "Use white space deliberately: short paragraphs (1-3 lines) improve dwell time on mobile.",
-        "End with a question or a concrete takeaway — not a call-to-follow.",
+        "End with a question or a concrete takeaway - not a call-to-follow.",
         "Avoid passive voice. 'Teams that ship fast' > 'Shipping fast is done by teams that...'",
         "Your hook should make the reader feel slightly unsettled or curious within 12 words.",
     ],
     "twitter": [
-        "Lead with the most surprising or counter-intuitive sentence — you have one chance.",
+        "Lead with the most surprising or counter-intuitive sentence - you have one chance.",
         "Keep each tweet under 240 characters for easy quote-tweeting.",
         "A strong thread opens with a premise, then delivers three proofs, then closes with a principle.",
         "Cut filler words. 'In order to' → 'To'. 'Very unique' → 'Unique'.",
-        "Use line breaks between ideas — dense text is skipped on Twitter.",
+        "Use line breaks between ideas - dense text is skipped on Twitter.",
     ],
     "instagram": [
-        "The first 1-2 lines before 'more' must compel a tap — treat them as the subject line of an email.",
-        "Use 3-5 targeted hashtags, not 25 random ones — quality of audience matters more than reach.",
+        "The first 1-2 lines before 'more' must compel a tap - treat them as the subject line of an email.",
+        "Use 3-5 targeted hashtags, not 25 random ones - quality of audience matters more than reach.",
         "Strike a personal tone: Instagram rewards authenticity over polish.",
         "End with a save-worthy takeaway, a list, or a reflection.",
-        "Match caption energy to the image — tension between them feels off.",
+        "Match caption energy to the image - tension between them feels off.",
     ],
 }
 
 _DEFAULT_TIPS = [
     "Lead with the strongest idea, not context or preamble.",
-    "Every sentence should earn its place — if removing it loses nothing, cut it.",
+    "Every sentence should earn its place - if removing it loses nothing, cut it.",
     "Use concrete nouns over abstract ones wherever possible.",
 ]
 
@@ -124,7 +124,7 @@ class CoachService:
         elif score >= 0.60:
             summary = (
                 f"Good foundation for a {platform} post. There is room to tighten the opening and increase "
-                "specificity — vague claims dilute engagement even when the idea is strong."
+                "specificity - vague claims dilute engagement even when the idea is strong."
             )
         else:
             summary = (

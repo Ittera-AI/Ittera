@@ -13,7 +13,7 @@ if [ ! -f .env ]; then
   cp .env.example .env
   echo "   ⚠️  Edit .env and add your OPENAI_API_KEY before running the AI features."
 else
-  echo "✅ .env already exists — skipping copy"
+  echo "✅ .env already exists - skipping copy"
 fi
 
 # 2. Start infrastructure services

@@ -89,8 +89,8 @@ app.add_middleware(
     allow_headers=_PRODUCTION_CORS_ALLOWED_HEADERS if _IS_PRODUCTION else ["*"],
 )
 
-# Outermost: correlation id (runs first), so every downstream layer — including
-# CORS, the limiter, handlers, and logs — sees a bound correlation id. R11.4
+# Outermost: correlation id (runs first), so every downstream layer - including
+# CORS, the limiter, handlers, and logs - sees a bound correlation id. R11.4
 app.add_middleware(CorrelationIdMiddleware)
 
 

@@ -12,8 +12,8 @@ gap, this module:
 1. Enumerates the **documented public routes** (Requirement 2.1) so a test can
    assert that *every other* mounted route rejects unauthenticated requests
    (Property 3, "Every non-public route requires authentication").
-2. Records the **per-router scope mapping** — public / user-scoped /
-   admin-scoped — so the Audit Report (Requirement 2.4) can list, for each
+2. Records the **per-router scope mapping** - public / user-scoped /
+   admin-scoped - so the Audit Report (Requirement 2.4) can list, for each
    mounted router, the authorization control that applies to it and flag any
    route lacking an ownership or authorization control.
 
@@ -69,7 +69,7 @@ HEALTH_ROUTES: frozenset[tuple[str, str]] = frozenset(
     }
 )
 
-#: Waitlist join (POST) and waitlist stats (GET) — both anonymous (Requirement 2.1).
+#: Waitlist join (POST) and waitlist stats (GET) - both anonymous (Requirement 2.1).
 WAITLIST_PUBLIC_ROUTES: frozenset[tuple[str, str]] = frozenset(
     {
         ("GET", f"{API_PREFIX}/waitlist"),
@@ -77,7 +77,7 @@ WAITLIST_PUBLIC_ROUTES: frozenset[tuple[str, str]] = frozenset(
     }
 )
 
-#: Auth register / login / logout — credential-establishing routes (Requirement 2.1).
+#: Auth register / login / logout - credential-establishing routes (Requirement 2.1).
 AUTH_PUBLIC_ROUTES: frozenset[tuple[str, str]] = frozenset(
     {
         ("POST", f"{API_PREFIX}/auth/register"),

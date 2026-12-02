@@ -13,7 +13,7 @@ redis==5.2.0
 httpx==0.28.1
 twitter-text-parser==3.0.0
 
-# LinkedIn scraper (unofficial — uses LinkedIn internal endpoints)
+# LinkedIn scraper (unofficial - uses LinkedIn internal endpoints)
 linkedin-api==2.1.1
 
 # Google Drive

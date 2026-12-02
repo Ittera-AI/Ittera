@@ -1,10 +1,10 @@
 """
-Context schemas — the three context layers that feed into every LLM call.
+Context schemas - the three context layers that feed into every LLM call.
 
-PermanentContext  — brand identity + user-approved platform facts (never volatile)
-PersonaContext    — AI-derived writing style, tone, patterns (from post analysis)
-ReportContext     — current engagement insights (recent, from analytics)
-AssembledContext  — all three merged into a single system prompt string
+PermanentContext  - brand identity + user-approved platform facts (never volatile)
+PersonaContext    - AI-derived writing style, tone, patterns (from post analysis)
+ReportContext     - current engagement insights (recent, from analytics)
+AssembledContext  - all three merged into a single system prompt string
 
 These are the contracts between context_service.py and every AI service.
 """
@@ -42,7 +42,7 @@ class PlatformFactEntry(BaseModel):
 
 class PermanentContext(BaseModel):
     """
-    Layer 1 — never volatile. Set at onboarding, only updated when the user
+    Layer 1 - never volatile. Set at onboarding, only updated when the user
     confirms a change (manual edit) or approves a learning-loop fact promotion.
     """
     brand_name: str | None = None
@@ -66,7 +66,7 @@ class PermanentContext(BaseModel):
 
 class PersonaContext(BaseModel):
     """
-    Layer 2 — AI-derived from post analysis. Updated whenever new posts are
+    Layer 2 - AI-derived from post analysis. Updated whenever new posts are
     scraped and analysed. Represents *how* the user writes, not *who* they are.
     """
     voice_tone: str | None = None              # e.g. "Direct, analytical, calmly opinionated"
@@ -74,7 +74,7 @@ class PersonaContext(BaseModel):
     hook_patterns: list[str] = Field(default_factory=list)  # Recurring opening moves
     content_pillars: list[str] = Field(default_factory=list)
     hashtag_style: str | None = None           # e.g. "3-5 professional hashtags at end"
-    emoji_usage: str | None = None             # e.g. "Minimal — one per post max"
+    emoji_usage: str | None = None             # e.g. "Minimal - one per post max"
     avg_post_length: int | None = None         # words
     analysis_based_on_posts: int = 0
     confidence_score: float = 0.0              # 0.0–1.0; below 0.6 = treat as low-confidence
@@ -84,7 +84,7 @@ class PersonaContext(BaseModel):
 
 class ReportContext(BaseModel):
     """
-    Layer 3 — current cycle insights. Volatile; refreshed after every analytics
+    Layer 3 - current cycle insights. Volatile; refreshed after every analytics
     sync. Represents *what's working right now* for this user's content.
     """
     top_performing_topics: list[str] = Field(default_factory=list)
@@ -119,7 +119,7 @@ class AssembledContext(BaseModel):
     platform: str                              # Target platform for this generation call
     missing_layers: list[str] = Field(
         default_factory=list,
-        description="Layers that were absent / low-confidence — for UI warnings",
+        description="Layers that were absent / low-confidence - for UI warnings",
     )
 
     def has_full_context(self) -> bool:

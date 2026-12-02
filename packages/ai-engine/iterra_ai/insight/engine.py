@@ -1,5 +1,5 @@
 """
-InsightSynthesisEngine — cross-post 'why we win/lose' synthesizer.
+InsightSynthesisEngine - cross-post 'why we win/lose' synthesizer.
 
 Reads many analyzed posts (Post + PostAnalysis, pre-joined into
 ``PostPerformanceRecord``) for one creator on one platform and distills a

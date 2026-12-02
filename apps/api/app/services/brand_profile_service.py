@@ -1,10 +1,10 @@
 """
-BrandProfileService — manages the AI-derived persona layer (Layer 2 context).
+BrandProfileService - manages the AI-derived persona layer (Layer 2 context).
 
 Two generation paths:
-  generate_profile()           — API-triggered, runs the BrandProfileEngine synchronously
+  generate_profile()           - API-triggered, runs the BrandProfileEngine synchronously
                                  (used for manual "re-analyse" calls from the frontend).
-  generate_profile_from_data() — called by the Celery analyze_brand_profile task after
+  generate_profile_from_data() - called by the Celery analyze_brand_profile task after
                                  a background post sync; accepts a pre-computed
                                  BrandProfileOutput so the Celery task can run the LLM
                                  in the worker process.
@@ -43,7 +43,7 @@ def get_profile(db: Session, user: User) -> dict:
 
 def generate_profile(db: Session, user: User) -> dict:
     """
-    Synchronous generation path — calls BrandProfileEngine with the user's real posts
+    Synchronous generation path - calls BrandProfileEngine with the user's real posts
     from ALL connected platforms.
     Falls back to hardcoded mock data if fewer than MIN_POSTS_FOR_ANALYSIS posts exist
     or no AI key is set.
@@ -57,7 +57,7 @@ def generate_profile(db: Session, user: User) -> dict:
             engine_output = _run_engine(user, posts)
             return generate_profile_from_data(db, user, engine_output, posts=posts)
         except Exception:
-            logger.exception("generate_profile: BrandProfileEngine failed — using mock user_id=%s", user.id)
+            logger.exception("generate_profile: BrandProfileEngine failed - using mock user_id=%s", user.id)
 
     # Fallback: hardcoded mock profile (insufficient posts or engine error)
     return _generate_mock_profile(db, user, posts)
@@ -66,7 +66,7 @@ def generate_profile(db: Session, user: User) -> dict:
 def generate_profile_from_data(
     db: Session,
     user: User,
-    engine_output: "BrandProfileOutput",  # noqa: F821 — forward ref
+    engine_output: "BrandProfileOutput",  # noqa: F821 - forward ref
     *,
     posts: list[Post] | None = None,
 ) -> dict:
@@ -261,7 +261,7 @@ def _generate_mock_profile(db: Session, user: User, posts: list[Post]) -> dict:
         db.add(profile)
     profile.profile = data.model_dump()
     profile.version = (profile.version or 0) + 1
-    profile.ai_confidence_score = 0.45 if posts else 0.30  # Low — this is mock output
+    profile.ai_confidence_score = 0.45 if posts else 0.30  # Low - this is mock output
     profile.analysis_based_on_posts = len(posts)
     profile.generated_at = utc_now()
     profile.updated_at = utc_now()

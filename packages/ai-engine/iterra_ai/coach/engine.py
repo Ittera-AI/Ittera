@@ -1,5 +1,5 @@
 """
-EngagementCoach — AI-powered post analysis for engagement optimization.
+EngagementCoach - AI-powered post analysis for engagement optimization.
 
 Production-grade implementation with:
   - Sophisticated prompt engineering (few-shot, rubric-based)

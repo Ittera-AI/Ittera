@@ -1,4 +1,4 @@
-"""Tests for POST /api/v1/content/drafts endpoint — thread content support."""
+"""Tests for POST /api/v1/content/drafts endpoint - thread content support."""
 
 import json
 
@@ -94,7 +94,7 @@ def test_create_draft_thread_empty_segment_rejected(client):
 
 
 def test_create_draft_single_segment_list(client):
-    """A list with one segment is valid — stored as JSON array."""
+    """A list with one segment is valid - stored as JSON array."""
     token = _token(client)
     headers = {"Authorization": f"Bearer {token}"}
 

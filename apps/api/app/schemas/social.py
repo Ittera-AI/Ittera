@@ -149,6 +149,6 @@ class SettingsPlatformStatus(BaseModel):
 
 
 class SettingsPlatformsResponse(BaseModel):
-    """Response for GET /platforms — all connected platform statuses."""
+    """Response for GET /platforms - all connected platform statuses."""
 
     platforms: list[SettingsPlatformStatus]

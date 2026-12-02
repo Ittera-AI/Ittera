@@ -14,7 +14,7 @@ Encodes the design's Correctness Property for Gap 2 (auto-analysis orchestration
     post within the fresh window, the underlying coach ``analyze`` is invoked AT MOST
     once (the first call runs it; every subsequent call hits the short-circuit) and
     exactly ONE ``auto_analysis_complete`` AnalyticsEvent exists for that post
-    afterward — never N. This proves repeated analysis never double-charges.
+    afterward - never N. This proves repeated analysis never double-charges.
 
 **Validates: Requirements 2.2**
 
@@ -173,7 +173,7 @@ def test_property3_auto_analysis_never_double_charges(db, coach_control, num_cal
         assert coach_control.calls - calls_before <= 1
 
         # Since N >= 1, exactly one real analysis ran, so exactly one completion
-        # event exists for the post — never N (Requirement 2.2).
+        # event exists for the post - never N (Requirement 2.2).
         assert _auto_analysis_event_count(db, post.id) == 1
     finally:
         _cleanup(db, user.id, post.id)

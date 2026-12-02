@@ -380,7 +380,7 @@ export default function WaitlistStatusView({
         }}
       />
 
-      {/* Header — full width */}
+      {/* Header - full width */}
       <header className="sticky top-0 z-50 w-full border-b border-[var(--border)]/70 bg-[var(--bg)]/75 backdrop-blur-2xl">
         <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
           <Link href={ROUTES.waitlistStatus} className="flex items-center gap-2">
@@ -471,7 +471,7 @@ export default function WaitlistStatusView({
                     moment you&apos;re approved.
                   </p>
 
-                  {/* Step track — desktop inline under copy */}
+                  {/* Step track - desktop inline under copy */}
                   <div
                     className="mt-8 hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-1)]/80 px-5 py-4 lg:block"
                     role="list"
@@ -482,7 +482,7 @@ export default function WaitlistStatusView({
                 </div>
               </div>
 
-              {/* Step track — mobile */}
+              {/* Step track - mobile */}
               <div
                 className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--surface-1)]/80 px-4 py-5 lg:hidden"
                 role="list"
@@ -491,7 +491,7 @@ export default function WaitlistStatusView({
                 <StepTrack />
               </div>
 
-              {/* Cohort + actions — bottom of card */}
+              {/* Cohort + actions - bottom of card */}
               <div className="mt-auto pt-8">
                 {stats && stats.total_joined > 0 && (
                   <div className="mb-6">
@@ -594,11 +594,11 @@ export default function WaitlistStatusView({
               </div>
 
               <p className="max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
-                The demo is fully interactive — see the AI calendar, trend radar, and engagement
+                The demo is fully interactive - see the AI calendar, trend radar, and engagement
                 coach before anyone else. No extra signup required.
               </p>
 
-              {/* Module grid — fills space */}
+              {/* Module grid - fills space */}
               <div className="my-8 grid flex-1 grid-cols-2 gap-3 sm:gap-4">
                 {MODULES.map(({ icon: Icon, label }) => (
                   <Link
@@ -625,7 +625,7 @@ export default function WaitlistStatusView({
           </motion.section>
         </div>
 
-        {/* Footer — full width */}
+        {/* Footer - full width */}
         <motion.p
           {...reveal(0.2)}
           className="mt-8 text-center text-xs leading-relaxed text-[var(--text-muted)] lg:mt-10"

@@ -1,5 +1,5 @@
 /**
- * Storage Service — API client for storage management.
+ * Storage Service - API client for storage management.
  *
  * Handles:
  * - Google Drive connection status

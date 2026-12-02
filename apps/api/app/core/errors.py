@@ -7,15 +7,15 @@ to server logs via the correlation id.
 
 Three handlers are provided (registered onto the app in ``main.py``, task 7.1):
 
-- ``unhandled_exception_handler`` — any uncaught ``Exception`` becomes an HTTP
+- ``unhandled_exception_handler`` - any uncaught ``Exception`` becomes an HTTP
   500 ``Error_Envelope`` with ``code="internal_error"``. The stack trace and
   exception detail are logged to the server log only; the response body carries
   no stack trace, exception message, or internal identifier. (R7.1, R7.4)
-- ``validation_exception_handler`` — a ``RequestValidationError`` becomes an HTTP
+- ``validation_exception_handler`` - a ``RequestValidationError`` becomes an HTTP
   422 ``Error_Envelope`` with ``code="validation_error"`` and field-level
   ``details``. Offending values are never echoed and secret-like field names get
   a generic issue, so no secret value leaks. (R7.2, R7.3)
-- ``http_exception_handler`` — an ``HTTPException`` (401/403/404/429 and others)
+- ``http_exception_handler`` - an ``HTTPException`` (401/403/404/429 and others)
   is wrapped in the same envelope, preserving the original status code and any
   response headers (e.g. ``Retry-After`` on 429). (R7.4)
 

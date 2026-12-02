@@ -1,9 +1,9 @@
-# Iterra — VC Demo MVP Plan
+# Iterra - VC Demo MVP Plan
 
-> **Goal:** Demo-ready MVP for VC presentation — functional end-to-end with a **real agentic loop**.  
+> **Goal:** Demo-ready MVP for VC presentation - functional end-to-end with a **real agentic loop**.  
 > Mock/fallback paths are acceptable only when LLM or external APIs fail, not as the primary demo path.  
 > **Last updated:** 2026-05-23  
-> **Status:** Split repo — stable legacy mock MVP + in-progress persona/waitlist/permanent-context vision
+> **Status:** Split repo - stable legacy mock MVP + in-progress persona/waitlist/permanent-context vision
 
 **Related:** [Feature maturity matrix](features/maturity-matrix.md) · [P0 integration fix prompt](prompts/p0-integration-fix.md)
 
@@ -12,7 +12,7 @@
 ## Table of contents
 
 1. [Executive summary](#1-executive-summary)
-2. [Product vision — permanent context and learning loop](#2-product-vision--permanent-context-and-learning-loop)
+2. [Product vision - permanent context and learning loop](#2-product-vision--permanent-context-and-learning-loop)
 3. [Two-tier storage model](#3-two-tier-storage-model)
 4. [Content generation context stack](#4-content-generation-context-stack)
 5. [Agentic loop and demo requirements](#5-agentic-loop-and-demo-requirements)
@@ -21,11 +21,11 @@
 8. [Cofounder work split](#8-cofounder-work-split)
 9. [Golden rules (merge conflict prevention)](#9-golden-rules-merge-conflict-prevention)
 10. [Phased schedule (Phase 0–3)](#10-phased-schedule-phase-03)
-11. [Gap list — P0 Broken](#11-gap-list--p0-broken)
-12. [Gap list — Vision vs codebase](#12-gap-list--vision-vs-codebase)
-13. [Gap list — P1 Mock → real](#13-gap-list--p1-mock--real)
-14. [Gap list — P2 Incomplete / scaffolding](#14-gap-list--p2-incomplete--scaffolding)
-15. [Gap list — P3 UI bugs](#15-gap-list--p3-ui-bugs)
+11. [Gap list - P0 Broken](#11-gap-list--p0-broken)
+12. [Gap list - Vision vs codebase](#12-gap-list--vision-vs-codebase)
+13. [Gap list - P1 Mock → real](#13-gap-list--p1-mock--real)
+14. [Gap list - P2 Incomplete / scaffolding](#14-gap-list--p2-incomplete--scaffolding)
+15. [Gap list - P3 UI bugs](#15-gap-list--p3-ui-bugs)
 16. [Architecture reference](#16-architecture-reference)
 17. [Feature maturity snapshot](#17-feature-maturity-snapshot)
 18. [Environment checklist for demo](#18-environment-checklist-for-demo)
@@ -51,7 +51,7 @@
 
 ---
 
-## 2. Product vision — permanent context and learning loop
+## 2. Product vision - permanent context and learning loop
 
 This section is the **north star** for demo scope, gap lists, and cofounder split.
 
@@ -66,7 +66,7 @@ flowchart TD
   drive --> ready[WorkspaceReady]
 ```
 
-### Step 1 — Permanent context questionnaire (cloud, never forgotten)
+### Step 1 - Permanent context questionnaire (cloud, never forgotten)
 
 On first signup, the user answers strategic questions:
 
@@ -77,7 +77,7 @@ On first signup, the user answers strategic questions:
 | Niche / audience / goals | Strategic direction |
 | Primary platforms | Where they create (LinkedIn, X, Instagram) |
 
-**Storage:** Iterra cloud (PostgreSQL + API) — **not** Google Drive.
+**Storage:** Iterra cloud (PostgreSQL + API) - **not** Google Drive.
 
 **Behavior:**
 
@@ -85,26 +85,26 @@ On first signup, the user answers strategic questions:
 - User can edit in Settings; updates version the baseline
 - Over time, **LLM-promoted facts** merge into this record (see learning loop)
 
-### Step 2 — Connect social accounts (OAuth redirect)
+### Step 2 - Connect social accounts (OAuth redirect)
 
 - LinkedIn, Twitter/X, Instagram
 - Popup OAuth ([`apps/api/app/routers/social_oauth.py`](../apps/api/app/routers/social_oauth.py))
 - After tokens stored, user sees “you’re set”; agent runs **async**
 
-### Step 3 — Automatic agent pipeline (no user action)
+### Step 3 - Automatic agent pipeline (no user action)
 
 After connect, the agent automatically:
 
 1. Calls platform APIs / scrapes public posts where APIs are unavailable
-2. Extracts **Persona** — tone, structure, voice, content pillars
-3. Extracts **Engagement metrics** — likes, comments, shares, reach proxies, posting times, format performance
-4. Processes internally — **does not persist raw scrape bulk**
+2. Extracts **Persona** - tone, structure, voice, content pillars
+3. Extracts **Engagement metrics** - likes, comments, shares, reach proxies, posting times, format performance
+4. Processes internally - **does not persist raw scrape bulk**
 5. Writes **summarized artifacts** to the user’s Google Drive via [`StorageService`](../apps/api/app/services/storage_service.py):
-   - `brand_analysis.json` — persona summary
-   - `analytics_history.json` — metrics summary + derived facts (pre-promotion)
-   - `scraped_posts.json` — optional lightweight history, not full raw dump
+   - `brand_analysis.json` - persona summary
+   - `analytics_history.json` - metrics summary + derived facts (pre-promotion)
+   - `scraped_posts.json` - optional lightweight history, not full raw dump
 
-### Learning loop — fact promotion (Phase 2 for automation; narrate at VC)
+### Learning loop - fact promotion (Phase 2 for automation; narrate at VC)
 
 After sufficient analyzed posts (e.g. **10 per platform**):
 
@@ -134,9 +134,9 @@ After sufficient analyzed posts (e.g. **10 per platform**):
 Every post generation must assemble:
 
 ```text
-1. Permanent context     (cloud — questionnaire + promoted facts)
-2. Persona context       (Drive — how you write)
-3. Metrics context       (Drive — derived performance facts)
+1. Permanent context     (cloud - questionnaire + promoted facts)
+2. Persona context       (Drive - how you write)
+3. Metrics context       (Drive - derived performance facts)
 4. Ephemeral inputs      (trend/radar topic, user prompt, platform)
 ```
 
@@ -238,7 +238,7 @@ Replace the legacy split between mock brand profile and new persona with one mod
 ### Conceptual schema (implement Phase 1–2)
 
 ```python
-# Conceptual — not yet in codebase
+# Conceptual - not yet in codebase
 PermanentContext:
   user_id: str
   display_name: str           # brand name or personal name
@@ -270,7 +270,7 @@ Iterra/
 
 ## 8. Cofounder work split
 
-### Cofounder A — Onboarding UX and product surfaces
+### Cofounder A - Onboarding UX and product surfaces
 
 **Exclusive write access:**
 
@@ -278,7 +278,7 @@ Iterra/
 apps/web/
   src/app/
   src/components/
-  src/context/          # AuthContext — SOLE OWNER
+  src/context/          # AuthContext - SOLE OWNER
   src/hooks/
   src/stores/
   src/services/
@@ -299,7 +299,7 @@ apps/web/
 
 ---
 
-### Cofounder B — Agent pipeline, storage, and LLM
+### Cofounder B - Agent pipeline, storage, and LLM
 
 **Exclusive write access:**
 
@@ -332,7 +332,7 @@ scripts/
 |----------|-------|--------------|
 | Pydantic / OpenAPI schemas | B | A reviews before UI |
 | `packages/shared-types/` | B generates | A consumes only |
-| `main.py` | B | — |
+| `main.py` | B | - |
 | `AuthContext.tsx` | A | B provides API fields |
 | `PermanentContext` schema | B | A implements form |
 | `ContextBundle` schema | B | A may show preview |
@@ -344,22 +344,22 @@ scripts/
 
 ## 9. Golden rules (merge conflict prevention)
 
-1. **Contracts before code** — New endpoints start in `apps/api/app/schemas/`.
-2. **One person runs `make types`** — Never hand-edit `packages/shared-types/src/index.ts`.
-3. **One owner per hot file** — `main.py`, `AuthContext.tsx`, `product.store.ts`, `.env.example`.
-4. **Vertical slices** — Each PR demoable alone (e.g. “permanent context save works E2E”).
-5. **Daily 15-min sync** — What schema/API changed today.
+1. **Contracts before code** - New endpoints start in `apps/api/app/schemas/`.
+2. **One person runs `make types`** - Never hand-edit `packages/shared-types/src/index.ts`.
+3. **One owner per hot file** - `main.py`, `AuthContext.tsx`, `product.store.ts`, `.env.example`.
+4. **Vertical slices** - Each PR demoable alone (e.g. “permanent context save works E2E”).
+5. **Daily 15-min sync** - What schema/API changed today.
 
 ---
 
 ## 10. Phased schedule (Phase 0–3)
 
-### Phase 0 — Integration PR (~2–3 days, one cofounder)
+### Phase 0 - Integration PR (~2–3 days, one cofounder)
 
 Cross-cutting P0 wiring per [prompts/p0-integration-fix.md](prompts/p0-integration-fix.md).  
 Agree onboarding route names; stub `/onboarding/context` OK if Step 1 lands in Phase 1.
 
-### Phase 1 — Week 1: Foundation matches vision
+### Phase 1 - Week 1: Foundation matches vision
 
 | Cofounder A | Cofounder B |
 |-------------|-------------|
@@ -369,7 +369,7 @@ Agree onboarding route names; stub `/onboarding/context` OK if Step 1 lands in P
 | Wire AuthShell in layout | Scrape X + persona OpenAI extract |
 | | Write persona summary to Drive (when Drive connected) |
 
-### Phase 2 — Week 2: Real loop for VC
+### Phase 2 - Week 2: Real loop for VC
 
 | Cofounder A | Cofounder B |
 |-------------|-------------|
@@ -379,7 +379,7 @@ Agree onboarding route names; stub `/onboarding/context` OK if Step 1 lands in P
 | Demo rehearsal | Radar/trends; seed promoted fact for schedule |
 | Analytics score bar fix | Optional minimal fact promotion |
 
-### Phase 3 — Post-VC (document, do not block demo)
+### Phase 3 - Post-VC (document, do not block demo)
 
 - Full LinkedIn/Instagram scrape/API
 - Automatic fact promotion at confidence threshold
@@ -388,7 +388,7 @@ Agree onboarding route names; stub `/onboarding/context` OK if Step 1 lands in P
 
 ---
 
-## 11. Gap list — P0 Broken
+## 11. Gap list - P0 Broken
 
 Blocks VC demo and Phase 1 parallel work. Fix in **Phase 0 integration PR** before A/B split.
 
@@ -413,7 +413,7 @@ Blocks VC demo and Phase 1 parallel work. Fix in **Phase 0 integration PR** befo
 
 ---
 
-## 12. Gap list — Vision vs codebase
+## 12. Gap list - Vision vs codebase
 
 | # | Vision requirement | Current state | Priority |
 |---|-------------------|---------------|----------|
@@ -432,7 +432,7 @@ Blocks VC demo and Phase 1 parallel work. Fix in **Phase 0 integration PR** befo
 
 ---
 
-## 13. Gap list — P1 Mock → real
+## 13. Gap list - P1 Mock → real
 
 Must become real for VC; mocks remain env-gated fallbacks only.
 
@@ -456,7 +456,7 @@ Must become real for VC; mocks remain env-gated fallbacks only.
 
 ---
 
-## 14. Gap list — P2 Incomplete / scaffolding
+## 14. Gap list - P2 Incomplete / scaffolding
 
 | # | Item | Notes |
 |---|------|-------|
@@ -468,7 +468,7 @@ Must become real for VC; mocks remain env-gated fallbacks only.
 | 6 | LinkedIn scrape worker | Still mock sync |
 | 7 | PKCE store in-memory | Use Redis for prod |
 | 8 | Two repurpose APIs | Consolidate `/content/repurpose` vs `/repurpose/` |
-| 9 | Two calendar concepts | Publishing calendar vs smart plan — unify UX |
+| 9 | Two calendar concepts | Publishing calendar vs smart plan - unify UX |
 | 10 | `lib/api.ts` stale endpoints | Wrong publish/repurpose/analytics paths |
 | 11 | Legacy onboarding only | Superseded by permanent context wizard |
 | 12 | Admin authorization | No backend admin role check |
@@ -477,7 +477,7 @@ Must become real for VC; mocks remain env-gated fallbacks only.
 
 ---
 
-## 15. Gap list — P3 UI bugs
+## 15. Gap list - P3 UI bugs
 
 | # | Bug | Location | Fix | Owner |
 |---|-----|----------|-----|-------|
@@ -510,7 +510,7 @@ API → services/ → stores/ → hooks/ → components/
 Router → Service → AI Engine (iterra_ai) / Database / StorageService
 ```
 
-**Boundary:** AI engine is imported as `iterra_ai` — never HTTP between `apps/api/` and `packages/ai-engine/`.
+**Boundary:** AI engine is imported as `iterra_ai` - never HTTP between `apps/api/` and `packages/ai-engine/`.
 
 ### System architecture
 
@@ -568,7 +568,7 @@ flowchart TB
 | Waitlist approval gating | Broken / WIP | UI + migration; API + auth incomplete |
 | Admin portal | Broken / WIP | UI only; admin API missing |
 | Supabase auth | Demo-ready | Needs `SUPABASE_JWT_SECRET` |
-| **Permanent context** | Not built | Core vision — Phase 1 |
+| **Permanent context** | Not built | Core vision - Phase 1 |
 | Persona onboarding | WIP | Largest new surface; not connected E2E |
 | Social OAuth (X/LI/IG) | WIP | Not mounted in `main.py` |
 | Google Drive summaries | WIP | Service exists; not wired post-analyze |
@@ -625,7 +625,7 @@ GOOGLE_DRIVE_REDIRECT_URI=
 ### Optional LLM paths
 
 ```bash
-# Anthropic is latent/optional only — engines default to the AIML client above.
+# Anthropic is latent/optional only - engines default to the AIML client above.
 # (get_anthropic_client in iterra_ai/core/client.py is currently unused.)
 ANTHROPIC_API_KEY=
 ANTHROPIC_MODEL=claude-sonnet-4-5
@@ -647,11 +647,11 @@ See [runbooks/local-dev.md](runbooks/local-dev.md) for platform-specific setup.
 
 ## 19. Integration fix prompt
 
-Phase 0 work is **independent of Cofounder A vs B daily ownership** — one integration PR before parallel split.
+Phase 0 work is **independent of Cofounder A vs B daily ownership** - one integration PR before parallel split.
 
 **Full copy-paste prompt:** [docs/prompts/p0-integration-fix.md](prompts/p0-integration-fix.md)
 
-**Summary — backend:**
+**Summary - backend:**
 
 1. Mount [`persona.py`](../apps/api/app/routers/persona.py) at `/api/v1/persona`
 2. Mount [`social_oauth.py`](../apps/api/app/routers/social_oauth.py) at `/api/v1/connect`
@@ -662,7 +662,7 @@ Phase 0 work is **independent of Cofounder A vs B daily ownership** — one inte
 7. Normalize `source_type` `twitter` → `x`
 8. Fix persona → user onboarding fields
 
-**Summary — frontend:**
+**Summary - frontend:**
 
 9. Complete [`lib/api.ts`](../apps/web/src/lib/api.ts) (`connect.*`, `persona.*`)
 10. Extend [`AuthContext.tsx`](../apps/web/src/context/AuthContext.tsx)

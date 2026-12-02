@@ -1,4 +1,4 @@
-# Iterra — Phased Implementation Plan
+# Iterra - Phased Implementation Plan
 ## Based on CLAUDE.md Architecture
 
 > **How to use this document:** Work through each phase in order. Each phase ends with a
@@ -11,12 +11,12 @@
 
 These come directly from CLAUDE.md and are enforced in every phase:
 
-- **Contracts before code** — schemas/types are defined before any implementation
-- **No logic in routes** — FastAPI routers delegate to `services/`
-- **No API calls from components** — chain: `component → hook → store → service → api.ts`
-- **AI engine is a package** — `from iterra_ai import Engine`, never HTTP between api and ai-engine
-- **All prompts in `packages/ai-engine/iterra_ai/prompts/`** — versioned, never inlined
-- **`make types` after every schema change** — shared-types is always generated, never hand-edited
+- **Contracts before code** - schemas/types are defined before any implementation
+- **No logic in routes** - FastAPI routers delegate to `services/`
+- **No API calls from components** - chain: `component → hook → store → service → api.ts`
+- **AI engine is a package** - `from iterra_ai import Engine`, never HTTP between api and ai-engine
+- **All prompts in `packages/ai-engine/iterra_ai/prompts/`** - versioned, never inlined
+- **`make types` after every schema change** - shared-types is always generated, never hand-edited
 - **Every model change needs an Alembic migration** with both `upgrade()` and `downgrade()`
 
 ---
@@ -38,13 +38,13 @@ Phase 9  →  Instagram (post-MVP)
 
 ---
 
-## Phase 0 — Repo Scaffold + Infra
+## Phase 0 - Repo Scaffold + Infra
 **Agent: `@architect`**
 **Duration: 1 day**
 
 This phase produces the skeleton every other phase builds into. No business logic.
 
-### 0.1 — Initialize the monorepo
+### 0.1 - Initialize the monorepo
 
 ```bash
 mkdir iterra && cd iterra
@@ -68,23 +68,23 @@ mkdir -p \
   workers/celery/tasks
 ```
 
-### 0.2 — docker-compose.yml
+### 0.2 - docker-compose.yml
 
 Services to define:
 
 ```yaml
 services:
-  web:       # Next.js — port 3000
-  api:       # FastAPI + Uvicorn — port 8000
+  web:       # Next.js - port 3000
+  api:       # FastAPI + Uvicorn - port 8000
   worker:    # Celery worker (same image as api)
   beat:      # Celery beat scheduler
-  db:        # PostgreSQL 15 — port 5432
-  redis:     # Redis 7 — port 6379
+  db:        # PostgreSQL 15 - port 5432
+  redis:     # Redis 7 - port 6379
 ```
 
 All services read from a single `.env` file. Use `depends_on` with `condition: service_healthy` for db and redis.
 
-### 0.3 — Makefile targets
+### 0.3 - Makefile targets
 
 ```makefile
 dev:        docker-compose up --build
@@ -97,7 +97,7 @@ seed:       docker-compose exec api python -m scripts.seed
 logs:       docker-compose logs -f
 ```
 
-### 0.4 — .env.example
+### 0.4 - .env.example
 
 ```env
 # Database
@@ -137,7 +137,7 @@ CELERY_BROKER_URL=redis://redis:6379/0
 CELERY_RESULT_BACKEND=redis://redis:6379/1
 ```
 
-### 0.5 — scripts/setup.sh
+### 0.5 - scripts/setup.sh
 
 ```bash
 #!/bin/bash
@@ -148,27 +148,27 @@ cd ../../packages/ai-engine && pip install -e .
 echo "Setup complete. Edit .env then run: make dev"
 ```
 
-### 0.6 — .gitignore
+### 0.6 - .gitignore
 
 Critical entries: `.env`, `__pycache__/`, `.next/`, `node_modules/`, `*.pyc`, `*.egg-info/`
 
-### 0.7 — GitHub Actions CI (`.github/workflows/ci.yml`)
+### 0.7 - GitHub Actions CI (`.github/workflows/ci.yml`)
 
 Jobs: `lint-python` (ruff), `lint-ts` (eslint), `test-api` (pytest), `test-web` (jest). Run on every PR to `main`.
 
-### 0.8 — .agents/ directory
+### 0.8 - .agents/ directory
 
-Create `.agents/ARCHITECT.md`, `.agents/FRONTEND.md`, `.agents/BACKEND.md`, `.agents/AI_ENGINEER.md` — each mirroring the relevant agent section from CLAUDE.md for quick invocation in Claude Code.
+Create `.agents/ARCHITECT.md`, `.agents/FRONTEND.md`, `.agents/BACKEND.md`, `.agents/AI_ENGINEER.md` - each mirroring the relevant agent section from CLAUDE.md for quick invocation in Claude Code.
 
 **✅ Phase 0 Deliverable:** `make dev` starts all containers. Web returns 200 at localhost:3000. API returns `{"status": "ok"}` at localhost:8000/health. No errors in docker-compose logs.
 
 ---
 
-## Phase 1 — FastAPI Foundation + Auth + Database
+## Phase 1 - FastAPI Foundation + Auth + Database
 **Agent: `@backend`**
 **Duration: 2–3 days**
 
-### 1.1 — FastAPI app setup (`apps/api/`)
+### 1.1 - FastAPI app setup (`apps/api/`)
 
 **Files to create:**
 
@@ -215,7 +215,7 @@ class Settings(BaseSettings):
 settings = Settings()
 ```
 
-### 1.2 — Database models (define schemas FIRST, then models)
+### 1.2 - Database models (define schemas FIRST, then models)
 
 **Step 1: Write Pydantic schemas in `app/schemas/`**
 
@@ -350,7 +350,7 @@ make migrate  # after writing models
 # Always implement both upgrade() and downgrade()
 ```
 
-### 1.3 — Auth service + routes
+### 1.3 - Auth service + routes
 
 **`app/services/auth_service.py`:**
 - `register(db, data: UserCreate) -> User`
@@ -359,7 +359,7 @@ make migrate  # after writing models
 
 **`app/routers/auth.py`:**
 ```python
-# Routes only — all logic in auth_service
+# Routes only - all logic in auth_service
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register", response_model=UserOut)
@@ -375,7 +375,7 @@ async def me(current_user = Depends(get_current_user)):
     return current_user
 ```
 
-### 1.4 — Generate shared types
+### 1.4 - Generate shared types
 
 ```bash
 make types
@@ -384,7 +384,7 @@ make types
 
 The `scripts/generate_types.py` script should: fetch `GET /openapi.json` from the running API, run `openapi-typescript` to convert it, write to `packages/shared-types/src/index.ts`.
 
-### 1.5 — Next.js frontend: Auth layer
+### 1.5 - Next.js frontend: Auth layer
 **Agent: `@frontend`**
 
 ```
@@ -394,13 +394,13 @@ apps/web/src/
 │   │   ├── login/page.tsx
 │   │   └── layout.tsx
 │   ├── (dashboard)/
-│   │   ├── layout.tsx     # Protected — redirects to login if no session
+│   │   ├── layout.tsx     # Protected - redirects to login if no session
 │   │   └── page.tsx       # Placeholder home
 │   └── layout.tsx
 ├── services/
 │   └── api.ts             # Base fetch wrapper using NEXT_PUBLIC_API_URL
 ├── services/
-│   └── auth.service.ts    # login(), register(), getMe() — calls api.ts
+│   └── auth.service.ts    # login(), register(), getMe() - calls api.ts
 ├── stores/
 │   └── auth.store.ts      # Zustand: { user, token, login, logout }
 ├── hooks/
@@ -413,7 +413,7 @@ apps/web/src/
 LoginPage → useAuth() → auth.store → auth.service.ts → api.ts → POST /auth/login
 ```
 
-### 1.6 — Onboarding flow (frontend)
+### 1.6 - Onboarding flow (frontend)
 
 Pages: `(auth)/onboarding/step1` (name + niche + goals) → `(auth)/onboarding/step2` (LinkedIn connect button). On step2 completion, redirect to `/dashboard`.
 
@@ -423,13 +423,13 @@ Stores: `onboarding.store.ts` holds form state across steps.
 
 ---
 
-## Phase 2 — iterra_ai Package Skeleton
+## Phase 2 - iterra_ai Package Skeleton
 **Agent: `@ai-engineer`**
 **Duration: 1–2 days**
 
-This phase creates the package structure and base tooling. No product logic yet — just the foundation every AI module will build on.
+This phase creates the package structure and base tooling. No product logic yet - just the foundation every AI module will build on.
 
-### 2.1 — Package setup
+### 2.1 - Package setup
 
 ```
 packages/ai-engine/
@@ -440,7 +440,7 @@ packages/ai-engine/
 │   │   ├── base_engine.py     # Abstract base class for all engines
 │   │   ├── cost_tracker.py    # Log prompt_tokens, completion_tokens, cost
 │   │   └── exceptions.py      # EngineError, ParseError, RateLimitError
-│   ├── prompts/               # All prompts live here — never elsewhere
+│   ├── prompts/               # All prompts live here - never elsewhere
 │   │   └── __init__.py        # Exports all prompt constants
 │   ├── calendar/              # Phase 6
 │   ├── repurpose/             # Phase 6
@@ -453,7 +453,7 @@ packages/ai-engine/
 └── setup.py                   # pip install -e . → importable as iterra_ai
 ```
 
-### 2.2 — Base engine class
+### 2.2 - Base engine class
 
 ```python
 # iterra_ai/core/base_engine.py
@@ -521,7 +521,7 @@ class BaseEngine(ABC, Generic[InputT, OutputT]):
         return os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5")
 ```
 
-### 2.3 — Cost tracker
+### 2.3 - Cost tracker
 
 ```python
 # iterra_ai/core/cost_tracker.py
@@ -555,7 +555,7 @@ class CostTracker:
         return entry
 ```
 
-### 2.4 — Eval framework skeleton
+### 2.4 - Eval framework skeleton
 
 ```python
 # evals/framework.py
@@ -593,11 +593,11 @@ class EvalRunner:
 
 ---
 
-## Phase 3 — LinkedIn OAuth + Data Sync
+## Phase 3 - LinkedIn OAuth + Data Sync
 **Agent: `@backend` (routes/services) + `@ai-engineer` (Celery task)**
 **Duration: 3–4 days**
 
-### 3.1 — LinkedIn OAuth flow
+### 3.1 - LinkedIn OAuth flow
 
 **Backend: `app/routers/social.py`**
 
@@ -639,10 +639,10 @@ async def connection_status(current_user = Depends(get_current_user), db = Depen
 ```
 
 **`app/services/social_service.py`:**
-- `build_linkedin_oauth_url(state: str) -> str` — builds the OAuth URL with scopes: `openid profile email w_member_social r_basicprofile`
-- `handle_linkedin_callback(db, code, user_id)` — exchanges code for token, upserts to `social_connections`
-- `get_connection_status(db, user_id)` — returns connection state per platform
-- `refresh_linkedin_token(db, connection)` — refreshes expired token
+- `build_linkedin_oauth_url(state: str) -> str` - builds the OAuth URL with scopes: `openid profile email w_member_social r_basicprofile`
+- `handle_linkedin_callback(db, code, user_id)` - exchanges code for token, upserts to `social_connections`
+- `get_connection_status(db, user_id)` - returns connection state per platform
+- `refresh_linkedin_token(db, connection)` - refreshes expired token
 
 **LinkedIn API scopes to request:**
 ```
@@ -650,7 +650,7 @@ openid profile email w_member_social r_basicprofile
 ```
 Apply for `r_organization_social` immediately, but don't block on it.
 
-### 3.2 — LinkedIn API client (`apps/api/app/core/linkedin_client.py`)
+### 3.2 - LinkedIn API client (`apps/api/app/core/linkedin_client.py`)
 
 ```python
 class LinkedInClient:
@@ -690,7 +690,7 @@ class LinkedInClient:
         ...
 ```
 
-### 3.3 — Celery setup (`workers/celery/`)
+### 3.3 - Celery setup (`workers/celery/`)
 
 ```python
 # workers/celery/celery_app.py
@@ -718,7 +718,7 @@ celery_app.conf.update(
 )
 ```
 
-### 3.4 — Sync Celery task (`workers/celery/tasks/sync.py`)
+### 3.4 - Sync Celery task (`workers/celery/tasks/sync.py`)
 
 ```python
 @celery_app.task(bind=True, max_retries=3, name="tasks.sync_linkedin_posts")
@@ -765,7 +765,7 @@ def sync_linkedin_posts(self, user_id: str):
 
             likes = actions.get("likesSummary", {}).get("totalLikes", 0)
             comments = actions.get("commentsSummary", {}).get("totalFirstLevelComments", 0)
-            impressions = 0  # Requires MDP approval — leave 0 for now
+            impressions = 0  # Requires MDP approval - leave 0 for now
             engagement_rate = (likes + comments) / max(impressions, likes + comments, 1)
 
             content = (post_data.get("specificContent", {})
@@ -812,7 +812,7 @@ def sync_linkedin_posts(self, user_id: str):
         db.close()
 ```
 
-### 3.5 — Frontend: Connect + sync UI
+### 3.5 - Frontend: Connect + sync UI
 **Agent: `@frontend`**
 
 Add to `app/(dashboard)/settings/page.tsx`:
@@ -829,13 +829,13 @@ SettingsPage → useSocialConnections() → social.store → social.service.ts �
 
 ---
 
-## Phase 4 — Brand Profile Engine + Report UI
+## Phase 4 - Brand Profile Engine + Report UI
 **Agent: `@ai-engineer` (engine) + `@backend` (routes) + `@frontend` (report page)**
 **Duration: 4–5 days**
 
 This is the core of the product. Everything downstream depends on the quality of this phase.
 
-### 4.1 — BrandProfile Pydantic schemas
+### 4.1 - BrandProfile Pydantic schemas
 
 Define in `packages/ai-engine/iterra_ai/brand/schemas.py` AND mirror in `apps/api/app/schemas/brand.py`. The AI engine schema is the source of truth. The API schema wraps it.
 
@@ -875,7 +875,7 @@ class BrandAnalysisOutput(BaseModel):
     summary: str  # 2-3 sentence plain-language summary for display
 ```
 
-### 4.2 — Brand Analysis prompts
+### 4.2 - Brand Analysis prompts
 
 ```python
 # iterra_ai/prompts/brand_v1.py
@@ -885,9 +885,9 @@ You are an expert content strategist and brand analyst. You analyze a creator's
 past content and produce a structured Brand Profile JSON document.
 
 Rules:
-- Base every claim on EVIDENCE from the posts — if you cannot cite a pattern
+- Base every claim on EVIDENCE from the posts - if you cannot cite a pattern
   from at least 3 posts, say "insufficient data" for that field.
-- Be honest, not flattering. The creator will edit this document — accuracy
+- Be honest, not flattering. The creator will edit this document - accuracy
   matters more than impressivity.
 - For best_performing_topics and formats, rank strictly by engagement_rate,
   not by recency or frequency.
@@ -910,7 +910,7 @@ Produce the BrandProfileData JSON now.
 """.strip()
 ```
 
-### 4.3 — BrandProfileEngine
+### 4.3 - BrandProfileEngine
 
 ```python
 # iterra_ai/brand/engine.py
@@ -958,7 +958,7 @@ class BrandProfileEngine(BaseEngine[BrandAnalysisInput, BrandAnalysisOutput]):
         return self._call_llm(system="You summarize creator brand profiles concisely.", user=prompt, max_tokens=200)
 ```
 
-### 4.4 — Brand report Celery task
+### 4.4 - Brand report Celery task
 
 ```python
 # workers/celery/tasks/brand.py
@@ -973,7 +973,7 @@ def generate_brand_report(self, user_id: str):
                  .limit(30).all())
 
         if len(posts) < 3:
-            # Not enough data — create a minimal profile and mark low confidence
+            # Not enough data - create a minimal profile and mark low confidence
             ...
 
         from iterra_ai.brand.engine import BrandProfileEngine
@@ -1017,7 +1017,7 @@ def generate_brand_report(self, user_id: str):
         db.close()
 ```
 
-### 4.5 — Brand profile API routes
+### 4.5 - Brand profile API routes
 
 ```python
 # app/schemas/brand.py
@@ -1032,7 +1032,7 @@ class BrandProfileResponse(BaseModel):
     generated_at: datetime
 
 class BrandProfileUpdateRequest(BaseModel):
-    profile: dict       # Partial updates OK — merge server-side
+    profile: dict       # Partial updates OK - merge server-side
 
 # app/routers/brand.py
 @router.get("/", response_model=BrandProfileResponse)
@@ -1057,18 +1057,18 @@ async def regenerate_brand_profile(current_user = Depends(get_current_user)):
     return {"task_id": task.id}
 ```
 
-### 4.6 — Brand report page (frontend)
+### 4.6 - Brand report page (frontend)
 **Agent: `@frontend`**
 
 Page: `app/(dashboard)/report/page.tsx`
 
 Components:
-- `BrandReportHeader` — name, confidence score badge, "Re-analyze" button
-- `BrandProfileSection` — renders each profile field as editable card
+- `BrandReportHeader` - name, confidence score badge, "Re-analyze" button
+- `BrandProfileSection` - renders each profile field as editable card
   - Click to edit → inline textarea → save on blur → calls `PUT /brand/`
-- `BrandSummaryCard` — the AI-generated 2-3 sentence summary, displayed prominently
-- `ConfirmBanner` — sticky bottom bar: "Does this look like you?" → "Yes, this is me" button → calls `POST /brand/confirm`
-- `PostsAnalyzedBadge` — "Based on 28 posts"
+- `BrandSummaryCard` - the AI-generated 2-3 sentence summary, displayed prominently
+- `ConfirmBanner` - sticky bottom bar: "Does this look like you?" → "Yes, this is me" button → calls `POST /brand/confirm`
+- `PostsAnalyzedBadge` - "Based on 28 posts"
 
 Data flow:
 ```
@@ -1077,7 +1077,7 @@ ReportPage → useBrandProfile() → brand.store → brand.service.ts → api.ts
 
 Guard: if `is_confirmed === false`, show the ConfirmBanner. If no profile exists yet, show loading skeleton with "Analyzing your posts..." message.
 
-### 4.7 — Eval cases for BrandProfileEngine
+### 4.7 - Eval cases for BrandProfileEngine
 
 ```python
 # evals/cases/brand_cases.py
@@ -1103,11 +1103,11 @@ Run with: `python -m evals.run brand`
 
 ---
 
-## Phase 5 — Trend Radar
+## Phase 5 - Trend Radar
 **Agent: `@ai-engineer` (engine + task) + `@backend` (routes) + `@frontend` (radar UI)**
 **Duration: 2–3 days**
 
-### 5.1 — TrendRadar engine
+### 5.1 - TrendRadar engine
 
 ```python
 # iterra_ai/radar/schemas.py
@@ -1136,7 +1136,7 @@ class TrendRadarEngine(BaseEngine[RadarInput, RadarOutput]):
         ...
 ```
 
-### 5.2 — Trend data fetcher
+### 5.2 - Trend data fetcher
 
 Option A (recommended): Deploy `scripts/trends_service.py` as a FastAPI app on Railway free tier. pytrends wraps Google Trends.
 
@@ -1165,7 +1165,7 @@ def refresh_trends_for_niche(self, niche: str):
     ...
 ```
 
-### 5.3 — Trend API route
+### 5.3 - Trend API route
 
 ```python
 # app/schemas/trend.py
@@ -1183,9 +1183,9 @@ async def get_trends(current_user = Depends(get_current_user), db = Depends(get_
     # Returns cached snapshot if <3h old, else triggers refresh task
 ```
 
-### 5.4 — Trend Radar sidebar (frontend)
+### 5.4 - Trend Radar sidebar (frontend)
 
-Component: `TrendRadarPanel` — used inside the content creation page (Phase 6).
+Component: `TrendRadarPanel` - used inside the content creation page (Phase 6).
 
 Displays top 5 trends as clickable chips. Clicking a chip populates the prompt input with the trend topic.
 
@@ -1197,16 +1197,16 @@ useTrends() → trend.store → trend.service.ts → GET /trends/
 
 ---
 
-## Phase 6 — Content Generation (Calendar + Repurpose)
+## Phase 6 - Content Generation (Calendar + Repurpose)
 **Agent: `@ai-engineer` (engines) + `@backend` (routes) + `@frontend` (post editor)**
 **Duration: 5–6 days**
 
-### 6.1 — ContentCalendarEngine
+### 6.1 - ContentCalendarEngine
 
 ```python
 # iterra_ai/calendar/schemas.py
 class ContentSuggestion(BaseModel):
-    hook: str           # First 1-2 lines — the scroll-stopper
+    hook: str           # First 1-2 lines - the scroll-stopper
     angle: str          # Core argument in 1 sentence
     format: Literal["listicle", "hot-take", "story", "how-to", "case-study", "thread"]
     trend_tie: str      # Which trend, or "evergreen"
@@ -1226,7 +1226,7 @@ Prompts in: `iterra_ai/prompts/calendar_v1.py`
 
 The system prompt instructs Claude to produce exactly 3 suggestions as a JSON array. Enforce with `_parse_json_output`.
 
-### 6.2 — ContentGenerationEngine
+### 6.2 - ContentGenerationEngine
 
 ```python
 # iterra_ai/calendar/generation_engine.py
@@ -1248,9 +1248,9 @@ class GenerationOutput(BaseModel):
 The system prompt (`iterra_ai/prompts/generation_v1.py`) must:
 - Read voice_tone, writing_patterns, hashtag_strategy from brand_profile
 - Include banned phrases list: "In today's fast-paced world", "Game-changer", "Excited to share", "Delve into", "Leverage"
-- Output ONLY the post text — no label, no preamble
+- Output ONLY the post text - no label, no preamble
 
-### 6.3 — RepurposeEngine
+### 6.3 - RepurposeEngine
 
 ```python
 # iterra_ai/repurpose/engine.py
@@ -1271,7 +1271,7 @@ Platform conventions baked into the prompt:
 - Instagram: line breaks every 1-2 sentences, 5-10 hashtags at end, 150-300 words
 - Twitter: 280-char limit, thread format if needed `[1/n]`, no hashtags in body
 
-### 6.4 — Content API routes
+### 6.4 - Content API routes
 
 ```python
 # app/schemas/content.py
@@ -1310,11 +1310,11 @@ class RepurposeResponse(BaseModel):
 ```
 
 **`app/services/content_service.py`:**
-- `suggest(db, user, req)` — loads brand profile + trends, calls `CalendarEngine.generate()`, returns 3 suggestions
-- `generate(db, user, req)` — loads brand profile, calls `GenerationEngine.generate()`, saves to `content_drafts`
-- `repurpose(db, user, req)` — loads draft + brand profile, calls `RepurposeEngine.generate()`, updates `content_drafts.repurposed_versions`
+- `suggest(db, user, req)` - loads brand profile + trends, calls `CalendarEngine.generate()`, returns 3 suggestions
+- `generate(db, user, req)` - loads brand profile, calls `GenerationEngine.generate()`, saves to `content_drafts`
+- `repurpose(db, user, req)` - loads draft + brand profile, calls `RepurposeEngine.generate()`, updates `content_drafts.repurposed_versions`
 
-### 6.5 — Post editor page (frontend)
+### 6.5 - Post editor page (frontend)
 **Agent: `@frontend`**
 
 Page: `app/(dashboard)/create/page.tsx`
@@ -1324,12 +1324,12 @@ Layout: two-column on desktop, stacked on mobile.
 **Left panel:**
 - Platform selector tabs (LinkedIn | Instagram | Twitter)
 - Prompt textarea: "What do you want to write about?"
-- `TrendRadarPanel` — chips of top 5 trends, clickable to fill prompt
+- `TrendRadarPanel` - chips of top 5 trends, clickable to fill prompt
 - "Suggest for me" button → calls `POST /content/suggest` → shows 3 suggestion cards
 - Each suggestion card has: hook preview, format badge, "Use this" button
 
 **Right panel:**
-- TipTap rich text editor — initialized with generated content
+- TipTap rich text editor - initialized with generated content
 - Character counter (color-coded: green → yellow → red as limit approaches)
 - "Repurpose" button → `RepurposeModal` (shows Instagram/Twitter versions in tabs)
 - "Publish now" / "Schedule" buttons → `PublishModal`
@@ -1353,13 +1353,13 @@ Guard: if `brand_profile.is_confirmed === false`, show a blocking message: "Comp
 
 ---
 
-## Phase 7 — AI Engagement Coach
+## Phase 7 - AI Engagement Coach
 **Agent: `@ai-engineer` (engine) + `@backend` (route) + `@frontend` (analytics page)**
 **Duration: 3–4 days**
 
 The Engagement Coach analyzes individual posts or the user's full post history and provides structured feedback on what's working and why.
 
-### 7.1 — EngagementCoach engine
+### 7.1 - EngagementCoach engine
 
 ```python
 # iterra_ai/coach/schemas.py
@@ -1387,7 +1387,7 @@ class CoachOutput(BaseModel):
 
 Prompts: `iterra_ai/prompts/coach_v1.py`
 
-### 7.2 — Batch analysis
+### 7.2 - Batch analysis
 
 Add a Celery task `tasks.analyze_recent_posts` that runs the Coach on the user's last 10 unanalyzed posts and stores results. Trigger this after each sync in addition to brand report generation.
 
@@ -1396,7 +1396,7 @@ Add a Celery task `tasks.analyze_recent_posts` that runs the Coach on the user's
 # Or add columns to posts table: hook_score, tone_match_score, structure_score, coach_feedback JSONB
 ```
 
-### 7.3 — Analytics API route
+### 7.3 - Analytics API route
 
 ```python
 # app/routers/analytics.py
@@ -1414,16 +1414,16 @@ async def analyze_post(post_id: UUID, current_user = Depends(get_current_user), 
     return await analytics_service.analyze_single_post(db, current_user.id, post_id)
 ```
 
-### 7.4 — Analytics page (frontend)
+### 7.4 - Analytics page (frontend)
 **Agent: `@frontend`**
 
 Page: `app/(dashboard)/analytics/page.tsx`
 
 Components:
-- `PostPerformanceTable` — sortable table: date, content preview, likes, comments, engagement rate, hook score, coach badge
-- `PostCoachDrawer` — slide-in panel on row click: full coach analysis, hook feedback, rewrite suggestion
-- `EngagementTrendChart` — recharts LineChart of engagement rate over time (30-day window)
-- `TopPostCard` — best performing post with full coach breakdown
+- `PostPerformanceTable` - sortable table: date, content preview, likes, comments, engagement rate, hook score, coach badge
+- `PostCoachDrawer` - slide-in panel on row click: full coach analysis, hook feedback, rewrite suggestion
+- `EngagementTrendChart` - recharts LineChart of engagement rate over time (30-day window)
+- `TopPostCard` - best performing post with full coach breakdown
 
 Data flow:
 ```
@@ -1434,11 +1434,11 @@ AnalyticsPage → usePostAnalytics() → analytics.store → analytics.service.t
 
 ---
 
-## Phase 8 — Publishing + Scheduling + Calendar UI
+## Phase 8 - Publishing + Scheduling + Calendar UI
 **Agent: `@backend` (routes + publish service) + `@ai-engineer` (Celery task) + `@frontend` (calendar)**
 **Duration: 3–4 days**
 
-### 8.1 — Publish service (`app/services/publish_service.py`)
+### 8.1 - Publish service (`app/services/publish_service.py`)
 
 ```python
 async def publish_now(db, user_id: UUID, draft_id: UUID) -> dict:
@@ -1484,7 +1484,7 @@ async def cancel_scheduled_post(db, user_id: UUID, draft_id: UUID) -> dict:
     return {"status": "cancelled"}
 ```
 
-### 8.2 — Publish routes
+### 8.2 - Publish routes
 
 ```python
 # app/schemas/content.py (add to existing)
@@ -1510,7 +1510,7 @@ class ScheduleResponse(BaseModel):
 @router.delete("/schedule/{draft_id}")
 ```
 
-### 8.3 — Publish Celery task
+### 8.3 - Publish Celery task
 
 ```python
 # workers/celery/tasks/publish.py
@@ -1531,7 +1531,7 @@ def publish_scheduled_post(self, draft_id: str, user_id: str):
         db.close()
 ```
 
-### 8.4 — Peak time suggestions
+### 8.4 - Peak time suggestions
 
 MVP heuristic (replace with analytics data later):
 
@@ -1554,7 +1554,7 @@ def get_peak_time_suggestions(user_id, platform="linkedin") -> list[datetime]:
     return suggestions
 ```
 
-### 8.5 — PublishModal (frontend)
+### 8.5 - PublishModal (frontend)
 **Agent: `@frontend`**
 
 Component: `PublishModal.tsx`
@@ -1573,7 +1573,7 @@ Schedule tab:
 - "Schedule" confirm button → `POST /content/schedule`
 - Confirmation state with scheduled time
 
-### 8.6 — Content Calendar page (frontend)
+### 8.6 - Content Calendar page (frontend)
 
 Page: `app/(dashboard)/calendar/page.tsx`
 
@@ -1593,7 +1593,7 @@ CalendarPage → useContentCalendar() → calendar.store → calendar.service.ts
 
 ---
 
-## Phase 9 — Instagram (Post-MVP)
+## Phase 9 - Instagram (Post-MVP)
 **Agent: `@architect` to plan, then `@backend` + `@frontend`**
 **Start: 2–3 weeks after Phase 8 ships**
 
@@ -1601,7 +1601,7 @@ CalendarPage → useContentCalendar() → calendar.store → calendar.service.ts
 - [ ] Apply for Meta Graph API access at developers.facebook.com
 - [ ] User's Instagram must be a Business or Creator account linked to a Facebook Page
 - [ ] Scopes needed: `instagram_basic`, `instagram_content_publish`, `pages_read_engagement`
-- [ ] Instagram API does NOT support text-only posts — every post needs an image
+- [ ] Instagram API does NOT support text-only posts - every post needs an image
 
 **Tasks (ordered):**
 1. Add Instagram to `social_connections` OAuth flow (new callback route)
@@ -1614,38 +1614,38 @@ CalendarPage → useContentCalendar() → calendar.store → calendar.service.ts
 
 ---
 
-## Phase 10 — Iteration & UX Polish (Completed)
+## Phase 10 - Iteration & UX Polish (Completed)
 **Agent: `@frontend`**
 This phase focused on elevating the app's visual identity and resolving critical bugs in user workflows.
 
-### 10.1 — Premium UI Standardization
+### 10.1 - Premium UI Standardization
 - Overhauled `/settings` and `/settings/storage` with modern glassmorphism, dynamic glow backgrounds, and standardized `h-10` button stylings.
 - Enforced proper layout wrappers (`ProductShell`) to eliminate orphaned pages without navigation.
 - Re-aligned grid sections (e.g., Danger Zone and Data Portability cards) for a visually cohesive dashboard experience.
 
-### 10.2 — Google Workspace Integration Stabilization
+### 10.2 - Google Workspace Integration Stabilization
 - Resolved the `invalid_request` (Missing required parameter: `client_id`) OAuth error by ensuring Next.js client-side variables (`NEXT_PUBLIC_GOOGLE_CLIENT_ID`) were correctly wired.
 - Fixed the visual UI for the Storage Connection card to clearly delineate connected vs. disconnected states.
 
-### 10.3 — Creation Workspace (Prompt Studio) Refinements
+### 10.3 - Creation Workspace (Prompt Studio) Refinements
 - Unlocked the `Suggest for me` button, which was previously failing silently due to a strict UI lock when the brand profile was incomplete.
 
 ---
 
-## Phase 11 — Enterprise Architecture, Analytics & Publishing Hardening (Completed)
+## Phase 11 - Enterprise Architecture, Analytics & Publishing Hardening (Completed)
 **Agents: `@architect`, `@backend`, `@frontend`, `@ai-engineer`**
 This massive milestone represents a massive leap toward production-readiness, adding multi-tenant capabilities, deep data insights, and bulletproof scheduled publishing.
 
-### 11.1 — Enterprise & Multi-Tenant Support
+### 11.1 - Enterprise & Multi-Tenant Support
 - Implemented **Organizations & Workspaces** (`routers/organizations.py`, `routers/workspaces.py`) for agency-level multi-tenant data segmentation.
 - Added strict RBAC (Role-Based Access Control) with robust `permissions.py` and an `audit_logger.py` to securely track all sensitive platform actions.
 
-### 11.2 — Advanced Analytics, Competitors & Predictions
+### 11.2 - Advanced Analytics, Competitors & Predictions
 - **Analytics Engine**: Centralized data via `compute_analytics.py` Celery worker and dedicated `reports.py` routers.
 - **Competitor Tracking**: End-to-end competitor tracking via `iterra_ai/competitive/`, exposed to the frontend with `useCompetitors.ts`.
 - **Trend Predictions**: Added AI-based forecasting modules (`iterra_ai/predictions/`) to preemptively identify content opportunities.
 
-### 11.3 — Hardened Publishing & Data Compliance
+### 11.3 - Hardened Publishing & Data Compliance
 - **Smart Scheduler**: Hardened the Celery publisher (`smart_scheduler.py`, `publisher.py`) with retry architectures (`retry.py`), rigorous state management (`publishing_state.py`), and rich media workflow support (`007_add_publishing_media_workflow.py`).
 - **Data Compliance**: Deployed automated data retention rules (`data_retention.py`, `data_cleanup.py`) and granular user storage syncing capabilities (`storage_sync.py`, `storage_preferences.py`).
 - **E2E Testing**: Established the `Playwright` E2E testing framework (`apps/web/e2e/`) and production `live_readiness_checklist.md` to ensure zero regressions.
@@ -1657,7 +1657,7 @@ This massive milestone represents a massive leap toward production-readiness, ad
 Run before every PR:
 
 ```bash
-make lint     # ruff + eslint — zero tolerance for warnings
+make lint     # ruff + eslint - zero tolerance for warnings
 make test     # pytest (backend) + jest (frontend)
 make types    # regenerate after any API schema change
 ```
@@ -1684,12 +1684,12 @@ Use this when starting a new Claude Code session for each phase:
 I'm building Iterra, an AI Content Strategy Platform.
 
 Architecture context: [paste CLAUDE.md]
-Implementation plan: I'm on Phase {N} — {Phase Name}.
+Implementation plan: I'm on Phase {N} - {Phase Name}.
 
 The task for this session: {specific task from this plan}
 
 Key constraints from CLAUDE.md:
-- No logic in FastAPI routes — delegate to services/
+- No logic in FastAPI routes - delegate to services/
 - AI engine imported as a package, never called over HTTP
 - All prompts in packages/ai-engine/iterra_ai/prompts/
 - Contracts (Pydantic schemas) before any implementation

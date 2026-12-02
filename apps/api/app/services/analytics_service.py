@@ -1,5 +1,5 @@
 """
-Analytics Service — comprehensive post performance analysis.
+Analytics Service - comprehensive post performance analysis.
 
 Features:
   - AI-powered post analysis via EngagementCoach

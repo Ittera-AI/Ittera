@@ -1,10 +1,10 @@
 """
-Celery Beat schedule — periodic background tasks.
+Celery Beat schedule - periodic background tasks.
 
   ENABLE_PLACEHOLDER_TASKS=true   → enables the demo/placeholder tasks
                                     (radar scan, performance sync, weekly reports)
   ENABLE_LINKEDIN_SYNC=true       → enables the 24h LinkedIn post re-sync for all
-                                    active users (Sprint 2 — always safe to enable
+                                    active users (Sprint 2 - always safe to enable
                                     once real LinkedIn credentials are configured)
   ENABLE_ANALYTICS_TASKS=true     → enables analytics snapshot computation
                                     (runs daily at 1am UTC to cache analytics data)

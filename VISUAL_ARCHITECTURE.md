@@ -27,12 +27,12 @@
 │  │  • Product Pages (/dashboard, /calendar, /create, /coach, /radar)     │  │
 │  │                                                                        │  │
 │  │  State Management:                                                     │  │
-│  │  • Zustand (single product.store.ts — all product state)               │  │
+│  │  • Zustand (single product.store.ts - all product state)               │  │
 │  │  • React Context (AuthContext, ThemeContext)                            │  │
 │  │                                                                        │  │
 │  │  API Client:                                                           │  │
-│  │  • services/api.ts — apiFetch<T> wrapper (Supabase JWT, proxy-aware)  │  │
-│  │  • lib/api.ts — typed namespace client (api.auth, api.content, etc.)  │  │
+│  │  • services/api.ts - apiFetch<T> wrapper (Supabase JWT, proxy-aware)  │  │
+│  │  • lib/api.ts - typed namespace client (api.auth, api.content, etc.)  │  │
 │  └──────────────────────────────────────────────────────────────────────┘  │
 └────────────────────────────────────────────────────────────────────────────┘
                                      │

@@ -22,7 +22,7 @@ export const HOW_IT_WORKS_STEPS = [
   {
     step: "03",
     title: "Execute with Confidence",
-    description: "Ship content that's designed to perform — with AI suggestions, scheduled publishing, and live performance tracking.",
+    description: "Ship content that's designed to perform - with AI suggestions, scheduled publishing, and live performance tracking.",
     icon: "Rocket",
   },
 ];
@@ -30,7 +30,7 @@ export const HOW_IT_WORKS_STEPS = [
 export const FAQ_ITEMS = [
   {
     question: "How is Ittera different from a regular scheduling tool?",
-    answer: "Ittera is not just a scheduler — it's an AI-powered content strategy engine. While scheduling tools simply post your content, Ittera actively analyzes what works, surfaces trending opportunities, coaches you on engagement, and repurposes content automatically.",
+    answer: "Ittera is not just a scheduler - it's an AI-powered content strategy engine. While scheduling tools simply post your content, Ittera actively analyzes what works, surfaces trending opportunities, coaches you on engagement, and repurposes content automatically.",
   },
   {
     question: "Which platforms will Ittera support at launch?",
@@ -38,7 +38,7 @@ export const FAQ_ITEMS = [
   },
   {
     question: "How does the AI Engagement Coach work?",
-    answer: "As you write, the AI analyzes your draft in real time and suggests improvements to your hook, body structure, CTA, and formatting — tailored to the specific platform and your unique audience profile. It learns from your top-performing posts over time.",
+    answer: "As you write, the AI analyzes your draft in real time and suggests improvements to your hook, body structure, CTA, and formatting - tailored to the specific platform and your unique audience profile. It learns from your top-performing posts over time.",
   },
   {
     question: "When is Ittera launching?",
@@ -46,15 +46,15 @@ export const FAQ_ITEMS = [
   },
   {
     question: "How does the Content Repurposing Engine work?",
-    answer: "Paste any piece of long-form content — a blog post, podcast transcript, or video script — and Ittera transforms it into optimized posts for every platform: Twitter threads, LinkedIn carousels, Instagram captions, YouTube Shorts scripts, and more.",
+    answer: "Paste any piece of long-form content - a blog post, podcast transcript, or video script - and Ittera transforms it into optimized posts for every platform: Twitter threads, LinkedIn carousels, Instagram captions, YouTube Shorts scripts, and more.",
   },
   {
     question: "Is my content data private and secure?",
-    answer: "Absolutely. We do not train our AI models on your content. Your data is encrypted in transit and at rest (AES-256). We are GDPR compliant and you own your data — export or delete it any time.",
+    answer: "Absolutely. We do not train our AI models on your content. Your data is encrypted in transit and at rest (AES-256). We are GDPR compliant and you own your data - export or delete it any time.",
   },
   {
     question: "How accurate is the Trend Radar?",
-    answer: "Trend Radar monitors 50,000+ signals daily across platforms, news, and search data. On average, it surfaces trending topics 48–72 hours before they peak — giving you a meaningful head start.",
+    answer: "Trend Radar monitors 50,000+ signals daily across platforms, news, and search data. On average, it surfaces trending topics 48–72 hours before they peak - giving you a meaningful head start.",
   },
   {
     question: "Will there be a free plan?",

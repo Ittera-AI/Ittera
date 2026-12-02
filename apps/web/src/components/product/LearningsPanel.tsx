@@ -6,7 +6,7 @@ import { Clock, Lightbulb, ListChecks, TrendingUp } from "lucide-react";
 import { api, type AssembledContext } from "@/lib/api";
 
 /**
- * "What We've Learned" — surfaces the self-learning loop's output for a platform:
+ * "What We've Learned" - surfaces the self-learning loop's output for a platform:
  * the synthesized memory (learned_summary / why_wins / recommendations from the
  * active LearnedInsight) and the user-approved optimal posting times promoted into
  * permanent context.
@@ -25,7 +25,7 @@ export function LearningsPanel({ platform }: { platform: string }) {
         if (active) setCtx(c);
       })
       .catch(() => {
-        /* No context yet — keep the panel hidden. */
+        /* No context yet - keep the panel hidden. */
       });
     return () => {
       active = false;

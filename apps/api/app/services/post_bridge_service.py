@@ -45,7 +45,7 @@ def bridge_draft_to_post(
     """
     platform_post_id = (publish_result or {}).get("platform_post_id") or draft.platform_post_id
     if not platform_post_id:
-        # No way to identify the published item on the platform — the loop has
+        # No way to identify the published item on the platform - the loop has
         # nothing to learn from. Record the failure but never break publishing.
         _emit_event(
             db,
@@ -55,7 +55,7 @@ def bridge_draft_to_post(
         )
         return None
 
-    # Already bridged — return the linked Post without creating another.
+    # Already bridged - return the linked Post without creating another.
     if draft.post_id:
         return db.query(Post).filter(Post.id == draft.post_id).first()
 
@@ -82,7 +82,7 @@ def bridge_draft_to_post(
         )
         return existing
 
-    # First time we see this published item — create exactly one Post.
+    # First time we see this published item - create exactly one Post.
     post = Post(
         user_id=user.id,
         workspace_id=draft.workspace_id,

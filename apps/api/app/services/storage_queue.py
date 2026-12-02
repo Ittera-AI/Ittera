@@ -1,5 +1,5 @@
 """
-Storage Queue Service — queues Drive operations when Drive is unavailable.
+Storage Queue Service - queues Drive operations when Drive is unavailable.
 
 When a Drive operation fails (network issues, rate limits, etc.),
 operations can be queued and retried later via a background Celery task.

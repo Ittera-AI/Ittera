@@ -1,5 +1,5 @@
 """
-SocialService — manages social platform OAuth connections and LinkedIn credentials.
+SocialService - manages social platform OAuth connections and LinkedIn credentials.
 
 Responsibilities:
   - Build OAuth URLs for LinkedIn (posting) and Google Drive (storage)

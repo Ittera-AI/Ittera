@@ -1,5 +1,5 @@
 """
-ContentSyncProvider — Protocol defining the common interface for all platform content sync services.
+ContentSyncProvider - Protocol defining the common interface for all platform content sync services.
 
 This module formalizes the provider pattern used by LinkedIn and Twitter sync services.
 Each platform implements this Protocol to enable consistent sync operations, status reporting,

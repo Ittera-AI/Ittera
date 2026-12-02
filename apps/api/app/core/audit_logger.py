@@ -1,5 +1,5 @@
 """
-Audit Logger — comprehensive logging for security and compliance.
+Audit Logger - comprehensive logging for security and compliance.
 
 Tracks all access and modifications to user data for:
 - Security auditing

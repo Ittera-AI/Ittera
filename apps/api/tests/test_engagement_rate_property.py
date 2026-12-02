@@ -6,7 +6,7 @@ Property-based test for ``compute_engagement_rate`` in
 **Validates: Requirements 7.1, 7.5**
 
 Requirement 7.1 demands that the engagement rate is a finite number >= 0.0 for
-ANY combination of metric values and denominator — never NaN, never +/-inf, and
+ANY combination of metric values and denominator - never NaN, never +/-inf, and
 never negative. Requirement 7.5 (denominator selection) implies that when no
 positive denominator exists (neither a positive impressions value nor a positive
 follower/reach proxy), the engagement rate is exactly 0.0.

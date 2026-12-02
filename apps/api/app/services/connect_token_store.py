@@ -1,4 +1,4 @@
-"""One-time connect-token store — keeps the Supabase JWT out of OAuth start URLs.
+"""One-time connect-token store - keeps the Supabase JWT out of OAuth start URLs.
 
 The social-connect popup is opened with a GET request to ``/connect/{platform}/start``.
 Previously the caller's Supabase access token was passed as a ``?token=`` query

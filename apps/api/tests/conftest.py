@@ -11,7 +11,7 @@ from pathlib import Path
 # there is no Redis, so the middleware uses an in-memory fallback whose state
 # persists across the shared session TestClient/app; the strict auth tier
 # (10 req/60s) would otherwise cause /api/v1/auth/* tests to receive HTTP 429.
-# This only affects the test harness — production defaults are untouched.
+# This only affects the test harness - production defaults are untouched.
 os.environ["RATE_LIMIT_ENABLED"] = "false"
 
 import pytest
@@ -44,8 +44,8 @@ _celery_app.conf.broker_url = "memory://"
 _celery_app.conf.result_backend = "cache+memory://"
 
 # A single in-memory SQLite shared across the whole test session. StaticPool keeps
-# one underlying connection alive, so the schema — and any data committed during a
-# test — is visible to EVERY session, including services/workers that open their own
+# one underlying connection alive, so the schema - and any data committed during a
+# test - is visible to EVERY session, including services/workers that open their own
 # SessionLocal() directly. This eliminates the cross-module "no such table: users"
 # flake that occurred with a file-backed test.db plus a separate, non-app engine.
 SQLALCHEMY_DATABASE_URL = "sqlite://"
@@ -99,7 +99,7 @@ def block_network(monkeypatch):
             f"Real network access is blocked in tests: {request.method} {request.url}"
         )
 
-    # httpx real-network transports — the in-process ASGITransport is NOT patched,
+    # httpx real-network transports - the in-process ASGITransport is NOT patched,
     # so the TestClient keeps working.
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _blocked_sync, raising=True)
     monkeypatch.setattr(

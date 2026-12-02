@@ -28,7 +28,7 @@ export function parseThreadSegments(content: string | null | undefined): string[
       return parsed as string[];
     }
   } catch {
-    // Not JSON — a plain single-post draft.
+    // Not JSON - a plain single-post draft.
   }
   return null;
 }
@@ -65,7 +65,7 @@ export function fromEditableText(text: string): string {
     if (segments.length > 1) {
       return JSON.stringify(segments);
     }
-    // Collapsed to a single segment after trimming — store as plain text.
+    // Collapsed to a single segment after trimming - store as plain text.
     return segments[0] ?? "";
   }
   return text;

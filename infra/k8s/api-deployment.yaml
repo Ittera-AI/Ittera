@@ -6,7 +6,7 @@
 # /health/live probe, readiness hits /health/ready which checks the DB + broker.
 #
 # All secrets/credentials come from the `iterra-secrets` Secret and non-secret
-# config from the `iterra-config` ConfigMap — nothing is hardcoded here (R12.6).
+# config from the `iterra-config` ConfigMap - nothing is hardcoded here (R12.6).
 # Create those out-of-band from an environment-specific secret store, e.g.:
 #   kubectl create secret generic iterra-secrets \
 #     --from-literal=DATABASE_URL=... --from-literal=SECRET_KEY=... \

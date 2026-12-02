@@ -12,7 +12,7 @@ API_ROOT = REPO_ROOT / "apps" / "api"
 
 def main() -> None:
     sys.path.insert(0, str(API_ROOT))
-    import main as api_main  # noqa: PLC0415 — must run after sys.path patch
+    import main as api_main  # noqa: PLC0415 - must run after sys.path patch
 
     schema = api_main.app.openapi()
     out = REPO_ROOT / "packages" / "shared-types" / "openapi.json"

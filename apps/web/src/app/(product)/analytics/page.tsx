@@ -335,7 +335,7 @@ export default function AnalyticsPage() {
                                 Hook: {post.analysis.hook_score}
                               </span>
                             ) : (
-                              "—"
+                              "-"
                             )}
                           </td>
                         </tr>

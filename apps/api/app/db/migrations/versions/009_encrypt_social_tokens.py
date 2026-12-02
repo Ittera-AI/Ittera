@@ -7,8 +7,8 @@ Create Date: 2026-06-05 00:00:00.000000
 This is an idempotent data migration. It walks every row in
 ``social_connections`` and encrypts tokens that are still stored as
 plaintext, matching the application write-path behavior introduced in this
-spec (tokens are encrypted only for rows that carry a refresh token — the X
-confidential-client flow — so reads stay symmetric with writes).
+spec (tokens are encrypted only for rows that carry a refresh token - the X
+confidential-client flow - so reads stay symmetric with writes).
 
 Idempotence: each value is probed with ``_looks_like_plaintext``. A Fernet
 ciphertext decrypts cleanly, so an already-encrypted value yields a non-empty

@@ -1,5 +1,5 @@
 """
-PKCE Verifier Store — durable, cross-worker storage for OAuth PKCE verifiers.
+PKCE Verifier Store - durable, cross-worker storage for OAuth PKCE verifiers.
 
 The OAuth 2.0 + PKCE connect flow generates a ``code_verifier`` at
 ``/twitter/start`` that must be available again at ``/twitter/callback``. In a

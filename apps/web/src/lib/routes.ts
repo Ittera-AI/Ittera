@@ -15,7 +15,7 @@ export function waitlistDestination(hasAccess: boolean) {
   return hasAccess ? ROUTES.dashboard : ROUTES.waitlistStatus;
 }
 
-/** Hard navigation — avoids marketing page flash during client-side route transitions. */
+/** Hard navigation - avoids marketing page flash during client-side route transitions. */
 export function redirectAfterSignIn() {
   window.location.replace(ROUTES.dashboard);
 }

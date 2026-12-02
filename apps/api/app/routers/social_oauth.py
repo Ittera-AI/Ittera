@@ -1,5 +1,5 @@
 """
-Social account OAuth connections — Twitter/X, LinkedIn, Instagram.
+Social account OAuth connections - Twitter/X, LinkedIn, Instagram.
 
 Flow:
   1. Frontend opens popup → backend /connect/{platform}/start
@@ -63,7 +63,7 @@ async def _resolve_start_user(ct: Optional[str]) -> Tuple[Optional[str], str]:
     bearer JWT out of the OAuth start URL entirely; a raw bearer JWT supplied as
     a ``?token=`` query parameter is no longer accepted. (R4.2)
 
-    The returned reason is always a category-level message — it never embeds a
+    The returned reason is always a category-level message - it never embeds a
     raw token value or an upstream payload. (R4.5)
     """
     if not ct:
@@ -338,7 +338,7 @@ async def twitter_callback(
             headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
         if token_res.is_error:
-            # Never log the raw upstream response body or tokens — status only. (R4.4)
+            # Never log the raw upstream response body or tokens - status only. (R4.4)
             logger.warning("twitter token exchange failed (status=%s)", token_res.status_code)
             return _popup_response("twitter", "error", error="Token exchange failed.")
 
@@ -388,13 +388,13 @@ async def twitter_callback(
     )
 
     # ── Auto-trigger Twitter content sync immediately after OAuth completes ──
-    # This fires in the background (Celery) — the user sees "Connected" right away.
+    # This fires in the background (Celery) - the user sees "Connected" right away.
     try:
         from app.services.twitter_service import queue_twitter_sync_task
         queue_twitter_sync_task(user_id)
     except Exception:
         logger.warning(
-            "twitter_callback: could not enqueue sync task for user_id=%s — "
+            "twitter_callback: could not enqueue sync task for user_id=%s - "
             "Celery may not be running. User can trigger sync manually.",
             user_id,
         )
@@ -449,7 +449,7 @@ async def linkedin_callback(
 ):
     if error:
         # Do not echo the upstream ``error_description`` back to the browser or
-        # logs — it may carry raw provider payload. Log a redacted, category-only
+        # logs - it may carry raw provider payload. Log a redacted, category-only
         # record and return a category-level message. (R4.4, R4.5)
         logger.warning(
             "linkedin oauth callback returned an error: %s",
@@ -530,14 +530,14 @@ async def linkedin_callback(
     )
 
     # ── Auto-trigger post sync immediately after OAuth completes ─────────────
-    # This fires in the background (Celery) — the user sees "Connected" right away.
+    # This fires in the background (Celery) - the user sees "Connected" right away.
     try:
         from app.services import linkedin_service
         if "r_member_social" in scopes:
             linkedin_service.queue_scrape_task(user_id)
     except Exception:
         logger.warning(
-            "linkedin_callback: could not enqueue scrape task for user_id=%s — "
+            "linkedin_callback: could not enqueue scrape task for user_id=%s - "
             "Celery may not be running. User can trigger sync manually.",
             user_id,
         )
