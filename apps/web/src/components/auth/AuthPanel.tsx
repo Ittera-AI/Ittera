@@ -136,18 +136,19 @@ export default function AuthPanel({
             <h2 id={headingId} className="t-l l-auth-title mt-3 pr-8">
               {isSignIn ? "Welcome back" : "Join the waitlist"}
             </h2>
-            <p className="t-s mt-3">
-              {isSignIn ? "No account? " : "Already have an account? "}
-              <button
-                type="button"
-                onClick={() => onModeChange(isSignIn ? "signup" : "signin")}
-                className="t-s-strong underline underline-offset-4 decoration-[var(--l-accent-fill)] hover:text-[var(--l-accent)]"
-              >
-                {isSignIn ? "Create one free" : "Sign in"}
-              </button>
-            </p>
           </motion.div>
         </AnimatePresence>
+        {/* Outside the animated block so the switch button keeps keyboard focus. */}
+        <p className="t-s mt-3">
+          {isSignIn ? "No account? " : "Already have an account? "}
+          <button
+            type="button"
+            onClick={() => onModeChange(isSignIn ? "signup" : "signin")}
+            className="t-s-strong underline underline-offset-4 decoration-[var(--l-accent-fill)] hover:text-[var(--l-accent)]"
+          >
+            {isSignIn ? "Create one free" : "Sign in"}
+          </button>
+        </p>
 
         <div className="l-auth-gap grid grid-cols-2 gap-2">
           <button type="button" onClick={signInWithGoogle} disabled={loading} className="l-btn l-btn--sm w-full">

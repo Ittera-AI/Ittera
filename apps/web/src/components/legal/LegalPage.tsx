@@ -13,6 +13,21 @@ export const LEGAL_EFFECTIVE = "2 December 2026";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+function Toc({ sections }: { sections: LegalSection[] }) {
+  return (
+    <ol className="l-legal-toc mt-3 border-t border-[var(--l-rule-soft)] pb-2 max-lg:columns-2 max-sm:columns-1">
+      {sections.map((s, i) => (
+        <li key={s.id} className="break-inside-avoid">
+          <a href={`#${s.id}`} className="t-s">
+            <span className="t-xs t-accent pt-[3px]">{pad(i + 1)}</span>
+            {s.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /**
  * Shared layout for the public Terms and Privacy pages. Server-rendered, so the
  * text is readable without JavaScript and by search engines.
@@ -94,21 +109,19 @@ export default function LegalPage({
         </dl>
 
         <div className="l-grid mt-12 gap-y-12 md:mt-16">
-          {/* Contents: sticky on wide screens */}
+          {/* Contents: sticky list on wide screens, a fold-out on smaller ones */}
           <aside className="col-span-12 lg:col-span-3">
-            <div className="lg:sticky lg:top-24">
+            <div className="hidden lg:sticky lg:top-24 lg:block">
               <p className="t-xs t-faint">Contents</p>
-              <ol className="l-legal-toc mt-3 border-t border-[var(--l-rule-soft)] max-lg:columns-2 max-sm:columns-1">
-                {sections.map((s, i) => (
-                  <li key={s.id} className="break-inside-avoid">
-                    <a href={`#${s.id}`} className="t-s">
-                      <span className="t-xs t-accent pt-[3px]">{pad(i + 1)}</span>
-                      {s.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
+              <Toc sections={sections} />
             </div>
+            <details className="l-legal-fold border-y border-[var(--l-rule-soft)] lg:hidden">
+              <summary className="t-xs flex cursor-pointer items-center justify-between py-4">
+                Contents · {sections.length} sections
+                <span className="l-legal-fold__icon t-accent" aria-hidden="true">+</span>
+              </summary>
+              <Toc sections={sections} />
+            </details>
           </aside>
 
           <div className="col-span-12 lg:col-start-5 lg:col-span-8">

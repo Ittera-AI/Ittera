@@ -118,12 +118,13 @@ export function PersonaResults({ persona, onConfirm }: { persona: PersonaProfile
             <textarea id="persona-summary" rows={4} value={fields.persona_summary} onChange={update("persona_summary")} aria-describedby="persona-summary-hint" className={TEXTAREA} />
           </Field>
 
-          <Field id="persona-niche" label="Niche">
+          <Field id="persona-niche" label="Niche" className="sm:col-span-2">
             <input id="persona-niche" type="text" value={fields.niche} onChange={update("niche")} className="l-field" />
           </Field>
 
-          <Field id="persona-audience" label="Target audience">
-            <input id="persona-audience" type="text" value={fields.target_audience} onChange={update("target_audience")} className="l-field" />
+          {/* Audiences run long; a two-line box shows them whole. */}
+          <Field id="persona-audience" label="Target audience" className="sm:col-span-2">
+            <textarea id="persona-audience" rows={2} value={fields.target_audience} onChange={update("target_audience")} className={TEXTAREA} />
           </Field>
 
           <Field id="persona-voice" label="Voice and tone" hint="How your posts sound" className="sm:col-span-2">

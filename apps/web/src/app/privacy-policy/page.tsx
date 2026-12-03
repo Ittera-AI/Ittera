@@ -51,7 +51,8 @@ const SECTIONS: LegalSection[] = [
           within the permissions you approved.
         </p>
         <p>
-          <strong>When you connect Google Drive or Google Calendar:</strong> access limited to the files Ittera
+          {/* Explicit space: the compiler drops a leading space in a text run that holds an entity. */}
+          <strong>When you connect Google Drive or Google Calendar:</strong>{" "}access limited to the files Ittera
           creates in your Drive and to calendar events for your scheduled content. We can&apos;t see your other
           files.
         </p>

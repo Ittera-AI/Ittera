@@ -38,7 +38,10 @@ export default function AuthModal() {
       const first = items[0];
       const last = items[items.length - 1];
       const active = document.activeElement;
-      if (e.shiftKey && (active === first || active === dialogRef.current)) {
+      if (!active || !dialogRef.current.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (active === first || active === dialogRef.current)) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && active === last) {
@@ -97,7 +100,7 @@ export default function AuthModal() {
                 type="button"
                 onClick={closeAuth}
                 aria-label="Close"
-                className="absolute right-2 top-2 z-[2] grid h-10 w-10 place-items-center t-faint hover:text-[var(--l-ink)]"
+                className="absolute right-2 top-2 z-[2] grid h-10 w-10 place-items-center bg-[var(--l-bg)] t-faint hover:text-[var(--l-ink)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

@@ -90,3 +90,21 @@ Same tokens and type ladder, each page wrapped in `.landing`.
   accounts go to `/waitlist-status`. The real protection is on the API
   (`require_product_access`); the gate only decides what the browser shows.
 - Unknown addresses render `app/not-found.tsx`.
+- `AuthModal` locks the page with `lib/scroll-lock.ts` (stops Lenis and the
+  page's own scroll) and marks itself `data-lenis-prevent`, so the wheel and
+  touch scroll the dialog, never the page behind. The dialog fits the viewport
+  (`.l-auth`, 100dvh minus a margin), tightens below 760px tall, becomes a bottom
+  sheet under 640px wide, traps Tab and returns focus to the opener on close.
+  The panel heading uses `t-l l-auth-title` (t-l held near its smallest size).
+- `/auth/callback` finishes every return from Supabase: OAuth, email
+  confirmation, password reset (shows a "Set a new password" form) and link
+  errors. Tokens or errors that land on any other page are forwarded there.
+
+## Legal pages (`/terms`, `/privacy-policy`)
+
+Server-rendered, built on `components/legal/LegalPage.tsx`: key facts row,
+an "In short" panel, numbered sections, and a contents list (sticky on wide
+screens, a fold-out below `lg`). Long-form text uses `.l-legal` (68ch measure,
+orange square bullets). `/privacy` is the signed-in privacy dashboard, which is
+why the public policy lives at `/privacy-policy`. Keep the policy in step with
+the code: a new kind of data or a new provider means updating it first.

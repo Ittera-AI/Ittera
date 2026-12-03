@@ -526,6 +526,8 @@ html.lenis { scroll-behavior: auto !important; }
 }
 @media (max-width: 639px) {
   .l-auth { --auth-pad: 20px; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
+  /* Bottom sheet: keep the last line clear of the phone's home indicator. */
+  .l-auth__body { padding-bottom: calc(var(--auth-pad) + env(safe-area-inset-bottom, 0px)); }
 }
 /* The panel heading is t-l held near its smallest size, so it fits a 440px box. */
 .t-l.l-auth-title { font-size: clamp(34px, 5.4vh, 52px); line-height: 0.9; }
@@ -547,6 +549,10 @@ html.lenis { scroll-behavior: auto !important; }
 .l-legal-toc a { display: flex; gap: 12px; padding-block: 7px; color: var(--l-soft); }
 .l-legal-toc a:hover { color: var(--l-ink); }
 .l-legal-sec { scroll-margin-top: 88px; }
+.l-legal-fold summary { list-style: none; }
+.l-legal-fold summary::-webkit-details-marker { display: none; }
+.l-legal-fold[open] .l-legal-fold__icon { transform: rotate(45deg); }
+.l-legal-fold__icon { display: inline-block; font-size: 16px; transition: transform 200ms; }
 
 /* ── nav ──────────────────────────────────────────────────────────── */
 .l-nav {
